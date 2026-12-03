@@ -152,10 +152,12 @@
     <string name="medicine_name_label">Nama obat</string>
     <string name="medicine_name_required">Silakan masukkan nama obat</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">Pindai kotak obat untuk mengisi nama</string>
-    <string name="medicine_scan_name_failed">Nama obat tidak ditemukan. Silakan masukkan secara manual.</string>
-    <string name="medicine_scan_name_title">Pilih nama obat</string>
-    <string name="medicine_scan_name_confirm">Gunakan nama terpilih</string>
+    <string name="medicine_scan_box_cd">Pindai kotak untuk mengisi detail</string>
+    <string name="medicine_scan_box_title">Detail yang ditemukan di kotak</string>
+    <string name="medicine_scan_box_confirm">Isi formulir</string>
+    <string name="medicine_scan_box_failed">Tidak ada informasi yang bisa dipakai. Silakan isi formulir secara manual.</string>
+    <string name="medicine_scan_box_keep_existing">Mempertahankan yang sudah Anda isi</string>
+    <string name="medicine_scan_box_hint">Dikenali dari foto. Periksa kembali dengan kotaknya.</string>
     <string name="medicine_form_label">Bentuk</string>
     <string name="medicine_form_tablet">Tablet</string>
     <string name="medicine_form_capsule">Kapsul</string>
@@ -179,6 +181,8 @@
     <string name="medicine_splittable_label">Dapat dibagi</string>
     <string name="medicine_pack_size_label">Jumlah per kemasan</string>
     <string name="medicine_pack_size_with_unit_label">Jumlah per kemasan (%1$s)</string>
+    <string name="medicine_initial_stock_label">Stok saat ini (%1$s)</string>
+    <string name="medicine_initial_stock_hint">Opsional. Jika diisi, satu entri stok masuk dicatat saat menyimpan.</string>
     <string name="medicine_auto_deduct_label">Kurangi stok otomatis</string>
     <string name="medicine_note_label">Catatan</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -387,6 +391,9 @@
     <!-- 设置页 -->
     <string name="settings_title">Pengaturan</string>
     <string name="settings_section_meal_times">Waktu makan</string>
+    <string name="settings_value_default">Default</string>
+    <string name="settings_value_custom">Disesuaikan</string>
+    <string name="settings_action_restore_default">Pulihkan default</string>
     <string name="settings_meal_breakfast">Sarapan</string>
     <string name="settings_meal_lunch">Makan siang</string>
     <string name="settings_meal_dinner">Makan malam</string>

@@ -160,7 +160,7 @@ class ScheduleRecurrenceTest {
 
         assertEquals(2, slots.size)
         assertEquals(listOf<Long>(1, 2), slots.map { it.scheduleId })
-        assertEquals(LocalTime.of(7, 30), slots[0].plannedLocal.toLocalTime())
+        assertEquals(MealTimes.DEFAULT.breakfast, slots[0].plannedLocal.toLocalTime())
         assertEquals(LocalTime.of(22, 0), slots[1].plannedLocal.toLocalTime())
         assertTrue(slots.all { it.medicineId == 7L })
 

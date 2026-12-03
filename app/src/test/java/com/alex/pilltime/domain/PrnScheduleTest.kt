@@ -1,6 +1,5 @@
 package com.alex.pilltime.domain
 
-import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.domain.model.AnchorType
 import org.junit.Assert.assertEquals
@@ -31,7 +30,7 @@ class PrnScheduleTest {
     @Test
     fun `PRN 计划不产生定时 slot`() {
         val prn = schedule(1, isPrn = true)
-        assertNull(prn.toSlot(date, AppSettings(), zone = zone))
+        assertNull(prn.toSlot(date, MealTimes.DEFAULT, zone = zone))
         assertTrue(buildDaySlots(date, listOf(prn), zone = zone).isEmpty())
     }
 

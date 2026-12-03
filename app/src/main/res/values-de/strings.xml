@@ -152,10 +152,12 @@
     <string name="medicine_name_label">Medikamentenname</string>
     <string name="medicine_name_required">Bitte den Medikamentennamen eingeben</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">Medikamentenpackung scannen, um den Namen zu füllen</string>
-    <string name="medicine_scan_name_failed">Kein Medikamentenname gefunden. Bitte manuell eingeben.</string>
-    <string name="medicine_scan_name_title">Medikamentennamen auswählen</string>
-    <string name="medicine_scan_name_confirm">Ausgewählten Namen verwenden</string>
+    <string name="medicine_scan_box_cd">Packung scannen, um Angaben zu füllen</string>
+    <string name="medicine_scan_box_title">Auf der Packung gefundene Angaben</string>
+    <string name="medicine_scan_box_confirm">Formular ausfüllen</string>
+    <string name="medicine_scan_box_failed">Keine verwertbaren Angaben gefunden. Bitte manuell ausfüllen.</string>
+    <string name="medicine_scan_box_keep_existing">Deine Eingabe bleibt erhalten</string>
+    <string name="medicine_scan_box_hint">Aus dem Foto erkannt. Bitte mit der Packung abgleichen.</string>
     <string name="medicine_form_label">Darreichungsform</string>
     <string name="medicine_form_tablet">Tablette</string>
     <string name="medicine_form_capsule">Kapsel</string>
@@ -179,6 +181,8 @@
     <string name="medicine_splittable_label">Teilbar</string>
     <string name="medicine_pack_size_label">Menge pro Packung</string>
     <string name="medicine_pack_size_with_unit_label">Menge pro Packung (%1$s)</string>
+    <string name="medicine_initial_stock_label">Aktueller Bestand (%1$s)</string>
+    <string name="medicine_initial_stock_hint">Optional. Beim Speichern wird ein Zugang erfasst.</string>
     <string name="medicine_auto_deduct_label">Vorrat automatisch abziehen</string>
     <string name="medicine_note_label">Notizen</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -387,6 +391,9 @@
     <!-- 设置页 -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_section_meal_times">Mahlzeiten</string>
+    <string name="settings_value_default">Standard</string>
+    <string name="settings_value_custom">Angepasst</string>
+    <string name="settings_action_restore_default">Standard wiederherstellen</string>
     <string name="settings_meal_breakfast">Frühstück</string>
     <string name="settings_meal_lunch">Mittagessen</string>
     <string name="settings_meal_dinner">Abendessen</string>

@@ -52,6 +52,10 @@ class AlarmScheduler(private val context: Context) {
         }
 
         val taperSteps = ServiceLocator.scheduleRepository.getTaperStepsFor(schedules.map { it.id })
+        // 饭点按当前档案取，多档案不再共用一份
+        val meals = ServiceLocator.settingsRepository
+            .getProfileSettings(settings.activeProfileId)
+            .toMealTimes()
         var slots = buildList {
             for (offset in 0 until PLAN_DAYS) {
                 addAll(
@@ -59,7 +63,7 @@ class AlarmScheduler(private val context: Context) {
                         date = today.plusDays(offset.toLong()),
                         schedules = schedules,
                         taperStepsBySchedule = taperSteps,
-                        settings = settings,
+                        meals = meals,
                         zone = zone
                     )
                 )
@@ -70,7 +74,7 @@ class AlarmScheduler(private val context: Context) {
             .observeRange(today, today.plusDays((PLAN_DAYS - 1).toLong()), zone)
             .first()
 
-        var group = AlarmPlanner.pickNextGroup(slots, logs, now, settings.mergeWindowMinutes)
+        var group = AlarmPlanner.pickNextGroup(slots, logs, now, settings.mergeWindowMinutes, zone)
         val current = group
         if (excludeGroupKey != null && current?.groupKey == excludeGroupKey) {
             // 当前组正在响：cancelAll 后仍需保留其判定闹钟，到点仍无记录要写 MISSED
@@ -84,7 +88,7 @@ class AlarmScheduler(private val context: Context) {
 
             val excluded = current.slots.map { it.scheduleId to it.plannedAt }.toSet()
             slots = slots.filterNot { (it.scheduleId to it.plannedAt) in excluded }
-            group = AlarmPlanner.pickNextGroup(slots, logs, now, settings.mergeWindowMinutes)
+            group = AlarmPlanner.pickNextGroup(slots, logs, now, settings.mergeWindowMinutes, zone)
         }
 
         group?.let { scheduleGroup(it, now) }

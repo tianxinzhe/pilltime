@@ -152,10 +152,12 @@
     <string name="medicine_name_label">Nome do medicamento</string>
     <string name="medicine_name_required">Informe o nome do medicamento</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">Escanear a caixa para preencher o nome</string>
-    <string name="medicine_scan_name_failed">Nenhum nome de medicamento encontrado. Informe manualmente.</string>
-    <string name="medicine_scan_name_title">Escolha um nome de medicamento</string>
-    <string name="medicine_scan_name_confirm">Usar o nome selecionado</string>
+    <string name="medicine_scan_box_cd">Escanear a caixa para preencher os dados</string>
+    <string name="medicine_scan_box_title">Dados encontrados na caixa</string>
+    <string name="medicine_scan_box_confirm">Preencher o formulário</string>
+    <string name="medicine_scan_box_failed">Nada útil foi encontrado. Preencha o formulário manualmente.</string>
+    <string name="medicine_scan_box_keep_existing">Mantendo o que você digitou</string>
+    <string name="medicine_scan_box_hint">Reconhecido na foto. Confira na caixa.</string>
     <string name="medicine_form_label">Forma</string>
     <string name="medicine_form_tablet">Comprimido</string>
     <string name="medicine_form_capsule">Cápsula</string>
@@ -179,6 +181,8 @@
     <string name="medicine_splittable_label">Pode ser dividido</string>
     <string name="medicine_pack_size_label">Quantidade por embalagem</string>
     <string name="medicine_pack_size_with_unit_label">Quantidade por embalagem (%1$s)</string>
+    <string name="medicine_initial_stock_label">Estoque atual (%1$s)</string>
+    <string name="medicine_initial_stock_hint">Opcional. Ao salvar, um registro de entrada no estoque é criado.</string>
     <string name="medicine_auto_deduct_label">Descontar estoque automaticamente</string>
     <string name="medicine_note_label">Observações</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -387,6 +391,9 @@
     <!-- 设置页 -->
     <string name="settings_title">Configurações</string>
     <string name="settings_section_meal_times">Horários das refeições</string>
+    <string name="settings_value_default">Padrão</string>
+    <string name="settings_value_custom">Personalizado</string>
+    <string name="settings_action_restore_default">Restaurar padrão</string>
     <string name="settings_meal_breakfast">Café da manhã</string>
     <string name="settings_meal_lunch">Almoço</string>
     <string name="settings_meal_dinner">Jantar</string>

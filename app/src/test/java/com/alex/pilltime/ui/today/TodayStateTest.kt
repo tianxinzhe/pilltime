@@ -4,6 +4,7 @@ import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.model.DoseStatus
 import com.alex.pilltime.domain.model.MedicineForm
@@ -93,6 +94,7 @@ class TodayStateTest {
         taperStepsBySchedule = emptyMap(),
         logs = logs,
         settings = settings,
+        meals = MealTimes.DEFAULT,
         nextDueDates = nextDueDates,
         stockDays = stockDays,
         texts = FakeTexts()

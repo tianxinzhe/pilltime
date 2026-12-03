@@ -152,10 +152,12 @@
     <string name="medicine_name_label">ชื่อยา</string>
     <string name="medicine_name_required">กรุณากรอกชื่อยา</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">สแกนกล่องยาเพื่อกรอกชื่อ</string>
-    <string name="medicine_scan_name_failed">ไม่พบชื่อยา กรุณากรอกเอง</string>
-    <string name="medicine_scan_name_title">เลือกชื่อยา</string>
-    <string name="medicine_scan_name_confirm">ใช้ชื่อที่เลือก</string>
+    <string name="medicine_scan_box_cd">สแกนกล่องเพื่อกรอกรายละเอียด</string>
+    <string name="medicine_scan_box_title">ข้อมูลที่พบบนกล่อง</string>
+    <string name="medicine_scan_box_confirm">กรอกลงแบบฟอร์ม</string>
+    <string name="medicine_scan_box_failed">ไม่พบข้อมูลที่ใช้งานได้ กรุณากรอกแบบฟอร์มเอง</string>
+    <string name="medicine_scan_box_keep_existing">เก็บค่าที่คุณกรอกไว้</string>
+    <string name="medicine_scan_box_hint">ผลจากการถ่ายภาพ โปรดตรวจสอบกับกล่อง</string>
     <string name="medicine_form_label">รูปแบบยา</string>
     <string name="medicine_form_tablet">ยาเม็ด</string>
     <string name="medicine_form_capsule">แคปซูล</string>
@@ -179,6 +181,8 @@
     <string name="medicine_splittable_label">แบ่งได้</string>
     <string name="medicine_pack_size_label">จำนวนต่อแพ็ค</string>
     <string name="medicine_pack_size_with_unit_label">จำนวนต่อแพ็ค (%1$s)</string>
+    <string name="medicine_initial_stock_label">สต็อกปัจจุบัน (%1$s)</string>
+    <string name="medicine_initial_stock_hint">ไม่บังคับ เมื่อกรอกและบันทึกจะบันทึกรายการรับเข้าสต็อก 1 รายการ</string>
     <string name="medicine_auto_deduct_label">หักคลังยาอัตโนมัติ</string>
     <string name="medicine_note_label">หมายเหตุ</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -387,6 +391,9 @@
     <!-- 设置页 -->
     <string name="settings_title">การตั้งค่า</string>
     <string name="settings_section_meal_times">เวลามื้ออาหาร</string>
+    <string name="settings_value_default">ค่าเริ่มต้น</string>
+    <string name="settings_value_custom">กำหนดเอง</string>
+    <string name="settings_action_restore_default">คืนค่าเริ่มต้น</string>
     <string name="settings_meal_breakfast">มื้อเช้า</string>
     <string name="settings_meal_lunch">มื้อกลางวัน</string>
     <string name="settings_meal_dinner">มื้อเย็น</string>

@@ -8,6 +8,7 @@ import androidx.room.TypeConverters
 import com.alex.pilltime.data.db.dao.DoseLogDao
 import com.alex.pilltime.data.db.dao.MedicineDao
 import com.alex.pilltime.data.db.dao.ProfileDao
+import com.alex.pilltime.data.db.dao.ProfileSettingsDao
 import com.alex.pilltime.data.db.dao.ScheduleDao
 import com.alex.pilltime.data.db.dao.SettingsDao
 import com.alex.pilltime.data.db.dao.StockChangeDao
@@ -16,6 +17,7 @@ import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Profile
+import com.alex.pilltime.data.entity.ProfileSettings
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.StockChange
 import com.alex.pilltime.data.entity.TaperStep
@@ -29,9 +31,10 @@ import kotlinx.coroutines.flow.first
         StockChange::class,
         AppSettings::class,
         Profile::class,
-        TaperStep::class
+        TaperStep::class,
+        ProfileSettings::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -44,6 +47,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun settingsDao(): SettingsDao
     abstract fun profileDao(): ProfileDao
     abstract fun taperStepDao(): TaperStepDao
+    abstract fun profileSettingsDao(): ProfileSettingsDao
 
     companion object {
         @Volatile
@@ -65,7 +69,8 @@ abstract class AppDatabase : RoomDatabase() {
 
 /**
  * 幂等种子数据：默认档案与默认设置。
- * 先插入档案，再保证 settings.activeProfileId 指向该档案。
+ * 先插入档案，再保证 settings.activeProfileId 指向该档案；
+ * 最后为每个已存在的档案补一条默认 ProfileSettings。
  */
 suspend fun AppDatabase.ensureSeeded() {
     var createdProfileId: Long? = null
@@ -81,5 +86,12 @@ suspend fun AppDatabase.ensureSeeded() {
         settingsDao().upsert(AppSettings(activeProfileId = activeId))
     } else if (createdProfileId != null && current.activeProfileId != createdProfileId) {
         settingsDao().upsert(current.copy(activeProfileId = createdProfileId))
+    }
+
+    // 每个档案一份设置：缺失才写入，重复调用不会覆盖用户改过的值
+    for (profile in profileDao().observeAll().first()) {
+        if (profileSettingsDao().get(profile.id) == null) {
+            profileSettingsDao().upsert(ProfileSettings(profileId = profile.id))
+        }
     }
 }

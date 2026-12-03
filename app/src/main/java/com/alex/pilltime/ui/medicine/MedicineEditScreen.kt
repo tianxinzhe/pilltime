@@ -107,7 +107,7 @@ fun MedicineEditScreen(
     val namePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
-        if (uri != null) viewModel.scanMedicineName(uri)
+        if (uri != null) viewModel.scanMedicineBox(uri)
     }
 
     var confirmMedicineDelete by remember { mutableStateOf(false) }
@@ -159,7 +159,7 @@ fun MedicineEditScreen(
         ) {
             val nameTrailingIcon: (@Composable () -> Unit)? = if (scanAvailable) {
                 {
-                    if (state.nameScanRunning) {
+                    if (state.boxScanRunning) {
                         CircularProgressIndicator(
                             modifier = Modifier
                                 .size(24.dp)
@@ -179,7 +179,7 @@ fun MedicineEditScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Search,
-                                contentDescription = stringResource(R.string.medicine_scan_name_cd)
+                                contentDescription = stringResource(R.string.medicine_scan_box_cd)
                             )
                         }
                     }
@@ -197,9 +197,9 @@ fun MedicineEditScreen(
             if (state.nameError) {
                 FieldError(text = stringResource(R.string.medicine_name_required))
             }
-            if (state.nameScanFailed) {
+            if (state.boxScanFailed) {
                 Text(
-                    text = stringResource(R.string.medicine_scan_name_failed),
+                    text = stringResource(R.string.medicine_scan_box_failed),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -266,6 +266,33 @@ fun MedicineEditScreen(
                 ),
                 keyboardType = KeyboardType.Number
             )
+
+            // 当前库存（可选）：填写后保存时记一条入库流水
+            if (state.isNew) {
+                val stockUnit = stringResource(doseUnitLabelRes(state.doseUnit))
+                val stockError = state.stockInvalid || state.stockNotInteger
+                LabeledTextField(
+                    value = state.initialStock,
+                    onValueChange = viewModel::onInitialStockChange,
+                    label = stringResource(R.string.medicine_initial_stock_label, stockUnit),
+                    keyboardType = KeyboardType.Decimal,
+                    isError = stockError,
+                    // 出错时把位置让给下方的错误提示，避免两种小字挤在一起
+                    supportingText = if (stockError) {
+                        null
+                    } else {
+                        stringResource(R.string.medicine_initial_stock_hint)
+                    }
+                )
+                if (state.stockInvalid) {
+                    FieldError(text = stringResource(R.string.stock_qty_invalid))
+                }
+                if (state.stockNotInteger) {
+                    FieldError(
+                        text = stringResource(R.string.schedule_dose_integer_error, stockUnit)
+                    )
+                }
+            }
 
             SwitchRow(
                 label = stringResource(R.string.medicine_auto_deduct_label),
@@ -351,49 +378,107 @@ fun MedicineEditScreen(
         )
     }
 
-    if (state.nameCandidates.isNotEmpty()) {
-        NameCandidatesDialog(
-            candidates = state.nameCandidates,
-            onConfirm = viewModel::applyNameCandidate,
-            onDismiss = viewModel::dismissNameCandidates
+    val suggestion = state.boxScanSuggestion
+    if (suggestion != null) {
+        BoxScanDialog(
+            state = state,
+            suggestion = suggestion,
+            onSelectName = viewModel::selectBoxScanName,
+            onConfirm = viewModel::applyBoxScan,
+            onDismiss = viewModel::dismissBoxScan
         )
     }
 }
 
-/** 识别结果只做预填：用户选中并确认后才写入药名，仍需手动保存。 */
+/**
+ * 药盒识别结果弹窗：逐行列出识别到的字段与实际会写入的值。
+ * 只做预填，已填过内容的字段标注「保留现有内容」且不可选，仍需手动保存才会落库。
+ * 这里的可写入判定必须与 ViewModel 的 applyBoxScan 保持一致，否则弹窗会边说边不算。
+ */
 @Composable
-private fun NameCandidatesDialog(
-    candidates: List<String>,
-    onConfirm: (String) -> Unit,
+private fun BoxScanDialog(
+    state: MedicineEditUiState,
+    suggestion: MedicineBoxScanUi,
+    onSelectName: (Int) -> Unit,
+    onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selected by remember(candidates) { mutableStateOf(candidates.first()) }
+    val nameFillable = state.name.isBlank() && suggestion.nameChoices.isNotEmpty()
+    val formFillable = suggestion.form != null && suggestion.form != state.form
+    // 与 applyBoxScan 同一判定：剂型会先按识别结果切换，单位与切换后的剂型不相容时不回填
+    val effectiveForm = suggestion.form ?: state.form
+    val specFillable = state.specValue.isBlank() &&
+        suggestion.specText != null &&
+        formAcceptsSpecUnit(effectiveForm, suggestion.specUnit)
+    val packFillable = state.packSize.isBlank() && suggestion.packSize != null
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.medicine_scan_name_title)) },
+        title = { Text(text = stringResource(R.string.medicine_scan_box_title)) },
         text = {
-            Column {
-                for (candidate in candidates) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clickable { selected = candidate },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = selected == candidate, onClick = null)
-                        Spacer(Modifier.size(8.dp))
-                        Text(text = candidate, style = MaterialTheme.typography.bodyLarge)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (suggestion.nameChoices.isNotEmpty()) {
+                    BoxScanField(
+                        label = stringResource(R.string.medicine_name_label),
+                        value = if (nameFillable) {
+                            suggestion.nameChoices.getOrNull(suggestion.selectedNameIndex)
+                                ?: suggestion.nameChoices.first()
+                        } else {
+                            suggestion.nameChoices.first()
+                        },
+                        keepExisting = !nameFillable
+                    )
+                    // 多候选时才给单选，单选结果就是要写入的药名
+                    if (nameFillable && suggestion.nameChoices.size > 1) {
+                        for ((index, candidate) in suggestion.nameChoices.withIndex()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clickable { onSelectName(index) },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = index == suggestion.selectedNameIndex,
+                                    onClick = null
+                                )
+                                Spacer(Modifier.size(8.dp))
+                                Text(text = candidate, style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
                     }
                 }
+                if (suggestion.formText != null) {
+                    BoxScanField(
+                        label = stringResource(R.string.medicine_form_label),
+                        value = suggestion.formText,
+                        keepExisting = !formFillable
+                    )
+                }
+                if (suggestion.specText != null) {
+                    BoxScanField(
+                        label = stringResource(R.string.medicine_spec_value_label),
+                        value = suggestion.specText,
+                        keepExisting = !specFillable
+                    )
+                }
+                if (suggestion.packSize != null) {
+                    BoxScanField(
+                        label = stringResource(R.string.medicine_pack_size_label),
+                        value = suggestion.packSize.toString(),
+                        keepExisting = !packFillable
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.medicine_scan_box_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = { onConfirm(selected) },
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) {
-                Text(text = stringResource(R.string.medicine_scan_name_confirm))
+            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(text = stringResource(R.string.medicine_scan_box_confirm))
             }
         },
         dismissButton = {
@@ -402,6 +487,36 @@ private fun NameCandidatesDialog(
             }
         }
     )
+}
+
+/** 一行识别结果：左侧字段名，右侧识别值；已有内容时补一行次要色说明。 */
+@Composable
+private fun BoxScanField(label: String, value: String, keepExisting: Boolean) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.End
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.End
+            )
+            if (keepExisting) {
+                Text(
+                    text = stringResource(R.string.medicine_scan_box_keep_existing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End
+                )
+            }
+        }
+    }
 }
 
 /** 剂型与剂量单位的显示文案都由 strings.xml 提供，数据里保存稳定值。 */
@@ -557,8 +672,21 @@ internal fun LabeledTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     readOnly: Boolean = false,
-    trailingIcon: (@Composable () -> Unit)? = null
+    trailingIcon: (@Composable () -> Unit)? = null,
+    supportingText: String? = null
 ) {
+    // 辅助说明用次要色小字，与错误提示同为 bodySmall，保持版式一致
+    val supporting: (@Composable () -> Unit)? = if (supportingText == null) {
+        null
+    } else {
+        {
+            Text(
+                text = supportingText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -569,7 +697,8 @@ internal fun LabeledTextField(
         singleLine = singleLine,
         minLines = minLines,
         readOnly = readOnly,
-        trailingIcon = trailingIcon
+        trailingIcon = trailingIcon,
+        supportingText = supporting
     )
 }
 

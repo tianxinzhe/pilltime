@@ -5,6 +5,8 @@ import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
+import com.alex.pilltime.domain.DoseLogMatcher
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.aggregateSlots
 import com.alex.pilltime.domain.buildDaySlots
 import com.alex.pilltime.domain.canUndo
@@ -107,6 +109,7 @@ fun buildTodayUiState(
     taperStepsBySchedule: Map<Long, List<TaperStep>>,
     logs: List<DoseLog>,
     settings: AppSettings,
+    meals: MealTimes,
     nextDueDates: Map<Long, LocalDate>,
     stockDays: Map<Long, Double>,
     texts: TodayTextProvider,
@@ -114,21 +117,18 @@ fun buildTodayUiState(
     exactAlarmDegraded: Boolean = false,
     notificationsDisabled: Boolean = false
 ): TodayUiState {
-    val slots = buildDaySlots(date, schedules, taperStepsBySchedule, settings, zone)
+    val slots = buildDaySlots(date, schedules, taperStepsBySchedule, meals, zone)
     val medicinesById = medicines.associateBy { it.id }
 
-    // 同一 slot 只认一条未作废记录，重复写入时取最新一条
-    val logBySlot = logs.asSequence()
-        .filter { it.voidedAt == null }
-        .groupBy { it.scheduleId to it.plannedAt }
-        .mapValues { (_, entries) -> entries.maxByOrNull { it.id }!! }
+    // 同一 slot 只认一条未作废记录；饭点改过之后旧记录靠同日回退匹配
+    val logMatcher = DoseLogMatcher(logs, zone)
 
     val groups = aggregateSlots(slots, settings.mergeWindowMinutes).map { group ->
         TodayGroupUi(
             groupKey = group.groupKey,
             timeText = texts.time(group.slots.first().plannedLocal),
             slots = group.slots.map { slot ->
-                val log = logBySlot[slot.scheduleId to slot.plannedAt]
+                val log = logMatcher.find(slot)
                 val status = log?.status
                     ?: judgeDose(slot.plannedAt, null, now, slot.earlyMinutes, slot.lateMinutes).status
                 val medicine = medicinesById[slot.medicineId]

@@ -28,10 +28,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -61,6 +65,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.BuildConfig
 import com.alex.pilltime.R
 import com.alex.pilltime.data.entity.AppSettings
+import com.alex.pilltime.data.entity.ProfileSettings
+import com.alex.pilltime.domain.MealTimes
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -128,6 +134,8 @@ fun SettingsRoute(
         state = state,
         onMealChange = viewModel::setMeal,
         onMinutesChange = viewModel::setMinutes,
+        onResetMeal = viewModel::resetMeal,
+        onResetMinutes = viewModel::resetMinutes,
         onQuietStartChange = viewModel::setQuietStart,
         onQuietEndChange = viewModel::setQuietEnd,
         onPause = viewModel::setPaused,
@@ -186,6 +194,8 @@ fun SettingsScreen(
     state: SettingsUiState,
     onMealChange: (MealSlot, LocalTime) -> Unit,
     onMinutesChange: (MinutesField, Int) -> Unit,
+    onResetMeal: (MealSlot) -> Unit,
+    onResetMinutes: (MinutesField) -> Unit,
     onQuietStartChange: (LocalTime) -> Unit,
     onQuietEndChange: (LocalTime) -> Unit,
     onPause: (PauseOption) -> Unit,
@@ -202,6 +212,8 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val settings = state.settings
+    // 饭点与提醒默认值读当前档案
+    val profileSettings = state.profileSettings
     var timeTarget by remember { mutableStateOf<TimeTarget?>(null) }
     var minutesField by remember { mutableStateOf<MinutesField?>(null) }
     var minutesInput by remember { mutableStateOf("") }
@@ -214,6 +226,7 @@ fun SettingsScreen(
     TimePickerLauncher(
         target = timeTarget,
         settings = settings,
+        profileSettings = profileSettings,
         onDismiss = { timeTarget = null },
         onPicked = { target, time ->
             when (target) {
@@ -274,19 +287,39 @@ fun SettingsScreen(
         item(key = "meal_header") { SectionHeader(stringResource(R.string.settings_section_meal_times)) }
         item(key = "meal_card") {
             SettingsCard {
-                MealRow(stringResource(R.string.settings_meal_breakfast), settings.breakfast) {
+                MealRow(
+                    title = stringResource(R.string.settings_meal_breakfast),
+                    time = profileSettings.breakfast,
+                    isDefault = profileSettings.breakfast == MealTimes.DEFAULT.breakfast,
+                    onRestoreDefault = { onResetMeal(MealSlot.BREAKFAST) }
+                ) {
                     timeTarget = TimeTarget.Meal(MealSlot.BREAKFAST)
                 }
                 RowDivider()
-                MealRow(stringResource(R.string.settings_meal_lunch), settings.lunch) {
+                MealRow(
+                    title = stringResource(R.string.settings_meal_lunch),
+                    time = profileSettings.lunch,
+                    isDefault = profileSettings.lunch == MealTimes.DEFAULT.lunch,
+                    onRestoreDefault = { onResetMeal(MealSlot.LUNCH) }
+                ) {
                     timeTarget = TimeTarget.Meal(MealSlot.LUNCH)
                 }
                 RowDivider()
-                MealRow(stringResource(R.string.settings_meal_dinner), settings.dinner) {
+                MealRow(
+                    title = stringResource(R.string.settings_meal_dinner),
+                    time = profileSettings.dinner,
+                    isDefault = profileSettings.dinner == MealTimes.DEFAULT.dinner,
+                    onRestoreDefault = { onResetMeal(MealSlot.DINNER) }
+                ) {
                     timeTarget = TimeTarget.Meal(MealSlot.DINNER)
                 }
                 RowDivider()
-                MealRow(stringResource(R.string.settings_meal_bedtime), settings.bedtime) {
+                MealRow(
+                    title = stringResource(R.string.settings_meal_bedtime),
+                    time = profileSettings.bedtime,
+                    isDefault = profileSettings.bedtime == MealTimes.DEFAULT.bedtime,
+                    onRestoreDefault = { onResetMeal(MealSlot.BEDTIME) }
+                ) {
                     timeTarget = TimeTarget.Meal(MealSlot.BEDTIME)
                 }
             }
@@ -299,18 +332,24 @@ fun SettingsScreen(
             SettingsCard {
                 MinutesRow(
                     title = stringResource(R.string.settings_default_early),
-                    value = settings.defaultEarlyMinutes
+                    value = profileSettings.defaultEarlyMinutes,
+                    isDefault = profileSettings.defaultEarlyMinutes ==
+                        ProfileSettings.DEFAULT_EARLY_MINUTES,
+                    onRestoreDefault = { onResetMinutes(MinutesField.EARLY) }
                 ) {
                     minutesField = MinutesField.EARLY
-                    minutesInput = settings.defaultEarlyMinutes.toString()
+                    minutesInput = profileSettings.defaultEarlyMinutes.toString()
                 }
                 RowDivider()
                 MinutesRow(
                     title = stringResource(R.string.settings_default_late),
-                    value = settings.defaultLateMinutes
+                    value = profileSettings.defaultLateMinutes,
+                    isDefault = profileSettings.defaultLateMinutes ==
+                        ProfileSettings.DEFAULT_LATE_MINUTES,
+                    onRestoreDefault = { onResetMinutes(MinutesField.LATE) }
                 ) {
                     minutesField = MinutesField.LATE
-                    minutesInput = settings.defaultLateMinutes.toString()
+                    minutesInput = profileSettings.defaultLateMinutes.toString()
                 }
                 RowDivider()
                 MinutesRow(
@@ -514,6 +553,9 @@ private fun RowDivider() {
 private fun SettingRow(
     title: String,
     value: String,
+    // null 表示该行不显示「默认 / 自定义」角标
+    isDefault: Boolean? = null,
+    onRestoreDefault: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     Row(
@@ -529,12 +571,43 @@ private fun SettingRow(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f)
         )
-        if (value.isNotEmpty()) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        if (value.isNotEmpty() || isDefault != null) {
+            // 数值与角标纵排，恢复按钮另居数值右侧
+            Column(horizontalAlignment = Alignment.End) {
+                if (value.isNotEmpty()) {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (isDefault != null) {
+                    Text(
+                        text = stringResource(
+                            if (isDefault) {
+                                R.string.settings_value_default
+                            } else {
+                                R.string.settings_value_custom
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isDefault) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
+                    )
+                }
+            }
+        }
+        // 仅改动过的值才提供一键恢复；点击图标不会触发本行的 onClick
+        if (isDefault == false && onRestoreDefault != null) {
+            IconButton(onClick = onRestoreDefault) {
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = stringResource(R.string.settings_action_restore_default)
+                )
+            }
         }
     }
 }
@@ -557,16 +630,36 @@ private fun InfoRow(text: String) {
 }
 
 @Composable
-private fun MealRow(title: String, time: LocalTime, onClick: () -> Unit) {
-    SettingRow(title = title, value = formatTime(LocalContext.current, time), onClick = onClick)
+private fun MealRow(
+    title: String,
+    time: LocalTime,
+    isDefault: Boolean,
+    onRestoreDefault: () -> Unit,
+    onClick: () -> Unit
+) {
+    SettingRow(
+        title = title,
+        value = formatTime(LocalContext.current, time),
+        onClick = onClick,
+        isDefault = isDefault,
+        onRestoreDefault = onRestoreDefault
+    )
 }
 
 @Composable
-private fun MinutesRow(title: String, value: Int, onClick: () -> Unit) {
+private fun MinutesRow(
+    title: String,
+    value: Int,
+    isDefault: Boolean? = null,
+    onRestoreDefault: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
     SettingRow(
         title = title,
         value = stringResource(R.string.settings_minutes_value, value),
-        onClick = onClick
+        onClick = onClick,
+        isDefault = isDefault,
+        onRestoreDefault = onRestoreDefault
     )
 }
 
@@ -659,6 +752,7 @@ private fun permissionStatusText(state: PermissionState): String = when (state) 
 private fun TimePickerLauncher(
     target: TimeTarget?,
     settings: AppSettings,
+    profileSettings: ProfileSettings,
     onDismiss: () -> Unit,
     onPicked: (TimeTarget, LocalTime) -> Unit
 ) {
@@ -667,10 +761,10 @@ private fun TimePickerLauncher(
         val current = target ?: return@LaunchedEffect
         val initial = when (current) {
             is TimeTarget.Meal -> when (current.slot) {
-                MealSlot.BREAKFAST -> settings.breakfast
-                MealSlot.LUNCH -> settings.lunch
-                MealSlot.DINNER -> settings.dinner
-                MealSlot.BEDTIME -> settings.bedtime
+                MealSlot.BREAKFAST -> profileSettings.breakfast
+                MealSlot.LUNCH -> profileSettings.lunch
+                MealSlot.DINNER -> profileSettings.dinner
+                MealSlot.BEDTIME -> profileSettings.bedtime
             }
 
             TimeTarget.QuietStart -> settings.quietStart

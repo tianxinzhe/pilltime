@@ -17,6 +17,10 @@ interface DoseLogDao {
     @Query("SELECT * FROM dose_log WHERE scheduleId = :scheduleId AND plannedAt = :plannedAt AND voidedAt IS NULL LIMIT 1")
     suspend fun findActive(scheduleId: Long, plannedAt: Instant): DoseLog?
 
+    /** 同一计划在一段时间内的有效记录，用于饭点改动后的同日回退匹配。 */
+    @Query("SELECT * FROM dose_log WHERE scheduleId = :scheduleId AND plannedAt >= :from AND plannedAt < :to AND voidedAt IS NULL ORDER BY id DESC")
+    suspend fun findActiveInRange(scheduleId: Long, from: Instant, to: Instant): List<DoseLog>
+
     @Query("SELECT * FROM dose_log WHERE plannedAt >= :from AND plannedAt < :to AND voidedAt IS NULL ORDER BY plannedAt")
     fun observeInRange(from: Instant, to: Instant): Flow<List<DoseLog>>
 

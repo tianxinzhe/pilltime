@@ -178,19 +178,19 @@ fun ScheduleEditScreen(
                 SectionTitle(stringResource(R.string.schedule_anchor_label))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
-                        selected = form.anchorType == AnchorType.CLOCK,
-                        onClick = {
-                            viewModel.updateForm { it.copy(anchorType = AnchorType.CLOCK) }
-                        },
-                        label = { Text(stringResource(R.string.schedule_anchor_clock)) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
                         selected = form.anchorType == AnchorType.MEAL,
                         onClick = {
                             viewModel.updateForm { it.copy(anchorType = AnchorType.MEAL) }
                         },
                         label = { Text(stringResource(R.string.schedule_anchor_meal)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = form.anchorType == AnchorType.CLOCK,
+                        onClick = {
+                            viewModel.updateForm { it.copy(anchorType = AnchorType.CLOCK) }
+                        },
+                        label = { Text(stringResource(R.string.schedule_anchor_clock)) },
                         modifier = Modifier.weight(1f)
                     )
                 }

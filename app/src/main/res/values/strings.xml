@@ -151,10 +151,12 @@
     <string name="medicine_name_label">Medicine name</string>
     <string name="medicine_name_required">Please enter the medicine name</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">Scan medicine box to fill the name</string>
-    <string name="medicine_scan_name_failed">No medicine name found. Please enter it manually.</string>
-    <string name="medicine_scan_name_title">Choose a medicine name</string>
-    <string name="medicine_scan_name_confirm">Use selected name</string>
+    <string name="medicine_scan_box_cd">Scan the box to fill in details</string>
+    <string name="medicine_scan_box_title">Details found on the box</string>
+    <string name="medicine_scan_box_confirm">Fill in the form</string>
+    <string name="medicine_scan_box_failed">Nothing usable was found. Please fill in the form manually.</string>
+    <string name="medicine_scan_box_keep_existing">Keeping what you entered</string>
+    <string name="medicine_scan_box_hint">Recognised from the photo. Please check against the box.</string>
     <string name="medicine_form_label">Form</string>
     <string name="medicine_form_tablet">Tablet</string>
     <string name="medicine_form_capsule">Capsule</string>
@@ -178,6 +180,8 @@
     <string name="medicine_splittable_label">Can be split</string>
     <string name="medicine_pack_size_label">Quantity per pack</string>
     <string name="medicine_pack_size_with_unit_label">Quantity per pack (%1$s)</string>
+    <string name="medicine_initial_stock_label">Current stock (%1$s)</string>
+    <string name="medicine_initial_stock_hint">Optional. Saving it records a stock-in entry.</string>
     <string name="medicine_auto_deduct_label">Deduct stock automatically</string>
     <string name="medicine_note_label">Notes</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -386,6 +390,9 @@
     <!-- 设置页 -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_meal_times">Meal times</string>
+    <string name="settings_value_default">Default</string>
+    <string name="settings_value_custom">Custom</string>
+    <string name="settings_action_restore_default">Restore default</string>
     <string name="settings_meal_breakfast">Breakfast</string>
     <string name="settings_meal_lunch">Lunch</string>
     <string name="settings_meal_dinner">Dinner</string>

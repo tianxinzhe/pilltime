@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.alex.pilltime.data.db.AppDatabase
 import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.Profile
+import com.alex.pilltime.data.entity.ProfileSettings
 import com.alex.pilltime.util.ImageStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -29,7 +30,7 @@ object ProfileRules {
 }
 
 /**
- * 用药人档案仓库。删除档案时连同该档案的药品、计划、记录与库存流水一起清理，
+ * 用药人档案仓库。删除档案时连同该档案的药品、计划、记录、库存流水与档案设置一起清理，
  * 图片文件在事务提交后删除，避免事务回滚后留下脏数据。
  */
 class ProfileRepository(private val db: AppDatabase) {
@@ -39,13 +40,18 @@ class ProfileRepository(private val db: AppDatabase) {
     private val doseLogDao = db.doseLogDao()
     private val stockChangeDao = db.stockChangeDao()
     private val settingsDao = db.settingsDao()
+    private val profileSettingsDao = db.profileSettingsDao()
 
     fun observeAll(): Flow<List<Profile>> = profileDao.observeAll()
 
     suspend fun get(id: Long): Profile? = profileDao.getById(id)
 
-    suspend fun create(name: String): Long =
-        profileDao.upsert(Profile(name = name.trim(), isDefault = false))
+    /** 新建档案时同步写入一份默认档案级设置，避免出现无设置行的短暂状态。 */
+    suspend fun create(name: String): Long = db.withTransaction {
+        val id = profileDao.upsert(Profile(name = name.trim(), isDefault = false))
+        profileSettingsDao.upsert(ProfileSettings(profileId = id))
+        id
+    }
 
     suspend fun rename(id: Long, name: String) {
         val profile = profileDao.getById(id) ?: return
@@ -72,6 +78,8 @@ class ProfileRepository(private val db: AppDatabase) {
                 doseLogDao.deleteByMedicine(medicine.id)
                 medicineDao.deleteById(medicine.id)
             }
+            // 档案级设置无外键，需显式清理，避免留下孤儿行
+            profileSettingsDao.deleteByProfile(id)
             profileDao.deleteById(id)
             medicines.map { it.imagePath to it.thumbPath }
         } ?: return false

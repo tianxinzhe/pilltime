@@ -3,7 +3,10 @@ package com.alex.pilltime.ui.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.ServiceLocator
+import com.alex.pilltime.data.entity.DoseLog
+import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.model.DoseStatus
 import com.alex.pilltime.widget.WidgetUpdater
 import java.time.Instant
@@ -45,9 +48,16 @@ class TodayViewModel : ViewModel() {
             combine(
                 medicineRepository.observeMedicines(settings.activeProfileId),
                 scheduleRepository.observeSchedules(settings.activeProfileId),
-                doseRepository.observeDay(refresh.date, zone)
-            ) { medicines, schedules, logs -> Triple(medicines, schedules, logs) }
-                .map { (medicines, schedules, logs) ->
+                doseRepository.observeDay(refresh.date, zone),
+                // 饭点按当前档案取，切换档案后自动跟随
+                settingsRepository.observeProfileSettings(settings.activeProfileId)
+            ) { medicines, schedules, logs, profileSettings ->
+                TodaySource(medicines, schedules, logs, profileSettings.toMealTimes())
+            }
+                .map { source ->
+                    val medicines = source.medicines
+                    val schedules = source.schedules
+                    val logs = source.logs
                     val now = Instant.now()
                     val taperSteps = scheduleRepository.getAllTaperSteps()
                     // 今天没有任务的药需要算出下次应服日期，供"今天不用服用"一行展示
@@ -68,6 +78,7 @@ class TodayViewModel : ViewModel() {
                         taperStepsBySchedule = taperSteps,
                         logs = logs,
                         settings = settings,
+                        meals = source.meals,
                         nextDueDates = nextDueDates,
                         stockDays = stockDays,
                         texts = texts,
@@ -149,6 +160,14 @@ class TodayViewModel : ViewModel() {
             action(schedule)
         }
     }
+
+    /** 一次映射所需的输入：药品、计划、记录与该档案的饭点。 */
+    private data class TodaySource(
+        val medicines: List<Medicine>,
+        val schedules: List<Schedule>,
+        val logs: List<DoseLog>,
+        val meals: MealTimes
+    )
 
     /** token 仅用于让 StateFlow 感知刷新（同一天内多次刷新也要重算）。 */
     private data class RefreshState(val date: LocalDate, val token: Long)

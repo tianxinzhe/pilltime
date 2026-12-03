@@ -151,10 +151,12 @@
     <string name="medicine_name_label">दवा का नाम</string>
     <string name="medicine_name_required">कृपया दवा का नाम दर्ज करें</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">नाम भरने के लिए दवा का डिब्बा स्कैन करें</string>
-    <string name="medicine_scan_name_failed">दवा का नाम नहीं मिला। कृपया मैन्युअल रूप से दर्ज करें।</string>
-    <string name="medicine_scan_name_title">दवा का नाम चुनें</string>
-    <string name="medicine_scan_name_confirm">चुना गया नाम उपयोग करें</string>
+    <string name="medicine_scan_box_cd">विवरण भरने के लिए डिब्बा स्कैन करें</string>
+    <string name="medicine_scan_box_title">डिब्बे पर मिली जानकारी</string>
+    <string name="medicine_scan_box_confirm">फ़ॉर्म भरें</string>
+    <string name="medicine_scan_box_failed">कोई उपयोगी जानकारी नहीं मिली। कृपया फ़ॉर्म हाथ से भरें।</string>
+    <string name="medicine_scan_box_keep_existing">आपने जो भरा है वह बना रहेगा</string>
+    <string name="medicine_scan_box_hint">फ़ोटो से पहचाना गया। कृपया डिब्बे से मिलान करें।</string>
     <string name="medicine_form_label">रूप</string>
     <string name="medicine_form_tablet">गोली</string>
     <string name="medicine_form_capsule">कैप्सूल</string>
@@ -178,6 +180,8 @@
     <string name="medicine_splittable_label">विभाजित की जा सकती है</string>
     <string name="medicine_pack_size_label">प्रति पैक मात्रा</string>
     <string name="medicine_pack_size_with_unit_label">प्रति पैक मात्रा (%1$s)</string>
+    <string name="medicine_initial_stock_label">मौजूदा स्टॉक (%1$s)</string>
+    <string name="medicine_initial_stock_hint">वैकल्पिक। भरने पर सहेजते समय स्टॉक-इन प्रविष्टि दर्ज होगी।</string>
     <string name="medicine_auto_deduct_label">स्टॉक स्वतः घटाएँ</string>
     <string name="medicine_note_label">नोट्स</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -386,6 +390,9 @@
     <!-- 设置页 -->
     <string name="settings_title">सेटिंग्स</string>
     <string name="settings_section_meal_times">भोजन के समय</string>
+    <string name="settings_value_default">डिफ़ॉल्ट</string>
+    <string name="settings_value_custom">कस्टम</string>
+    <string name="settings_action_restore_default">डिफ़ॉल्ट पर लौटाएँ</string>
     <string name="settings_meal_breakfast">नाश्ता</string>
     <string name="settings_meal_lunch">दोपहर का खाना</string>
     <string name="settings_meal_dinner">रात का खाना</string>

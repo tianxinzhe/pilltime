@@ -1,6 +1,5 @@
 package com.alex.pilltime.domain
 
-import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
@@ -34,13 +33,13 @@ data class SlotGroup(
 /** 把计划在 [date] 当天实例化为 slot。PRN 计划与当天不服用时返回 null。 */
 fun Schedule.toSlot(
     date: LocalDate,
-    settings: AppSettings,
+    meals: MealTimes,
     taperSteps: List<TaperStep> = emptyList(),
     zone: ZoneId = ZoneId.systemDefault()
 ): DoseSlot? {
     if (isPrn) return null
     if (!isDueOn(date)) return null
-    val plannedLocal = resolveTime(date, settings)
+    val plannedLocal = resolveTime(date, meals)
     return DoseSlot(
         scheduleId = id,
         medicineId = medicineId,
@@ -58,11 +57,11 @@ fun buildDaySlots(
     date: LocalDate,
     schedules: List<Schedule>,
     taperStepsBySchedule: Map<Long, List<TaperStep>> = emptyMap(),
-    settings: AppSettings = AppSettings(),
+    meals: MealTimes = MealTimes.DEFAULT,
     zone: ZoneId = ZoneId.systemDefault()
 ): List<DoseSlot> = schedules
     .mapNotNull { schedule ->
-        schedule.toSlot(date, settings, taperStepsBySchedule[schedule.id].orEmpty(), zone)
+        schedule.toSlot(date, meals, taperStepsBySchedule[schedule.id].orEmpty(), zone)
     }
     .sortedBy { it.plannedAt }
 
@@ -99,12 +98,15 @@ fun aggregateSlots(slots: List<DoseSlot>, mergeWindowMinutes: Int = 10): List<Sl
 
 /**
  * 过滤掉已有有效记录（未作废且状态为 TAKEN/LATE/SKIPPED/UNCERTAIN）的 slot 后聚合。
+ * 匹配走 [DoseLogMatcher]：饭点改过之后旧记录的 plannedAt 与新 slot 不再相等，
+ * 靠同日回退保证同一次服药不会被重复提醒。
  */
 fun pendingGroups(
     slots: List<DoseSlot>,
     logs: List<DoseLog>,
     now: Instant,
-    mergeWindowMinutes: Int = 10
+    mergeWindowMinutes: Int = 10,
+    zone: ZoneId = ZoneId.systemDefault()
 ): List<SlotGroup> {
     val settledStatuses = setOf(
         DoseStatus.TAKEN,
@@ -112,10 +114,7 @@ fun pendingGroups(
         DoseStatus.SKIPPED,
         DoseStatus.UNCERTAIN
     )
-    val settled = logs.asSequence()
-        .filter { it.voidedAt == null && it.status in settledStatuses }
-        .map { it.scheduleId to it.plannedAt }
-        .toSet()
-    val pending = slots.filter { (it.scheduleId to it.plannedAt) !in settled }
+    val matcher = DoseLogMatcher(logs.filter { it.status in settledStatuses }, zone)
+    val pending = slots.filter { matcher.find(it) == null }
     return aggregateSlots(pending, mergeWindowMinutes)
 }

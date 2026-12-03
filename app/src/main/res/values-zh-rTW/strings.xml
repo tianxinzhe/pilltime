@@ -145,10 +145,12 @@
     <string name="medicine_name_label">藥名</string>
     <string name="medicine_name_required">請填寫藥名</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">掃描藥盒以填入藥名</string>
-    <string name="medicine_scan_name_failed">未辨識到藥名，請手動輸入</string>
-    <string name="medicine_scan_name_title">選擇藥名</string>
-    <string name="medicine_scan_name_confirm">使用選取的藥名</string>
+    <string name="medicine_scan_box_cd">掃描藥盒自動填入</string>
+    <string name="medicine_scan_box_title">從藥盒辨識到的資訊</string>
+    <string name="medicine_scan_box_confirm">填入表單</string>
+    <string name="medicine_scan_box_failed">沒有辨識到可用資訊，請手動填寫</string>
+    <string name="medicine_scan_box_keep_existing">保留已填寫的內容</string>
+    <string name="medicine_scan_box_hint">辨識結果僅供參考，請以藥盒為準</string>
     <string name="medicine_form_label">劑型</string>
     <string name="medicine_form_tablet">錠劑</string>
     <string name="medicine_form_capsule">膠囊</string>
@@ -172,6 +174,8 @@
     <string name="medicine_splittable_label">可剝半</string>
     <string name="medicine_pack_size_label">每盒數量</string>
     <string name="medicine_pack_size_with_unit_label">每盒數量（%1$s）</string>
+    <string name="medicine_initial_stock_label">目前庫存（%1$s）</string>
+    <string name="medicine_initial_stock_hint">選填。填寫後儲存時會記一筆入庫流水</string>
     <string name="medicine_auto_deduct_label">自動扣減庫存</string>
     <string name="medicine_note_label">備註</string>
     <string name="medicine_date_value">%1$s：%2$s</string>
@@ -380,6 +384,9 @@
     <!-- 设置页 -->
     <string name="settings_title">設定</string>
     <string name="settings_section_meal_times">用餐時間</string>
+    <string name="settings_value_default">預設</string>
+    <string name="settings_value_custom">自訂</string>
+    <string name="settings_action_restore_default">還原預設</string>
     <string name="settings_meal_breakfast">早餐</string>
     <string name="settings_meal_lunch">午餐</string>
     <string name="settings_meal_dinner">晚餐</string>

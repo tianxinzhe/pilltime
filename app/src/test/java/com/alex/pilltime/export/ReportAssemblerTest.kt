@@ -1,9 +1,9 @@
 package com.alex.pilltime.export
 
-import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.model.DoseStatus
 import com.alex.pilltime.domain.model.MedicineForm
@@ -33,7 +33,7 @@ class ReportAssemblerTest {
         packSize = 30
     )
 
-    private val settings = AppSettings()
+    private val meals = MealTimes.DEFAULT
 
     /** 测试用文案：全部为事实描述，不含任何结论性用语。 */
     private val texts = object : ReportTextProvider {
@@ -104,7 +104,7 @@ class ReportAssemblerTest {
         rangeDays = rangeDays,
         today = today,
         zone = zone,
-        settings = settings,
+        meals = meals,
         medicines = listOf(medicine),
         schedules = schedules,
         taperSteps = emptyMap(),

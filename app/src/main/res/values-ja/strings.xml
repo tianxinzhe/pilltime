@@ -145,10 +145,12 @@
     <string name="medicine_name_label">薬名</string>
     <string name="medicine_name_required">薬名を入力してください</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">薬箱をスキャンして薬名を入力</string>
-    <string name="medicine_scan_name_failed">薬名を認識できませんでした。手動で入力してください。</string>
-    <string name="medicine_scan_name_title">薬名を選択</string>
-    <string name="medicine_scan_name_confirm">選択した薬名を使用</string>
+    <string name="medicine_scan_box_cd">箱をスキャンして項目を入力</string>
+    <string name="medicine_scan_box_title">箱から読み取った情報</string>
+    <string name="medicine_scan_box_confirm">フォームに入力</string>
+    <string name="medicine_scan_box_failed">使える情報が見つかりませんでした。手動で入力してください。</string>
+    <string name="medicine_scan_box_keep_existing">入力済みの内容を保持します</string>
+    <string name="medicine_scan_box_hint">写真からの読み取り結果です。箱で確認してください。</string>
     <string name="medicine_form_label">剤形</string>
     <string name="medicine_form_tablet">錠剤</string>
     <string name="medicine_form_capsule">カプセル</string>
@@ -172,6 +174,8 @@
     <string name="medicine_splittable_label">分割可能</string>
     <string name="medicine_pack_size_label">1箱の数量</string>
     <string name="medicine_pack_size_with_unit_label">1箱の数量（%1$s）</string>
+    <string name="medicine_initial_stock_label">現在の在庫（%1$s）</string>
+    <string name="medicine_initial_stock_hint">任意入力です。入力して保存すると入庫記録が1件作成されます。</string>
     <string name="medicine_auto_deduct_label">在庫を自動で減らす</string>
     <string name="medicine_note_label">メモ</string>
     <string name="medicine_date_value">%1$s：%2$s</string>
@@ -380,6 +384,9 @@
     <!-- 设置页 -->
     <string name="settings_title">設定</string>
     <string name="settings_section_meal_times">食事時間</string>
+    <string name="settings_value_default">デフォルト</string>
+    <string name="settings_value_custom">カスタム</string>
+    <string name="settings_action_restore_default">デフォルトに戻す</string>
     <string name="settings_meal_breakfast">朝食</string>
     <string name="settings_meal_lunch">昼食</string>
     <string name="settings_meal_dinner">夕食</string>

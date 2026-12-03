@@ -12,13 +12,18 @@ import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.alarm.NotificationHelper
 import com.alex.pilltime.data.entity.AppSettings
+import com.alex.pilltime.data.entity.ProfileSettings
+import com.alex.pilltime.domain.MealTimes
+import com.alex.pilltime.domain.model.MealType
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -38,6 +43,8 @@ enum class SettingsNotice { NONE, TEST_SENT, INVALID_MINUTES }
 
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
+    /** 当前档案的饭点与提醒默认值。 */
+    val profileSettings: ProfileSettings = ProfileSettings(profileId = 0),
     val permissions: PermissionUiState = PermissionUiState(),
     val pauseActive: Boolean = false,
     val notice: SettingsNotice = SettingsNotice.NONE
@@ -64,23 +71,29 @@ class SettingsViewModel : ViewModel() {
     // 仅用于触发暂停状态的重新判定
     private val tickFlow = MutableStateFlow(0L)
 
-    val uiState: StateFlow<SettingsUiState> = combine(
-        settingsRepository.settings,
-        permissionFlow,
-        noticeFlow,
-        tickFlow
-    ) { settings, permissions, notice, _ ->
-        SettingsUiState(
-            settings = settings,
-            permissions = permissions,
-            pauseActive = isPauseActive(
-                allPaused = settings.allPaused,
-                pausedUntil = settings.pausedUntil,
-                now = Instant.now()
-            ),
-            notice = notice
-        )
-    }.stateIn(
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<SettingsUiState> = settingsRepository.settings
+        // 切换档案后自动跟随该档案的设置
+        .flatMapLatest { settings ->
+            combine(
+                settingsRepository.observeProfileSettings(settings.activeProfileId),
+                permissionFlow,
+                noticeFlow,
+                tickFlow
+            ) { profileSettings, permissions, notice, _ ->
+                SettingsUiState(
+                    settings = settings,
+                    profileSettings = profileSettings,
+                    permissions = permissions,
+                    pauseActive = isPauseActive(
+                        allPaused = settings.allPaused,
+                        pausedUntil = settings.pausedUntil,
+                        now = Instant.now()
+                    ),
+                    notice = notice
+                )
+            }
+        }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = SettingsUiState()
@@ -97,14 +110,19 @@ class SettingsViewModel : ViewModel() {
     }
 
     fun setMeal(slot: MealSlot, time: LocalTime) {
-        updateSettings { settings ->
+        updateProfileSettings { current ->
             when (slot) {
-                MealSlot.BREAKFAST -> settings.copy(breakfast = time)
-                MealSlot.LUNCH -> settings.copy(lunch = time)
-                MealSlot.DINNER -> settings.copy(dinner = time)
-                MealSlot.BEDTIME -> settings.copy(bedtime = time)
+                MealSlot.BREAKFAST -> current.copy(breakfast = time)
+                MealSlot.LUNCH -> current.copy(lunch = time)
+                MealSlot.DINNER -> current.copy(dinner = time)
+                MealSlot.BEDTIME -> current.copy(bedtime = time)
             }
         }
+    }
+
+    /** 恢复某个餐次的默认饭点。 */
+    fun resetMeal(slot: MealSlot) {
+        setMeal(slot, MealTimes.DEFAULT.timeOf(slot.toMealType()))
     }
 
     fun setQuietStart(time: LocalTime) {
@@ -121,12 +139,33 @@ class SettingsViewModel : ViewModel() {
             noticeFlow.value = SettingsNotice.INVALID_MINUTES
             return
         }
-        updateSettings { settings ->
-            when (field) {
-                MinutesField.EARLY -> settings.copy(defaultEarlyMinutes = minutes)
-                MinutesField.LATE -> settings.copy(defaultLateMinutes = minutes)
-                MinutesField.MERGE -> settings.copy(mergeWindowMinutes = minutes)
+        when (field) {
+            // 提前/延迟量随用药人变化，写档案级设置
+            MinutesField.EARLY -> updateProfileSettings {
+                it.copy(defaultEarlyMinutes = minutes)
             }
+            MinutesField.LATE -> updateProfileSettings {
+                it.copy(defaultLateMinutes = minutes)
+            }
+            // 合并窗口仍为设备级
+            MinutesField.MERGE -> updateSettings {
+                it.copy(mergeWindowMinutes = minutes)
+            }
+        }
+    }
+
+    /** 恢复默认提前/延迟分钟；合并窗口为设备级设置，不受影响。 */
+    fun resetMinutes(field: MinutesField) {
+        when (field) {
+            MinutesField.EARLY -> setMinutes(
+                MinutesField.EARLY,
+                ProfileSettings.DEFAULT_EARLY_MINUTES
+            )
+            MinutesField.LATE -> setMinutes(
+                MinutesField.LATE,
+                ProfileSettings.DEFAULT_LATE_MINUTES
+            )
+            MinutesField.MERGE -> Unit
         }
     }
 
@@ -166,6 +205,25 @@ class SettingsViewModel : ViewModel() {
             settingsRepository.update(transform)
             alarmScheduler.rescheduleAll()
         }
+    }
+
+    /** 修改当前档案的设置后同样需要重排：饭点与提醒窗口都会影响时刻。 */
+    private fun updateProfileSettings(transform: (ProfileSettings) -> ProfileSettings) {
+        viewModelScope.launch {
+            settingsRepository.updateProfileSettings(
+                settingsRepository.get().activeProfileId,
+                transform
+            )
+            alarmScheduler.rescheduleAll()
+        }
+    }
+
+    /** 设置页餐次到领域餐次的映射。 */
+    private fun MealSlot.toMealType(): MealType = when (this) {
+        MealSlot.BREAKFAST -> MealType.BREAKFAST
+        MealSlot.LUNCH -> MealType.LUNCH
+        MealSlot.DINNER -> MealType.DINNER
+        MealSlot.BEDTIME -> MealType.BEDTIME
     }
 
     private fun readPermissions(): PermissionUiState = PermissionUiState(

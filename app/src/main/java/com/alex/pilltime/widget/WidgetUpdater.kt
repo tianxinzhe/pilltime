@@ -67,6 +67,8 @@ object WidgetUpdater {
 
         val settings = ServiceLocator.settingsRepository.get()
         val profileId = settings.activeProfileId
+        // 饭点按当前档案取，多档案不再共用一份
+        val meals = ServiceLocator.settingsRepository.getProfileSettings(profileId).toMealTimes()
         val medicines = ServiceLocator.medicineRepository.observeMedicines(profileId).first()
         val medicineIds = medicines.mapTo(mutableSetOf()) { it.id }
         val schedules = ServiceLocator.scheduleRepository.observeSchedules(profileId).first()
@@ -77,10 +79,10 @@ object WidgetUpdater {
         val logs = ServiceLocator.doseRepository.observeDay(date, zone).first()
             .filter { it.profileId == profileId }
 
-        val slots = buildDaySlots(date, schedules, taperSteps, settings, zone)
+        val slots = buildDaySlots(date, schedules, taperSteps, meals, zone)
         val paused = settings.allPaused &&
             (settings.pausedUntil == null || settings.pausedUntil.isAfter(now))
-        val state = mapWidgetState(date, slots, logs, now, paused)
+        val state = mapWidgetState(date, slots, logs, now, paused, zone)
         val texts = buildWidgetTexts(state, AndroidWidgetTextProvider(context))
 
         return RemoteViews(context.packageName, R.layout.widget_today).apply {

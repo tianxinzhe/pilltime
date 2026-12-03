@@ -5,6 +5,7 @@ import com.alex.pilltime.data.db.AppDatabase
 import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.StockChange
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.buildDaySlots
 import com.alex.pilltime.domain.canUndo
 import com.alex.pilltime.domain.doseQtyX10On
@@ -23,7 +24,8 @@ data class MissedRecomputeResult(val missedCount: Int, val affectedDates: List<L
 
 /**
  * 服药记录仓库：状态判定、幂等写入与库存扣减/回补在同一事务内完成。
- * 幂等键为 (scheduleId, plannedAt)。
+ * 幂等键为 (scheduleId, plannedAt)；饭点时刻改过之后旧记录的 plannedAt 与新 slot 不再相等，
+ * 此时回退到「同一计划 + 同一本地日期」匹配，避免同一次服药被写成两条。
  */
 class DoseRepository(
     private val db: AppDatabase,
@@ -50,7 +52,7 @@ class DoseRepository(
         if (!isActedAtAcceptable(actedAt, now)) return null
 
         return db.withTransaction {
-            doseLogDao.findActive(schedule.id, plannedAt)?.let { return@withTransaction it }
+            findActiveLog(schedule.id, plannedAt)?.let { return@withTransaction it }
 
             val decision = judgeDose(
                 plannedAt = plannedAt,
@@ -164,7 +166,24 @@ class DoseRepository(
     }
 
     suspend fun getActive(scheduleId: Long, plannedAt: Instant): DoseLog? =
-        doseLogDao.findActive(scheduleId, plannedAt)
+        findActiveLog(scheduleId, plannedAt)
+
+    /**
+     * 查找与 slot 对应的有效记录：先精确匹配 plannedAt，再回退到同一本地日期。
+     * 一个定时计划在同一本地日期最多产生一个 slot，因此回退不会认错记录。
+     */
+    private suspend fun findActiveLog(
+        scheduleId: Long,
+        plannedAt: Instant,
+        zone: ZoneId = ZoneId.systemDefault()
+    ): DoseLog? {
+        doseLogDao.findActive(scheduleId, plannedAt)?.let { return it }
+        val date = plannedAt.atZone(zone).toLocalDate()
+        val from = date.atStartOfDay(zone).toInstant()
+        val to = date.plusDays(1).atStartOfDay(zone).toInstant()
+        // 与 DoseLogMatcher 口径一致：重复写入时取最新一条
+        return doseLogDao.findActiveInRange(scheduleId, from, to).maxByOrNull { it.id }
+    }
 
     fun observeDay(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<List<DoseLog>> {
         val from = date.atStartOfDay(zone).toInstant()
@@ -195,16 +214,30 @@ class DoseRepository(
         val from = today.minusDays(lookBackDays.toLong())
         val schedules = scheduleDao.getAllTimedEnabled()
         val stepsBySchedule = schedules.associate { it.id to taperStepDao.getBySchedule(it.id) }
-        val settings = settingsRepository.get()
+        // 这里拿的是所有档案的计划，饭点必须按计划所属档案取，不能统一用当前档案
+        val profileIdBySchedule = schedules.associate { it.id to profileIdOf(it.medicineId) }
+        val mealsByProfile: Map<Long, MealTimes> = profileIdBySchedule.values.toSet()
+            .associateWith { profileId ->
+                settingsRepository.getProfileSettings(profileId).toMealTimes()
+            }
+        val schedulesByProfile = schedules.groupBy { profileIdBySchedule.getValue(it.id) }
 
         val affected = mutableListOf<LocalDate>()
         var missed = 0
         var date = from
         while (!date.isAfter(today)) {
-            val slots = buildDaySlots(date, schedules, stepsBySchedule, settings, zone)
+            val slots = schedulesByProfile.flatMap { (profileId, profileSchedules) ->
+                buildDaySlots(
+                    date,
+                    profileSchedules,
+                    stepsBySchedule,
+                    mealsByProfile.getValue(profileId),
+                    zone
+                )
+            }
             for (slot in slots) {
                 if (windowEnd(slot.plannedAt, slot.lateMinutes) > now) continue
-                if (doseLogDao.findActive(slot.scheduleId, slot.plannedAt) != null) continue
+                if (findActiveLog(slot.scheduleId, slot.plannedAt, zone) != null) continue
 
                 doseLogDao.insert(
                     DoseLog(

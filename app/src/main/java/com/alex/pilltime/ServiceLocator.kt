@@ -29,7 +29,7 @@ object ServiceLocator {
     val database: AppDatabase by lazy { AppDatabase.get(appContext) }
 
     val settingsRepository: SettingsRepository by lazy {
-        SettingsRepository(database.settingsDao())
+        SettingsRepository(database.settingsDao(), database.profileSettingsDao())
     }
 
     val medicineRepository: MedicineRepository by lazy {

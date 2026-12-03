@@ -1,15 +1,22 @@
 package com.alex.pilltime.data.repo
 
+import com.alex.pilltime.data.db.dao.ProfileSettingsDao
 import com.alex.pilltime.data.db.dao.SettingsDao
 import com.alex.pilltime.data.entity.AppSettings
+import com.alex.pilltime.data.entity.ProfileSettings
+import com.alex.pilltime.domain.MealTimes
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
  * 设置仓库。无数据时使用默认值，不阻塞。
+ * 设备级设置来自 app_settings，饭点等按档案的设置来自 profile_settings。
  */
-class SettingsRepository(private val dao: SettingsDao) {
+class SettingsRepository(
+    private val dao: SettingsDao,
+    private val profileSettingsDao: ProfileSettingsDao
+) {
 
     val settings: Flow<AppSettings> = dao.observe().map { it ?: AppSettings() }
 
@@ -31,4 +38,23 @@ class SettingsRepository(private val dao: SettingsDao) {
     suspend fun setLanguage(tag: String) {
         update { it.copy(appLanguage = tag) }
     }
+
+    /** 某个档案的设置；缺行时用默认值兜底。 */
+    fun observeProfileSettings(profileId: Long): Flow<ProfileSettings> =
+        profileSettingsDao.observe(profileId).map { it ?: ProfileSettings(profileId) }
+
+    /** 某个档案的设置；缺行时直接返回默认值，不在只读路径写库。 */
+    suspend fun getProfileSettings(profileId: Long): ProfileSettings =
+        profileSettingsDao.get(profileId) ?: ProfileSettings(profileId = profileId)
+
+    suspend fun updateProfileSettings(
+        profileId: Long,
+        transform: (ProfileSettings) -> ProfileSettings
+    ) {
+        profileSettingsDao.upsert(transform(getProfileSettings(profileId)))
+    }
+
+    /** 当前档案的饭点，供领域层算时刻用。 */
+    suspend fun activeMealTimes(): MealTimes =
+        getProfileSettings(get().activeProfileId).toMealTimes()
 }

@@ -1,12 +1,14 @@
 package com.alex.pilltime.widget
 
 import com.alex.pilltime.data.entity.DoseLog
+import com.alex.pilltime.domain.DoseLogMatcher
 import com.alex.pilltime.domain.DoseSlot
 import com.alex.pilltime.domain.judgeDose
 import com.alex.pilltime.domain.model.DoseStatus
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 /** 小组件展示状态。 */
 enum class WidgetStatus { ACTIVE, DONE, NO_SCHEDULE, PAUSED }
@@ -40,19 +42,18 @@ fun mapWidgetState(
     slots: List<DoseSlot>,
     logs: List<DoseLog>,
     now: Instant,
-    paused: Boolean
+    paused: Boolean,
+    zone: ZoneId = ZoneId.systemDefault()
 ): WidgetState {
     // 跨日 slot 不参与今天的小组件统计
     val todaySlots = slots.filter { it.plannedLocal.toLocalDate() == date }
 
-    val settled = logs.asSequence()
-        .filter { it.voidedAt == null }
-        .map { it.scheduleId to it.plannedAt }
-        .toSet()
+    // 饭点改过之后旧记录靠同日回退匹配，避免已服过的药又计一次剩余
+    val matcher = DoseLogMatcher(logs, zone)
 
     val remaining = todaySlots
         .filter { slot ->
-            (slot.scheduleId to slot.plannedAt) !in settled &&
+            matcher.find(slot) == null &&
                 judgeDose(slot.plannedAt, null, now, slot.earlyMinutes, slot.lateMinutes).status ==
                 DoseStatus.DUE
         }

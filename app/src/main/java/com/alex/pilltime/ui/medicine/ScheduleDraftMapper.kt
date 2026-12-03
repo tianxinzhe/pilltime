@@ -48,9 +48,10 @@ data class TaperStepInput(
 /**
  * 计划编辑表单的原始输入。数值字段保留为文本，便于边输入边校验。
  * [weekdays] 用 ISO 星期编号（周一 = 1 … 周日 = 7）。
+ * 默认锚点是「跟随餐次」：饭点时刻在设置里按用药人配置，新建计划不必再选钟点。
  */
 data class ScheduleForm(
-    val anchorType: AnchorType = AnchorType.CLOCK,
+    val anchorType: AnchorType = AnchorType.MEAL,
     val clockHour: Int = 8,
     val clockMinute: Int = 0,
     val mealType: MealType = MealType.BREAKFAST,

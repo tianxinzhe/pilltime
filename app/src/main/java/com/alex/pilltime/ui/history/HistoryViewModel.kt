@@ -3,10 +3,10 @@ package com.alex.pilltime.ui.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.ServiceLocator
-import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.buildDaySlots
 import com.alex.pilltime.ui.history.HistoryStatus.UNCONFIRMED
 import java.time.Instant
@@ -37,6 +37,14 @@ data class HistoryDayUi(
     val date: LocalDate,
     val dateText: String,
     val rows: List<HistoryRowUi>
+)
+
+/** 一次计算所需的全部输入：药品、计划、记录与该档案的饭点。 */
+private data class HistorySource(
+    val medicines: List<Medicine>,
+    val schedules: List<Schedule>,
+    val logs: List<DoseLog>,
+    val meals: MealTimes
 )
 
 data class HistoryRowUi(
@@ -78,18 +86,21 @@ class HistoryViewModel : ViewModel() {
             combine(
                 medicineRepository.observeMedicines(settings.activeProfileId),
                 scheduleRepository.observeSchedules(settings.activeProfileId),
-                doseRepository.observeRange(from, today, zone)
-            ) { medicines, schedules, logs ->
+                doseRepository.observeRange(from, today, zone),
+                // 饭点按当前档案取，切换档案后自动跟随
+                settingsRepository.observeProfileSettings(settings.activeProfileId)
+            ) { medicines, schedules, logs, profileSettings ->
                 // 记录表带 profileId，显式过滤，避免多档案记录混入统计
-                Triple(
-                    medicines,
-                    schedules,
-                    logs.filter { it.profileId == settings.activeProfileId }
+                HistorySource(
+                    medicines = medicines,
+                    schedules = schedules,
+                    logs = logs.filter { it.profileId == settings.activeProfileId },
+                    meals = profileSettings.toMealTimes()
                 )
             }
-                .map { (medicines, schedules, logs) ->
+                .map { source ->
                     withContext(Dispatchers.IO) {
-                        buildUiState(days, from, today, medicines, schedules, logs, settings)
+                        buildUiState(days, from, today, source)
                     }
                 }
         }
@@ -126,21 +137,18 @@ class HistoryViewModel : ViewModel() {
         rangeDays: Int,
         from: LocalDate,
         today: LocalDate,
-        medicines: List<Medicine>,
-        schedules: List<Schedule>,
-        logs: List<DoseLog>,
-        settings: AppSettings
+        source: HistorySource
     ): HistoryUiState {
-        val enabledSchedules = schedules.filter { it.enabled }
+        val enabledSchedules = source.schedules.filter { it.enabled }
         val taperSteps = scheduleRepository.getAllTaperSteps()
-        val medicinesById = medicines.associateBy { it.id }
+        val medicinesById = source.medicines.associateBy { it.id }
         val now = Instant.now()
 
         val items = mutableListOf<HistoryDayItem>()
         var date = from
         while (!date.isAfter(today)) {
-            val slots = buildDaySlots(date, enabledSchedules, taperSteps, settings, zone)
-            items += mergeDayRecords(date, slots, logs, now)
+            val slots = buildDaySlots(date, enabledSchedules, taperSteps, source.meals, zone)
+            items += mergeDayRecords(date, slots, source.logs, now)
             date = date.plusDays(1)
         }
 

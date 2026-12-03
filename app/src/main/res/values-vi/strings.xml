@@ -152,10 +152,12 @@
     <string name="medicine_name_label">Tên thuốc</string>
     <string name="medicine_name_required">Vui lòng nhập tên thuốc</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">Quét hộp thuốc để điền tên</string>
-    <string name="medicine_scan_name_failed">Không tìm thấy tên thuốc. Vui lòng nhập thủ công.</string>
-    <string name="medicine_scan_name_title">Chọn tên thuốc</string>
-    <string name="medicine_scan_name_confirm">Dùng tên đã chọn</string>
+    <string name="medicine_scan_box_cd">Quét hộp để điền thông tin</string>
+    <string name="medicine_scan_box_title">Thông tin nhận được từ hộp</string>
+    <string name="medicine_scan_box_confirm">Điền vào biểu mẫu</string>
+    <string name="medicine_scan_box_failed">Không tìm thấy thông tin dùng được. Vui lòng điền biểu mẫu thủ công.</string>
+    <string name="medicine_scan_box_keep_existing">Giữ nguyên nội dung bạn đã nhập</string>
+    <string name="medicine_scan_box_hint">Nhận từ ảnh chụp. Vui lòng đối chiếu với hộp thuốc.</string>
     <string name="medicine_form_label">Dạng thuốc</string>
     <string name="medicine_form_tablet">Viên nén</string>
     <string name="medicine_form_capsule">Viên nang</string>
@@ -179,6 +181,8 @@
     <string name="medicine_splittable_label">Có thể chia nhỏ</string>
     <string name="medicine_pack_size_label">Số lượng mỗi hộp</string>
     <string name="medicine_pack_size_with_unit_label">Số lượng mỗi hộp (%1$s)</string>
+    <string name="medicine_initial_stock_label">Tồn kho hiện tại (%1$s)</string>
+    <string name="medicine_initial_stock_hint">Không bắt buộc. Khi nhập, lúc lưu sẽ ghi một lượt nhập kho.</string>
     <string name="medicine_auto_deduct_label">Tự động trừ tồn kho</string>
     <string name="medicine_note_label">Ghi chú</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -387,6 +391,9 @@
     <!-- 设置页 -->
     <string name="settings_title">Cài đặt</string>
     <string name="settings_section_meal_times">Giờ bữa ăn</string>
+    <string name="settings_value_default">Mặc định</string>
+    <string name="settings_value_custom">Tùy chỉnh</string>
+    <string name="settings_action_restore_default">Khôi phục mặc định</string>
     <string name="settings_meal_breakfast">Bữa sáng</string>
     <string name="settings_meal_lunch">Bữa trưa</string>
     <string name="settings_meal_dinner">Bữa tối</string>

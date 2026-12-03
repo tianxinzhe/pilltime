@@ -179,10 +179,12 @@
     <string name="medicine_name_label">اسم الدواء</string>
     <string name="medicine_name_required">يرجى إدخال اسم الدواء</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">امسح علبة الدواء لملء الاسم</string>
-    <string name="medicine_scan_name_failed">لم يتم العثور على اسم الدواء. يرجى إدخاله يدويًا.</string>
-    <string name="medicine_scan_name_title">اختر اسم الدواء</string>
-    <string name="medicine_scan_name_confirm">استخدام الاسم المحدد</string>
+    <string name="medicine_scan_box_cd">امسح العلبة لملء التفاصيل</string>
+    <string name="medicine_scan_box_title">المعلومات الموجودة على العلبة</string>
+    <string name="medicine_scan_box_confirm">ملء النموذج</string>
+    <string name="medicine_scan_box_failed">لم يتم العثور على معلومات قابلة للاستخدام. يرجى ملء النموذج يدويًا.</string>
+    <string name="medicine_scan_box_keep_existing">سيتم الاحتفاظ بما أدخلته</string>
+    <string name="medicine_scan_box_hint">تم التعرف عليها من الصورة. يرجى مطابقتها مع العلبة.</string>
     <string name="medicine_form_label">الشكل</string>
     <string name="medicine_form_tablet">قرص</string>
     <string name="medicine_form_capsule">كبسولة</string>
@@ -206,6 +208,8 @@
     <string name="medicine_splittable_label">قابل للتقسيم</string>
     <string name="medicine_pack_size_label">الكمية في العلبة</string>
     <string name="medicine_pack_size_with_unit_label">الكمية في العلبة (%1$s)</string>
+    <string name="medicine_initial_stock_label">المخزون الحالي (%1$s)</string>
+    <string name="medicine_initial_stock_hint">اختياري. عند الحفظ تُسجَّل حركة إدخال للمخزون.</string>
     <string name="medicine_auto_deduct_label">خصم المخزون تلقائيًا</string>
     <string name="medicine_note_label">ملاحظات</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -414,6 +418,9 @@
     <!-- 设置页 -->
     <string name="settings_title">الإعدادات</string>
     <string name="settings_section_meal_times">أوقات الوجبات</string>
+    <string name="settings_value_default">افتراضي</string>
+    <string name="settings_value_custom">مخصص</string>
+    <string name="settings_action_restore_default">استعادة الافتراضي</string>
     <string name="settings_meal_breakfast">الإفطار</string>
     <string name="settings_meal_lunch">الغداء</string>
     <string name="settings_meal_dinner">العشاء</string>

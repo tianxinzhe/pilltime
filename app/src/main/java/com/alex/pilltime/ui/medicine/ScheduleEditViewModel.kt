@@ -59,7 +59,9 @@ class ScheduleEditViewModel : ViewModel() {
 
         viewModelScope.launch {
             val medicine = medicineRepository.get(medicineId)
+            // 新建计划的提醒窗口默认值取当前档案的设置
             val settings = settingsRepository.get()
+            val profileSettings = settingsRepository.getProfileSettings(settings.activeProfileId)
             val existing = if (scheduleId != 0L) scheduleRepository.getById(scheduleId) else null
             val existingSteps = if (scheduleId != 0L) {
                 scheduleRepository.getTaperSteps(scheduleId)
@@ -68,8 +70,8 @@ class ScheduleEditViewModel : ViewModel() {
             }
             val form = existing?.let { scheduleToDraft(it) } ?: ScheduleForm(
                 startDate = defaultStartDate ?: LocalDate.now(),
-                earlyText = settings.defaultEarlyMinutes.toString(),
-                lateText = settings.defaultLateMinutes.toString()
+                earlyText = profileSettings.defaultEarlyMinutes.toString(),
+                lateText = profileSettings.defaultLateMinutes.toString()
             )
             _uiState.value = ScheduleEditUiState(
                 loading = false,

@@ -152,10 +152,12 @@
     <string name="medicine_name_label">약 이름</string>
     <string name="medicine_name_required">약 이름을 입력해 주세요</string>
     <!-- 药盒识别：端侧模型，识别全程离线 -->
-    <string name="medicine_scan_name_cd">약 상자를 스캔하여 이름 채우기</string>
-    <string name="medicine_scan_name_failed">약 이름을 찾지 못했습니다. 직접 입력해 주세요.</string>
-    <string name="medicine_scan_name_title">약 이름 선택</string>
-    <string name="medicine_scan_name_confirm">선택한 이름 사용</string>
+    <string name="medicine_scan_box_cd">상자를 스캔하여 정보 채우기</string>
+    <string name="medicine_scan_box_title">상자에서 인식한 정보</string>
+    <string name="medicine_scan_box_confirm">양식에 채우기</string>
+    <string name="medicine_scan_box_failed">사용할 수 있는 정보를 찾지 못했습니다. 직접 입력해 주세요.</string>
+    <string name="medicine_scan_box_keep_existing">입력한 내용을 유지합니다</string>
+    <string name="medicine_scan_box_hint">사진에서 인식한 결과입니다. 상자와 대조해 확인하세요.</string>
     <string name="medicine_form_label">제형</string>
     <string name="medicine_form_tablet">정제</string>
     <string name="medicine_form_capsule">캡슐</string>
@@ -179,6 +181,8 @@
     <string name="medicine_splittable_label">분할 가능</string>
     <string name="medicine_pack_size_label">포장당 수량</string>
     <string name="medicine_pack_size_with_unit_label">포장당 수량(%1$s)</string>
+    <string name="medicine_initial_stock_label">현재 재고(%1$s)</string>
+    <string name="medicine_initial_stock_hint">선택 사항입니다. 입력하고 저장하면 입고 기록이 한 건 추가됩니다.</string>
     <string name="medicine_auto_deduct_label">재고 자동 차감</string>
     <string name="medicine_note_label">메모</string>
     <string name="medicine_date_value">%1$s: %2$s</string>
@@ -387,6 +391,9 @@
     <!-- 设置页 -->
     <string name="settings_title">설정</string>
     <string name="settings_section_meal_times">식사 시간</string>
+    <string name="settings_value_default">기본값</string>
+    <string name="settings_value_custom">사용자 지정</string>
+    <string name="settings_action_restore_default">기본값으로 복원</string>
     <string name="settings_meal_breakfast">아침</string>
     <string name="settings_meal_lunch">점심</string>
     <string name="settings_meal_dinner">저녁</string>

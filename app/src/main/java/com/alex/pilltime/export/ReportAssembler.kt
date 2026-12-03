@@ -1,10 +1,10 @@
 package com.alex.pilltime.export
 
-import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.DoseLog
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.buildDaySlots
 import com.alex.pilltime.ui.history.HistoryDayItem
 import com.alex.pilltime.ui.history.HistoryStatus
@@ -89,7 +89,7 @@ fun assembleReport(
     rangeDays: Int,
     today: LocalDate,
     zone: ZoneId,
-    settings: AppSettings,
+    meals: MealTimes,
     medicines: List<Medicine>,
     schedules: List<Schedule>,
     taperSteps: Map<Long, List<TaperStep>>,
@@ -106,7 +106,7 @@ fun assembleReport(
     val items = mutableListOf<HistoryDayItem>()
     var date = from
     while (!date.isAfter(today)) {
-        val slots = buildDaySlots(date, enabledSchedules, taperSteps, settings, zone)
+        val slots = buildDaySlots(date, enabledSchedules, taperSteps, meals, zone)
         items += mergeDayRecords(date, slots, logs, now)
         date = date.plusDays(1)
     }

@@ -29,6 +29,10 @@ class ReportRepository(private val context: Context) {
         val days = if (rangeDays in RANGE_OPTIONS) rangeDays else DEFAULT_RANGE_DAYS
         val zone = ZoneId.systemDefault()
         val settings = ServiceLocator.settingsRepository.get()
+        // 饭点按当前档案取
+        val meals = ServiceLocator.settingsRepository
+            .getProfileSettings(settings.activeProfileId)
+            .toMealTimes()
         val medicines = ServiceLocator.medicineRepository
             .observeMedicines(settings.activeProfileId)
             .first()
@@ -47,7 +51,7 @@ class ReportRepository(private val context: Context) {
             rangeDays = days,
             today = today,
             zone = zone,
-            settings = settings,
+            meals = meals,
             medicines = medicines,
             schedules = schedules,
             taperSteps = taperSteps,
