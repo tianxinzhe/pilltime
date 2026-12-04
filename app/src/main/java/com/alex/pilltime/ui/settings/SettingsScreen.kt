@@ -558,22 +558,38 @@ private fun SettingRow(
     onRestoreDefault: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    Row(
+    // 标题独占一行、值与角标另起一行右对齐。
+    // 德语标题能到 40+ 字符，与值同排会把左右两列一起挤窄，所以固定两行结构。
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            // 仅改动过的值才提供一键恢复；点击图标不会触发本行的 onClick
+            if (isDefault == false && onRestoreDefault != null) {
+                IconButton(onClick = onRestoreDefault) {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = stringResource(R.string.settings_action_restore_default)
+                    )
+                }
+            }
+        }
         if (value.isNotEmpty() || isDefault != null) {
-            // 数值与角标纵排，恢复按钮另居数值右侧
-            Column(horizontalAlignment = Alignment.End) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 if (value.isNotEmpty()) {
                     Text(
                         text = value,
@@ -582,6 +598,7 @@ private fun SettingRow(
                     )
                 }
                 if (isDefault != null) {
+                    if (value.isNotEmpty()) Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(
                             if (isDefault) {
@@ -598,15 +615,6 @@ private fun SettingRow(
                         }
                     )
                 }
-            }
-        }
-        // 仅改动过的值才提供一键恢复；点击图标不会触发本行的 onClick
-        if (isDefault == false && onRestoreDefault != null) {
-            IconButton(onClick = onRestoreDefault) {
-                Icon(
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = stringResource(R.string.settings_action_restore_default)
-                )
             }
         }
     }

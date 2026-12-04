@@ -165,16 +165,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">1錠あたりの含量</string>
     <string name="medicine_spec_capsule_label">1カプセルあたりの含量</string>
-    <string name="medicine_spec_liquid_label">濃度（例: 5 mg/ml）</string>
+    <string name="medicine_spec_liquid_label">濃度</string>
+    <string name="medicine_spec_liquid_hint">例: 5 mg/ml</string>
     <string name="medicine_spec_spray_label">1噴霧あたりの含量</string>
-    <string name="medicine_spec_pen_label">濃度（例: 100 U/ml）</string>
-    <string name="medicine_pack_bottle_label">ボトル容量（%1$s）</string>
-    <string name="medicine_pack_pen_label">1ペンあたり総量（%1$s）</string>
+    <string name="medicine_spec_pen_label">濃度</string>
+    <string name="medicine_spec_pen_hint">例: 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">ボトル容量</string>
+    <string name="medicine_pack_pen_label">1ペンあたり総量</string>
     <string name="medicine_spec_required">含量と投与単位を入力してください</string>
     <string name="medicine_splittable_label">分割可能</string>
     <string name="medicine_pack_size_label">1箱の数量</string>
-    <string name="medicine_pack_size_with_unit_label">1箱の数量（%1$s）</string>
-    <string name="medicine_initial_stock_label">現在の在庫（%1$s）</string>
+    <string name="medicine_initial_stock_label">現在の在庫</string>
     <string name="medicine_initial_stock_hint">任意入力です。入力して保存すると入庫記録が1件作成されます。</string>
     <string name="medicine_auto_deduct_label">在庫を自動で減らす</string>
     <string name="medicine_note_label">メモ</string>
@@ -185,6 +186,8 @@
     <string name="medicine_photo_delete">写真を削除</string>
     <string name="medicine_photo_empty">写真はまだありません</string>
     <string name="medicine_photo_error">写真を保存できませんでした。もう一度お試しください。</string>
+    <string name="medicine_photo_scan_hint">箱の写真を選ぶと、内容が自動で入力されます。</string>
+    <string name="medicine_photo_scan_action">写真から入力</string>
     <string name="medicine_rules_title">服薬計画</string>
     <string name="medicine_rules_empty">計画はまだありません</string>
     <string name="medicine_rules_need_save">先に薬を保存してから計画を追加してください</string>

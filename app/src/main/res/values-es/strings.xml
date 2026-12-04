@@ -22,7 +22,7 @@
 
     <!-- 底部导航 -->
     <string name="tab_today">Hoy</string>
-    <string name="tab_medicines">Medicamentos</string>
+    <string name="tab_medicines">Medicinas</string>
     <string name="tab_schedules">Planes</string>
     <string name="tab_history">Historial</string>
     <string name="tab_settings">Ajustes</string>
@@ -172,16 +172,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">Concentración por comprimido</string>
     <string name="medicine_spec_capsule_label">Concentración por cápsula</string>
-    <string name="medicine_spec_liquid_label">Concentración (p. ej., 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">Concentración</string>
+    <string name="medicine_spec_liquid_hint">p. ej., 5 mg/ml</string>
     <string name="medicine_spec_spray_label">Concentración por pulverización</string>
-    <string name="medicine_spec_pen_label">Concentración (p. ej., 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">Tamaño del frasco (%1$s)</string>
-    <string name="medicine_pack_pen_label">Total por pluma (%1$s)</string>
+    <string name="medicine_spec_pen_label">Concentración</string>
+    <string name="medicine_spec_pen_hint">p. ej., 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">Tamaño del frasco</string>
+    <string name="medicine_pack_pen_label">Total por pluma</string>
     <string name="medicine_spec_required">Introduce la concentración y la unidad de dosis</string>
     <string name="medicine_splittable_label">Se puede dividir</string>
     <string name="medicine_pack_size_label">Cantidad por envase</string>
-    <string name="medicine_pack_size_with_unit_label">Cantidad por envase (%1$s)</string>
-    <string name="medicine_initial_stock_label">Stock actual (%1$s)</string>
+    <string name="medicine_initial_stock_label">Stock actual</string>
     <string name="medicine_initial_stock_hint">Opcional. Al guardar se registra una entrada de stock.</string>
     <string name="medicine_auto_deduct_label">Descontar stock automáticamente</string>
     <string name="medicine_note_label">Notas</string>
@@ -192,6 +193,8 @@
     <string name="medicine_photo_delete">Eliminar foto</string>
     <string name="medicine_photo_empty">Aún no hay foto</string>
     <string name="medicine_photo_error">No se pudo guardar la foto. Inténtalo de nuevo.</string>
+    <string name="medicine_photo_scan_hint">Elige una foto de la caja y los datos se rellenarán automáticamente.</string>
+    <string name="medicine_photo_scan_action">Rellenar desde la foto</string>
     <string name="medicine_rules_title">Pautas</string>
     <string name="medicine_rules_empty">Aún no hay pautas</string>
     <string name="medicine_rules_need_save">Guarda primero el medicamento para añadir una pauta</string>

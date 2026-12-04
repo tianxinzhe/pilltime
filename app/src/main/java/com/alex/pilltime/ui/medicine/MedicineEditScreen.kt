@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,6 +62,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
@@ -98,17 +98,13 @@ fun MedicineEditScreen(
     viewModel: MedicineEditViewModel,
     onBack: () -> Unit
 ) {
+    // 唯一的选图入口：选完即落盘（新建态还会顺带自动识别回填）
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
-        if (uri != null) viewModel.attachPhoto(uri)
+        if (uri != null) viewModel.onPhotoPicked(uri)
     }
     val scanAvailable = remember { viewModel.isScanAvailable() }
-    val namePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri: Uri? ->
-        if (uri != null) viewModel.scanMedicineBox(uri)
-    }
 
     var confirmMedicineDelete by remember { mutableStateOf(false) }
 
@@ -157,52 +153,27 @@ fun MedicineEditScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val nameTrailingIcon: (@Composable () -> Unit)? = if (scanAvailable) {
-                {
-                    if (state.boxScanRunning) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .padding(end = 4.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        IconButton(
-                            onClick = {
-                                namePicker.launch(
-                                    PickVisualMediaRequest(
-                                        ActivityResultContracts.PickVisualMedia.ImageOnly
-                                    )
-                                )
-                            },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = stringResource(R.string.medicine_scan_box_cd)
-                            )
-                        }
-                    }
-                }
-            } else {
-                null
-            }
+            // 药盒照片挪到表单最上方：先看图，再看自动填入的字
+            PhotoSection(
+                state = state,
+                scanAvailable = scanAvailable,
+                onPick = {
+                    photoPicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                onScan = viewModel::rescanPhoto,
+                onRemove = viewModel::removePhoto
+            )
+
             LabeledTextField(
                 value = state.name,
                 onValueChange = viewModel::onNameChange,
                 label = stringResource(R.string.medicine_name_label),
-                isError = state.nameError,
-                trailingIcon = nameTrailingIcon
+                isError = state.nameError
             )
             if (state.nameError) {
                 FieldError(text = stringResource(R.string.medicine_name_required))
-            }
-            if (state.boxScanFailed) {
-                Text(
-                    text = stringResource(R.string.medicine_scan_box_failed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             DropdownField(
@@ -212,6 +183,9 @@ fun MedicineEditScreen(
                 onSelect = viewModel::onFormChange
             )
 
+            // 液体/滴剂/注射笔的浓度示例（例如 5 mg/ml）已从标签移到辅助说明，
+            // 标签只保留“浓度”，这样浮起时不会被折成两行
+            val specHint = specValueHintRes(state.form)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LabeledTextField(
                     value = state.specValue,
@@ -219,6 +193,7 @@ fun MedicineEditScreen(
                     label = stringResource(specValueLabelRes(state.form)),
                     keyboardType = KeyboardType.Decimal,
                     isError = state.specError,
+                    supportingText = specHint?.let { stringResource(it) },
                     modifier = Modifier.weight(1f)
                 )
                 LabeledTextField(
@@ -257,13 +232,12 @@ fun MedicineEditScreen(
                 )
             }
 
+            // 包装数量：标签只说“是什么”，单位作为输入框右侧后缀
             LabeledTextField(
                 value = state.packSize,
                 onValueChange = viewModel::onPackSizeChange,
-                label = stringResource(
-                    packSizeLabelRes(state.form),
-                    stringResource(doseUnitLabelRes(state.doseUnit))
-                ),
+                label = stringResource(packSizeLabelRes(state.form)),
+                suffix = stringResource(doseUnitLabelRes(state.doseUnit)),
                 keyboardType = KeyboardType.Number
             )
 
@@ -274,7 +248,8 @@ fun MedicineEditScreen(
                 LabeledTextField(
                     value = state.initialStock,
                     onValueChange = viewModel::onInitialStockChange,
-                    label = stringResource(R.string.medicine_initial_stock_label, stockUnit),
+                    label = stringResource(R.string.medicine_initial_stock_label),
+                    suffix = stockUnit,
                     keyboardType = KeyboardType.Decimal,
                     isError = stockError,
                     // 出错时把位置让给下方的错误提示，避免两种小字挤在一起
@@ -306,16 +281,6 @@ fun MedicineEditScreen(
                 label = stringResource(R.string.medicine_note_label),
                 singleLine = false,
                 minLines = 3
-            )
-
-            PhotoSection(
-                state = state,
-                onPick = {
-                    photoPicker.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
-                },
-                onRemove = viewModel::removePhoto
             )
 
             Button(
@@ -539,17 +504,33 @@ private fun specValueLabelRes(form: MedicineForm): Int = when (form) {
     MedicineForm.PEN -> R.string.medicine_spec_pen_label
 }
 
-/** 包装数量标签：片/胶囊按盒，液体/滴剂/喷剂按瓶，笔按支。 */
+/** 包装数量标签：片/胶囊按盒，液体/滴剂/喷剂按瓶，笔按支。
+ * 标签不再拼接单位，单位由输入框的 suffix 展示，避免长语言下折行。
+ */
 private fun packSizeLabelRes(form: MedicineForm): Int = when (form) {
-    MedicineForm.TABLET, MedicineForm.CAPSULE -> R.string.medicine_pack_size_with_unit_label
+    MedicineForm.TABLET, MedicineForm.CAPSULE -> R.string.medicine_pack_size_label
     MedicineForm.LIQUID, MedicineForm.DROPS, MedicineForm.SPRAY -> R.string.medicine_pack_bottle_label
     MedicineForm.PEN -> R.string.medicine_pack_pen_label
 }
 
+/** 规格含量的示例文案：只有液体/滴剂（浓度）和注射笔需要，其余剂型返回 null。 */
+private fun specValueHintRes(form: MedicineForm): Int? = when (form) {
+    MedicineForm.LIQUID, MedicineForm.DROPS -> R.string.medicine_spec_liquid_hint
+    MedicineForm.PEN -> R.string.medicine_spec_pen_hint
+    else -> null
+}
+
+/**
+ * 药盒照片卡片：整个表单唯一的选图入口。
+ * 选图后由 ViewModel 决定是否自动识别，识别失败与识别中的反馈都留在这里，
+ * 因为语义上它们属于「这张照片」，而不是某一个输入框。
+ */
 @Composable
 private fun PhotoSection(
     state: MedicineEditUiState,
+    scanAvailable: Boolean,
     onPick: () -> Unit,
+    onScan: () -> Unit,
     onRemove: () -> Unit
 ) {
     val photoTitle = stringResource(R.string.medicine_photo_title)
@@ -557,6 +538,11 @@ private fun PhotoSection(
         text = photoTitle,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
+    )
+    Text(
+        text = stringResource(R.string.medicine_photo_scan_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     val bitmap = remember(state.imagePath) { ImageStore.loadImage(state.imagePath) }
     if (bitmap != null) {
@@ -579,37 +565,64 @@ private fun PhotoSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
-            onClick = onPick,
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 56.dp)
+    // 识别中禁用重拍，避免每次都重新落盘、又把识别结果绕回起点
+    // 主按钮独占一行，次要动作另起一行右对齐：三个按钮挤在同一行会把“重新拍照”挤成两行
+    OutlinedButton(
+        onClick = onPick,
+        enabled = !state.boxScanRunning,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+    ) {
+        Text(
+            text = stringResource(
+                if (state.imagePath == null) {
+                    R.string.medicine_photo_pick
+                } else {
+                    R.string.medicine_photo_retake
+                }
+            ),
+            textAlign = TextAlign.Center
+        )
+    }
+    if (state.imagePath != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = stringResource(
-                    if (state.imagePath == null) {
-                        R.string.medicine_photo_pick
-                    } else {
-                        R.string.medicine_photo_retake
-                    }
-                ),
-                textAlign = TextAlign.Center
-            )
-        }
-        if (state.imagePath != null) {
+            // 识别只对已保存的照片有意义：编辑态不自动识别，这里给手动重跑
+            if (scanAvailable) {
+                TextButton(
+                    onClick = onScan,
+                    enabled = !state.boxScanRunning,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(text = stringResource(R.string.medicine_photo_scan_action))
+                }
+            }
             TextButton(
                 onClick = onRemove,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 56.dp)
+                enabled = !state.boxScanRunning,
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.medicine_photo_delete),
-                    textAlign = TextAlign.Center
-                )
+                Text(text = stringResource(R.string.medicine_photo_delete))
             }
         }
+    }
+    if (state.boxScanRunning) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(20.dp),
+            strokeWidth = 2.dp
+        )
+    }
+    // 识别不出内容时挂在照片下方：说明是这张照片没读出东西
+    if (state.boxScanFailed) {
+        Text(
+            text = stringResource(R.string.medicine_scan_box_failed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
     if (state.photoError) {
         Text(
@@ -673,7 +686,8 @@ internal fun LabeledTextField(
     minLines: Int = 1,
     readOnly: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
-    supportingText: String? = null
+    supportingText: String? = null,
+    suffix: String? = null
 ) {
     // 辅助说明用次要色小字，与错误提示同为 bodySmall，保持版式一致
     val supporting: (@Composable () -> Unit)? = if (supportingText == null) {
@@ -690,7 +704,8 @@ internal fun LabeledTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(text = label) },
+        // 浮起标签强制单行省略：长语言（德语等）下不再折成两行压到边框上
+        label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         modifier = modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         isError = isError,
@@ -698,7 +713,11 @@ internal fun LabeledTextField(
         minLines = minLines,
         readOnly = readOnly,
         trailingIcon = trailingIcon,
-        supportingText = supporting
+        supportingText = supporting,
+        // 单位/后缀放在输入框右侧，替代原来拼进 label 的写法
+        suffix = suffix?.let { text ->
+            { Text(text = text, style = MaterialTheme.typography.bodyLarge) }
+        }
     )
 }
 

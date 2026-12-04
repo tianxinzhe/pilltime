@@ -57,6 +57,11 @@ object ServiceLocator {
         AlarmScheduler(appContext)
     }
 
+    /** 应用级后台任务入口（启动期恢复语言等）。 */
+    fun launchInBackground(block: suspend CoroutineScope.() -> Unit) {
+        appScope.launch(block = block)
+    }
+
     fun init(context: Context) {
         appContext = context.applicationContext
         // 幂等写入默认档案与设置

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.domain.model.DoseStatus
+import com.alex.pilltime.ui.text.appLocale
 import com.alex.pilltime.ui.text.formatDoseText
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -66,13 +67,16 @@ import java.time.format.FormatStyle
 /** 首页文案：日期与时刻按当前 locale 格式化，其余全部来自 strings.xml。 */
 class AndroidTodayTextProvider(private val context: Context) : TodayTextProvider {
 
-    private val locale = context.resources.configuration.locales[0]
-    private val dateFormatter: DateTimeFormatter =
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
-    private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern(
-        if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
-        locale
-    )
+    // 这些 provider 被 ViewModel 持有，语言切换时不会重建；
+    // 所以 locale 与 formatter 必须每次现取，不能构造时缓存
+    private val dateFormatter: DateTimeFormatter
+        get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(context.appLocale())
+    private val timeFormatter: DateTimeFormatter
+        get() = DateTimeFormatter.ofPattern(
+            if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
+            context.appLocale()
+        )
 
     override fun date(date: LocalDate): String = dateFormatter.format(date)
 

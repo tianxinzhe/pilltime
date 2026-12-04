@@ -172,16 +172,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">정당 함량</string>
     <string name="medicine_spec_capsule_label">캡슐당 함량</string>
-    <string name="medicine_spec_liquid_label">농도(예: 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">농도</string>
+    <string name="medicine_spec_liquid_hint">예: 5 mg/ml</string>
     <string name="medicine_spec_spray_label">1회 분무당 함량</string>
-    <string name="medicine_spec_pen_label">농도(예: 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">병 용량(%1$s)</string>
-    <string name="medicine_pack_pen_label">1펜당 총량(%1$s)</string>
+    <string name="medicine_spec_pen_label">농도</string>
+    <string name="medicine_spec_pen_hint">예: 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">병 용량</string>
+    <string name="medicine_pack_pen_label">1펜당 총량</string>
     <string name="medicine_spec_required">함량과 복용 단위를 입력해 주세요</string>
     <string name="medicine_splittable_label">분할 가능</string>
     <string name="medicine_pack_size_label">포장당 수량</string>
-    <string name="medicine_pack_size_with_unit_label">포장당 수량(%1$s)</string>
-    <string name="medicine_initial_stock_label">현재 재고(%1$s)</string>
+    <string name="medicine_initial_stock_label">현재 재고</string>
     <string name="medicine_initial_stock_hint">선택 사항입니다. 입력하고 저장하면 입고 기록이 한 건 추가됩니다.</string>
     <string name="medicine_auto_deduct_label">재고 자동 차감</string>
     <string name="medicine_note_label">메모</string>
@@ -192,6 +193,8 @@
     <string name="medicine_photo_delete">사진 삭제</string>
     <string name="medicine_photo_empty">사진 없음</string>
     <string name="medicine_photo_error">사진을 저장하지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="medicine_photo_scan_hint">약 상자 사진을 고르면 내용이 자동으로 채워집니다.</string>
+    <string name="medicine_photo_scan_action">사진에서 채우기</string>
     <string name="medicine_rules_title">복용 계획</string>
     <string name="medicine_rules_empty">계획 없음</string>
     <string name="medicine_rules_need_save">계획을 추가하려면 먼저 약을 저장해 주세요</string>

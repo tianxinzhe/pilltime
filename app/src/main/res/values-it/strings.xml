@@ -25,7 +25,7 @@
     <string name="tab_medicines">Farmaci</string>
     <string name="tab_schedules">Programmi</string>
     <string name="tab_history">Cronologia</string>
-    <string name="tab_settings">Impostazioni</string>
+    <string name="tab_settings">Opzioni</string>
     <string name="coming_soon">Prossimamente</string>
 
     <!-- 规则整句回显 -->
@@ -172,16 +172,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">Dosaggio per compressa</string>
     <string name="medicine_spec_capsule_label">Dosaggio per capsula</string>
-    <string name="medicine_spec_liquid_label">Concentrazione (es. 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">Concentrazione</string>
+    <string name="medicine_spec_liquid_hint">es. 5 mg/ml</string>
     <string name="medicine_spec_spray_label">Dosaggio per spruzzo</string>
-    <string name="medicine_spec_pen_label">Concentrazione (es. 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">Dimensione del flacone (%1$s)</string>
-    <string name="medicine_pack_pen_label">Totale per penna (%1$s)</string>
+    <string name="medicine_spec_pen_label">Concentrazione</string>
+    <string name="medicine_spec_pen_hint">es. 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">Dimensione del flacone</string>
+    <string name="medicine_pack_pen_label">Totale per penna</string>
     <string name="medicine_spec_required">Inserisci dosaggio e unità di dose</string>
     <string name="medicine_splittable_label">Divisibile</string>
     <string name="medicine_pack_size_label">Quantità per confezione</string>
-    <string name="medicine_pack_size_with_unit_label">Quantità per confezione (%1$s)</string>
-    <string name="medicine_initial_stock_label">Scorte attuali (%1$s)</string>
+    <string name="medicine_initial_stock_label">Scorte attuali</string>
     <string name="medicine_initial_stock_hint">Facoltativo. Al salvataggio viene registrato un carico.</string>
     <string name="medicine_auto_deduct_label">Scala automaticamente le scorte</string>
     <string name="medicine_note_label">Note</string>
@@ -192,6 +193,8 @@
     <string name="medicine_photo_delete">Elimina foto</string>
     <string name="medicine_photo_empty">Nessuna foto</string>
     <string name="medicine_photo_error">Impossibile salvare la foto. Riprova.</string>
+    <string name="medicine_photo_scan_hint">Scegli una foto della confezione e i dati verranno compilati automaticamente.</string>
+    <string name="medicine_photo_scan_action">Compila dalla foto</string>
     <string name="medicine_rules_title">Piani</string>
     <string name="medicine_rules_empty">Nessun piano ancora</string>
     <string name="medicine_rules_need_save">Salva prima il farmaco per aggiungere un piano</string>

@@ -165,16 +165,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">每錠含量</string>
     <string name="medicine_spec_capsule_label">每粒含量</string>
-    <string name="medicine_spec_liquid_label">濃度（如 5 mg/ml）</string>
+    <string name="medicine_spec_liquid_label">濃度</string>
+    <string name="medicine_spec_liquid_hint">例如 5 mg/ml</string>
     <string name="medicine_spec_spray_label">每噴含量</string>
-    <string name="medicine_spec_pen_label">濃度（如 100 U/ml）</string>
-    <string name="medicine_pack_bottle_label">每瓶容量（%1$s）</string>
-    <string name="medicine_pack_pen_label">每支總量（%1$s）</string>
+    <string name="medicine_spec_pen_label">濃度</string>
+    <string name="medicine_spec_pen_hint">例如 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">每瓶容量</string>
+    <string name="medicine_pack_pen_label">每支總量</string>
     <string name="medicine_spec_required">請填寫規格含量與劑量單位</string>
     <string name="medicine_splittable_label">可剝半</string>
     <string name="medicine_pack_size_label">每盒數量</string>
-    <string name="medicine_pack_size_with_unit_label">每盒數量（%1$s）</string>
-    <string name="medicine_initial_stock_label">目前庫存（%1$s）</string>
+    <string name="medicine_initial_stock_label">目前庫存</string>
     <string name="medicine_initial_stock_hint">選填。填寫後儲存時會記一筆入庫流水</string>
     <string name="medicine_auto_deduct_label">自動扣減庫存</string>
     <string name="medicine_note_label">備註</string>
@@ -185,6 +186,8 @@
     <string name="medicine_photo_delete">刪除照片</string>
     <string name="medicine_photo_empty">尚無照片</string>
     <string name="medicine_photo_error">照片儲存失敗，請重試</string>
+    <string name="medicine_photo_scan_hint">選一張藥盒照片，藥名與規格會自動辨識填入</string>
+    <string name="medicine_photo_scan_action">從照片辨識並填入</string>
     <string name="medicine_rules_title">用藥計畫</string>
     <string name="medicine_rules_empty">尚無用藥計畫</string>
     <string name="medicine_rules_need_save">請先儲存藥品，再新增計畫</string>

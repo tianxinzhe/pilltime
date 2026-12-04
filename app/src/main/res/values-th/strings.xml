@@ -172,16 +172,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">ปริมาณต่อเม็ด</string>
     <string name="medicine_spec_capsule_label">ปริมาณต่อแคปซูล</string>
-    <string name="medicine_spec_liquid_label">ความเข้มข้น (เช่น 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">ความเข้มข้น</string>
+    <string name="medicine_spec_liquid_hint">เช่น 5 mg/ml</string>
     <string name="medicine_spec_spray_label">ปริมาณต่อการพ่น 1 ครั้ง</string>
-    <string name="medicine_spec_pen_label">ความเข้มข้น (เช่น 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">ปริมาตรต่อขวด (%1$s)</string>
-    <string name="medicine_pack_pen_label">ปริมาณรวมต่อปากกา (%1$s)</string>
+    <string name="medicine_spec_pen_label">ความเข้มข้น</string>
+    <string name="medicine_spec_pen_hint">เช่น 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">ปริมาตรต่อขวด</string>
+    <string name="medicine_pack_pen_label">ปริมาณรวมต่อปากกา</string>
     <string name="medicine_spec_required">กรุณากรอกความแรงและหน่วยยา</string>
     <string name="medicine_splittable_label">แบ่งได้</string>
     <string name="medicine_pack_size_label">จำนวนต่อแพ็ค</string>
-    <string name="medicine_pack_size_with_unit_label">จำนวนต่อแพ็ค (%1$s)</string>
-    <string name="medicine_initial_stock_label">สต็อกปัจจุบัน (%1$s)</string>
+    <string name="medicine_initial_stock_label">สต็อกปัจจุบัน</string>
     <string name="medicine_initial_stock_hint">ไม่บังคับ เมื่อกรอกและบันทึกจะบันทึกรายการรับเข้าสต็อก 1 รายการ</string>
     <string name="medicine_auto_deduct_label">หักคลังยาอัตโนมัติ</string>
     <string name="medicine_note_label">หมายเหตุ</string>
@@ -192,6 +193,8 @@
     <string name="medicine_photo_delete">ลบรูป</string>
     <string name="medicine_photo_empty">ยังไม่มีรูป</string>
     <string name="medicine_photo_error">บันทึกรูปไม่สำเร็จ กรุณาลองอีกครั้ง</string>
+    <string name="medicine_photo_scan_hint">เลือกรูปกล่องยา ข้อมูลจะถูกกรอกให้อัตโนมัติ</string>
+    <string name="medicine_photo_scan_action">กรอกจากรูป</string>
     <string name="medicine_rules_title">แผนการใช้ยา</string>
     <string name="medicine_rules_empty">ยังไม่มีแผน</string>
     <string name="medicine_rules_need_save">บันทึกยาก่อนเพื่อเพิ่มแผน</string>

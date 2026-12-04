@@ -199,16 +199,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">التركيز لكل قرص</string>
     <string name="medicine_spec_capsule_label">التركيز لكل كبسولة</string>
-    <string name="medicine_spec_liquid_label">التركيز (مثل 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">التركيز</string>
+    <string name="medicine_spec_liquid_hint">مثل 5 mg/ml</string>
     <string name="medicine_spec_spray_label">التركيز لكل بخة</string>
-    <string name="medicine_spec_pen_label">التركيز (مثل 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">حجم العبوة (%1$s)</string>
-    <string name="medicine_pack_pen_label">الكمية الكلية لكل قلم (%1$s)</string>
+    <string name="medicine_spec_pen_label">التركيز</string>
+    <string name="medicine_spec_pen_hint">مثل 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">حجم العبوة</string>
+    <string name="medicine_pack_pen_label">الكمية الكلية لكل قلم</string>
     <string name="medicine_spec_required">يرجى إدخال التركيز ووحدة الجرعة</string>
     <string name="medicine_splittable_label">قابل للتقسيم</string>
     <string name="medicine_pack_size_label">الكمية في العلبة</string>
-    <string name="medicine_pack_size_with_unit_label">الكمية في العلبة (%1$s)</string>
-    <string name="medicine_initial_stock_label">المخزون الحالي (%1$s)</string>
+    <string name="medicine_initial_stock_label">المخزون الحالي</string>
     <string name="medicine_initial_stock_hint">اختياري. عند الحفظ تُسجَّل حركة إدخال للمخزون.</string>
     <string name="medicine_auto_deduct_label">خصم المخزون تلقائيًا</string>
     <string name="medicine_note_label">ملاحظات</string>
@@ -219,6 +220,8 @@
     <string name="medicine_photo_delete">حذف الصورة</string>
     <string name="medicine_photo_empty">لا توجد صورة بعد</string>
     <string name="medicine_photo_error">تعذر حفظ الصورة. يرجى المحاولة مرة أخرى.</string>
+    <string name="medicine_photo_scan_hint">اختر صورة للعلبة وسيتم ملء التفاصيل تلقائيًا.</string>
+    <string name="medicine_photo_scan_action">التعبئة من الصورة</string>
     <string name="medicine_rules_title">الخطط</string>
     <string name="medicine_rules_empty">لا توجد خطط بعد</string>
     <string name="medicine_rules_need_save">احفظ الدواء أولًا لإضافة خطة</string>

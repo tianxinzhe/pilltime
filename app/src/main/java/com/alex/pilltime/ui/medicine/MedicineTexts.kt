@@ -10,6 +10,7 @@ import com.alex.pilltime.domain.describeRule
 import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.taperDisplay
 import com.alex.pilltime.ui.text.AndroidRuleTextResources
+import com.alex.pilltime.ui.text.appLocale
 import com.alex.pilltime.ui.text.formatDoseText
 import java.time.LocalDate
 import java.time.LocalTime
@@ -23,16 +24,17 @@ import java.time.format.FormatStyle
 class MedicineTextFormatter(private val context: Context) {
 
     private val ruleResources = AndroidRuleTextResources(context)
-    private val locale = context.resources.configuration.locales[0]
 
-    private val timeFormatter: DateTimeFormatter =
-        DateTimeFormatter.ofPattern(
+    // 本类常被 ViewModel 长期持有，语言切换时不会重建，所以 formatter 必须现取
+    private val timeFormatter: DateTimeFormatter
+        get() = DateTimeFormatter.ofPattern(
             if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
-            locale
+            context.appLocale()
         )
 
-    private val dateFormatter: DateTimeFormatter =
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+    private val dateFormatter: DateTimeFormatter
+        get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(context.appLocale())
 
     fun timeText(hour: Int, minute: Int): String = timeFormatter.format(LocalTime.of(hour, minute))
 

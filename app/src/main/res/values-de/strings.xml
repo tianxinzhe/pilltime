@@ -22,10 +22,10 @@
 
     <!-- 底部导航 -->
     <string name="tab_today">Heute</string>
-    <string name="tab_medicines">Medikamente</string>
+    <string name="tab_medicines">Arznei</string>
     <string name="tab_schedules">Pläne</string>
     <string name="tab_history">Verlauf</string>
-    <string name="tab_settings">Einstellungen</string>
+    <string name="tab_settings">Optionen</string>
     <string name="coming_soon">Demnächst</string>
 
     <!-- 规则整句回显 -->
@@ -166,22 +166,23 @@
     <string name="medicine_form_spray">Spray</string>
     <string name="medicine_form_pen">Pen</string>
     <string name="medicine_spec_value_label">Wirkstärke</string>
-    <string name="medicine_spec_unit_label">Einheit der Wirkstärke</string>
+    <string name="medicine_spec_unit_label">Einheit</string>
     <string name="medicine_dose_unit_label">Dosiseinheit</string>
 
     <!-- 剂型驱动的表单字段 -->
-    <string name="medicine_spec_tablet_label">Wirkstärke pro Tablette</string>
-    <string name="medicine_spec_capsule_label">Wirkstärke pro Kapsel</string>
-    <string name="medicine_spec_liquid_label">Konzentration (z. B. 5 mg/ml)</string>
-    <string name="medicine_spec_spray_label">Wirkstärke pro Sprühstoß</string>
-    <string name="medicine_spec_pen_label">Konzentration (z. B. 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">Flaschengröße (%1$s)</string>
-    <string name="medicine_pack_pen_label">Gesamtmenge pro Pen (%1$s)</string>
+    <string name="medicine_spec_tablet_label">Wirkstärke</string>
+    <string name="medicine_spec_capsule_label">Wirkstärke</string>
+    <string name="medicine_spec_liquid_label">Konzentration</string>
+    <string name="medicine_spec_liquid_hint">z. B. 5 mg/ml</string>
+    <string name="medicine_spec_spray_label">Wirkstärke</string>
+    <string name="medicine_spec_pen_label">Konzentration</string>
+    <string name="medicine_spec_pen_hint">z. B. 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">Flaschengröße</string>
+    <string name="medicine_pack_pen_label">Gesamtmenge pro Pen</string>
     <string name="medicine_spec_required">Bitte Wirkstärke und Dosiseinheit eingeben</string>
     <string name="medicine_splittable_label">Teilbar</string>
     <string name="medicine_pack_size_label">Menge pro Packung</string>
-    <string name="medicine_pack_size_with_unit_label">Menge pro Packung (%1$s)</string>
-    <string name="medicine_initial_stock_label">Aktueller Bestand (%1$s)</string>
+    <string name="medicine_initial_stock_label">Aktueller Bestand</string>
     <string name="medicine_initial_stock_hint">Optional. Beim Speichern wird ein Zugang erfasst.</string>
     <string name="medicine_auto_deduct_label">Vorrat automatisch abziehen</string>
     <string name="medicine_note_label">Notizen</string>
@@ -192,6 +193,8 @@
     <string name="medicine_photo_delete">Foto löschen</string>
     <string name="medicine_photo_empty">Noch kein Foto</string>
     <string name="medicine_photo_error">Foto konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
+    <string name="medicine_photo_scan_hint">Wähle ein Foto der Packung, die Angaben werden automatisch eingetragen.</string>
+    <string name="medicine_photo_scan_action">Aus Foto ausfüllen</string>
     <string name="medicine_rules_title">Pläne</string>
     <string name="medicine_rules_empty">Noch keine Pläne</string>
     <string name="medicine_rules_need_save">Zuerst das Medikament speichern, dann einen Plan hinzufügen</string>

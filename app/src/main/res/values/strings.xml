@@ -171,16 +171,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">Strength per tablet</string>
     <string name="medicine_spec_capsule_label">Strength per capsule</string>
-    <string name="medicine_spec_liquid_label">Concentration (e.g. 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">Concentration</string>
+    <string name="medicine_spec_liquid_hint">e.g. 5 mg/ml</string>
     <string name="medicine_spec_spray_label">Strength per spray</string>
-    <string name="medicine_spec_pen_label">Concentration (e.g. 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">Bottle size (%1$s)</string>
-    <string name="medicine_pack_pen_label">Total per pen (%1$s)</string>
+    <string name="medicine_spec_pen_label">Concentration</string>
+    <string name="medicine_spec_pen_hint">e.g. 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">Bottle size</string>
+    <string name="medicine_pack_pen_label">Total per pen</string>
     <string name="medicine_spec_required">Please enter the strength and dose unit</string>
     <string name="medicine_splittable_label">Can be split</string>
     <string name="medicine_pack_size_label">Quantity per pack</string>
-    <string name="medicine_pack_size_with_unit_label">Quantity per pack (%1$s)</string>
-    <string name="medicine_initial_stock_label">Current stock (%1$s)</string>
+    <string name="medicine_initial_stock_label">Current stock</string>
     <string name="medicine_initial_stock_hint">Optional. Saving it records a stock-in entry.</string>
     <string name="medicine_auto_deduct_label">Deduct stock automatically</string>
     <string name="medicine_note_label">Notes</string>
@@ -191,6 +192,8 @@
     <string name="medicine_photo_delete">Delete photo</string>
     <string name="medicine_photo_empty">No photo yet</string>
     <string name="medicine_photo_error">Could not save the photo. Please try again.</string>
+    <string name="medicine_photo_scan_hint">Pick a box photo and the details are filled in automatically.</string>
+    <string name="medicine_photo_scan_action">Fill in from photo</string>
     <string name="medicine_rules_title">Plans</string>
     <string name="medicine_rules_empty">No plans yet</string>
     <string name="medicine_rules_need_save">Save the medicine first to add a plan</string>

@@ -172,16 +172,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">Kandungan per tablet</string>
     <string name="medicine_spec_capsule_label">Kandungan per kapsul</string>
-    <string name="medicine_spec_liquid_label">Konsentrasi (mis. 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">Konsentrasi</string>
+    <string name="medicine_spec_liquid_hint">mis. 5 mg/ml</string>
     <string name="medicine_spec_spray_label">Kandungan per semprotan</string>
-    <string name="medicine_spec_pen_label">Konsentrasi (mis. 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">Ukuran botol (%1$s)</string>
-    <string name="medicine_pack_pen_label">Total per pena (%1$s)</string>
+    <string name="medicine_spec_pen_label">Konsentrasi</string>
+    <string name="medicine_spec_pen_hint">mis. 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">Ukuran botol</string>
+    <string name="medicine_pack_pen_label">Total per pena</string>
     <string name="medicine_spec_required">Silakan masukkan kekuatan dan satuan dosis</string>
     <string name="medicine_splittable_label">Dapat dibagi</string>
     <string name="medicine_pack_size_label">Jumlah per kemasan</string>
-    <string name="medicine_pack_size_with_unit_label">Jumlah per kemasan (%1$s)</string>
-    <string name="medicine_initial_stock_label">Stok saat ini (%1$s)</string>
+    <string name="medicine_initial_stock_label">Stok saat ini</string>
     <string name="medicine_initial_stock_hint">Opsional. Jika diisi, satu entri stok masuk dicatat saat menyimpan.</string>
     <string name="medicine_auto_deduct_label">Kurangi stok otomatis</string>
     <string name="medicine_note_label">Catatan</string>
@@ -192,6 +193,8 @@
     <string name="medicine_photo_delete">Hapus foto</string>
     <string name="medicine_photo_empty">Belum ada foto</string>
     <string name="medicine_photo_error">Tidak dapat menyimpan foto. Silakan coba lagi.</string>
+    <string name="medicine_photo_scan_hint">Pilih foto kemasan, detailnya akan terisi otomatis.</string>
+    <string name="medicine_photo_scan_action">Isi dari foto</string>
     <string name="medicine_rules_title">Rencana</string>
     <string name="medicine_rules_empty">Belum ada rencana</string>
     <string name="medicine_rules_need_save">Simpan obat dulu untuk menambah rencana</string>

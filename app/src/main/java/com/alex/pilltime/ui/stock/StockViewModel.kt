@@ -9,6 +9,7 @@ import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.StockChange
 import com.alex.pilltime.domain.isLowStock
 import com.alex.pilltime.domain.model.StockReason
+import com.alex.pilltime.ui.text.appLocale
 import com.alex.pilltime.ui.text.formatDoseText
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -79,9 +80,10 @@ class StockViewModel : ViewModel() {
     private val settingsRepository = ServiceLocator.settingsRepository
     private val context = ServiceLocator.appContext
 
-    private val locale = context.resources.configuration.locales[0]
-    private val dateTimeFormatter: DateTimeFormatter =
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
+    // ViewModel 跨语言切换不会重建，formatter 必须现取
+    private val dateTimeFormatter: DateTimeFormatter
+        get() = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+            .withLocale(context.appLocale())
 
     private val medicineIdFlow = MutableStateFlow(NOT_LOADED)
     private val noticeFlow = MutableStateFlow(StockNotice.NONE)

@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * 药盒识别的展示模型：既带原始识别值（用于写表单），
@@ -273,6 +274,25 @@ class MedicineEditViewModel : ViewModel() {
     }
 
     fun dismissBoxScan() = _uiState.update { it.copy(boxScanSuggestion = null) }
+
+    /**
+     * 选图后的唯一入口：先按原有逻辑压缩落盘并刷新预览，再决定要不要识别。
+     * 只有新建态才自动识别——编辑已有药品时用户多半只是想换张照片，
+     * 突然弹出的识别结果容易把已经填好的内容带偏，所以编辑态留给「从照片识别并填入」手动触发。
+     */
+    fun onPhotoPicked(uri: Uri) {
+        attachPhoto(uri)
+        if (_uiState.value.isNew && isScanAvailable()) {
+            scanMedicineBox(uri)
+        }
+    }
+
+    /** 对当前已保存的照片重新识别：编辑态不自动识别，这里给一个手动重试的入口。 */
+    fun rescanPhoto() {
+        val path = _uiState.value.imagePath ?: return
+        if (!isScanAvailable()) return
+        scanMedicineBox(Uri.fromFile(File(path)))
+    }
 
     /** 解析结果转展示模型；四个字段全空返回 null，界面据此提示手动填写。 */
     private fun MedicineBoxInfo.toScanUi(): MedicineBoxScanUi? {

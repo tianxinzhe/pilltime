@@ -172,16 +172,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">Hàm lượng mỗi viên</string>
     <string name="medicine_spec_capsule_label">Hàm lượng mỗi viên nang</string>
-    <string name="medicine_spec_liquid_label">Nồng độ (vd. 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">Nồng độ</string>
+    <string name="medicine_spec_liquid_hint">vd. 5 mg/ml</string>
     <string name="medicine_spec_spray_label">Hàm lượng mỗi lần xịt</string>
-    <string name="medicine_spec_pen_label">Nồng độ (vd. 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">Dung tích chai (%1$s)</string>
-    <string name="medicine_pack_pen_label">Tổng lượng mỗi bút (%1$s)</string>
+    <string name="medicine_spec_pen_label">Nồng độ</string>
+    <string name="medicine_spec_pen_hint">vd. 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">Dung tích chai</string>
+    <string name="medicine_pack_pen_label">Tổng lượng mỗi bút</string>
     <string name="medicine_spec_required">Vui lòng nhập hàm lượng và đơn vị liều</string>
     <string name="medicine_splittable_label">Có thể chia nhỏ</string>
     <string name="medicine_pack_size_label">Số lượng mỗi hộp</string>
-    <string name="medicine_pack_size_with_unit_label">Số lượng mỗi hộp (%1$s)</string>
-    <string name="medicine_initial_stock_label">Tồn kho hiện tại (%1$s)</string>
+    <string name="medicine_initial_stock_label">Tồn kho hiện tại</string>
     <string name="medicine_initial_stock_hint">Không bắt buộc. Khi nhập, lúc lưu sẽ ghi một lượt nhập kho.</string>
     <string name="medicine_auto_deduct_label">Tự động trừ tồn kho</string>
     <string name="medicine_note_label">Ghi chú</string>
@@ -192,6 +193,8 @@
     <string name="medicine_photo_delete">Xóa ảnh</string>
     <string name="medicine_photo_empty">Chưa có ảnh</string>
     <string name="medicine_photo_error">Không lưu được ảnh. Vui lòng thử lại.</string>
+    <string name="medicine_photo_scan_hint">Chọn ảnh hộp thuốc, thông tin sẽ được điền tự động.</string>
+    <string name="medicine_photo_scan_action">Điền từ ảnh</string>
     <string name="medicine_rules_title">Kế hoạch</string>
     <string name="medicine_rules_empty">Chưa có kế hoạch</string>
     <string name="medicine_rules_need_save">Lưu thuốc trước để thêm kế hoạch</string>

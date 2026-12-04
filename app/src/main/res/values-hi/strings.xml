@@ -171,16 +171,17 @@
     <!-- 剂型驱动的表单字段 -->
     <string name="medicine_spec_tablet_label">प्रति गोली की शक्ति</string>
     <string name="medicine_spec_capsule_label">प्रति कैप्सूल की शक्ति</string>
-    <string name="medicine_spec_liquid_label">सांद्रता (जैसे 5 mg/ml)</string>
+    <string name="medicine_spec_liquid_label">सांद्रता</string>
+    <string name="medicine_spec_liquid_hint">जैसे 5 mg/ml</string>
     <string name="medicine_spec_spray_label">प्रति स्प्रे की शक्ति</string>
-    <string name="medicine_spec_pen_label">सांद्रता (जैसे 100 U/ml)</string>
-    <string name="medicine_pack_bottle_label">बोतल का आकार (%1$s)</string>
-    <string name="medicine_pack_pen_label">प्रति पेन कुल मात्रा (%1$s)</string>
+    <string name="medicine_spec_pen_label">सांद्रता</string>
+    <string name="medicine_spec_pen_hint">जैसे 100 U/ml</string>
+    <string name="medicine_pack_bottle_label">बोतल का आकार</string>
+    <string name="medicine_pack_pen_label">प्रति पेन कुल मात्रा</string>
     <string name="medicine_spec_required">कृपया शक्ति और खुराक इकाई दर्ज करें</string>
     <string name="medicine_splittable_label">विभाजित की जा सकती है</string>
     <string name="medicine_pack_size_label">प्रति पैक मात्रा</string>
-    <string name="medicine_pack_size_with_unit_label">प्रति पैक मात्रा (%1$s)</string>
-    <string name="medicine_initial_stock_label">मौजूदा स्टॉक (%1$s)</string>
+    <string name="medicine_initial_stock_label">मौजूदा स्टॉक</string>
     <string name="medicine_initial_stock_hint">वैकल्पिक। भरने पर सहेजते समय स्टॉक-इन प्रविष्टि दर्ज होगी।</string>
     <string name="medicine_auto_deduct_label">स्टॉक स्वतः घटाएँ</string>
     <string name="medicine_note_label">नोट्स</string>
@@ -191,6 +192,8 @@
     <string name="medicine_photo_delete">फ़ोटो हटाएँ</string>
     <string name="medicine_photo_empty">अभी कोई फ़ोटो नहीं</string>
     <string name="medicine_photo_error">फ़ोटो सहेजी नहीं जा सकी। कृपया फिर प्रयास करें।</string>
+    <string name="medicine_photo_scan_hint">डिब्बे की फ़ोटो चुनें, जानकारी अपने आप भर जाएगी।</string>
+    <string name="medicine_photo_scan_action">फ़ोटो से भरें</string>
     <string name="medicine_rules_title">योजनाएँ</string>
     <string name="medicine_rules_empty">अभी कोई योजना नहीं</string>
     <string name="medicine_rules_need_save">योजना जोड़ने के लिए पहले दवा सहेजें</string>
