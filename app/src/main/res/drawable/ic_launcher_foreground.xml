@@ -4,7 +4,36 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- 胶囊沿 45° 斜放；两截之间留 2dp 缝隙露出底色，形成「掰开」的药片分割线 -->
+    <group
+        android:rotation="45"
+        android:pivotX="54"
+        android:pivotY="54">
+        <!-- 左半截：实心白 -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M53.5,43.5 H38 A10.5,10.5 0 0 0 27.5,54 A10.5,10.5 0 0 0 38,64.5 H53.5 Z" />
+        <!-- 右半截：80% 白，拉开两截的层次 -->
+        <path
+            android:fillColor="#CCFFFFFF"
+            android:pathData="M55.5,64.5 H70 A10.5,10.5 0 0 1 80.5,54 A10.5,10.5 0 0 1 70,43.5 H55.5 Z" />
+    </group>
+
+    <!--
+        时钟徽章：白色圆盘 + 深蓝指针，指向 8:00（应用默认的早饭时间）。
+        徽章整体必须落在 33 半径的安全区内：中心距图标中心 22.6 + 半径 10 = 32.6 < 33，
+        否则 Pixel 等圆形遮罩会削掉徽章边缘。
+    -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,34c-3,0 -5.5,2.5 -5.5,5.5v12h-12c-3,0 -5.5,2.5 -5.5,5.5s2.5,5.5 5.5,5.5h12v12c0,3 2.5,5.5 5.5,5.5s5.5,-2.5 5.5,-5.5v-12h12c3,0 5.5,-2.5 5.5,-5.5s-2.5,-5.5 -5.5,-5.5h-12v-12c0,-3 -2.5,-5.5 -5.5,-5.5z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M71.5,39.5 m-10,0 a10,10 0 1 1 20,0 a10,10 0 1 1 -20,0 Z" />
+    <!-- 时针（指向 8 点）与分针（指向 12 点），圆头描边 -->
+    <path
+        android:pathData="M71.5,39.5 L67.9,41.6 M71.5,39.5 L71.5,34.6"
+        android:strokeColor="#FF0D47A1"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FF0D47A1"
+        android:pathData="M71.5,39.5 m-1.2,0 a1.2,1.2 0 1 0 2.4,0 a1.2,1.2 0 1 0 -2.4,0 Z" />
 </vector>
