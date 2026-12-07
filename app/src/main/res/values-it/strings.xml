@@ -38,6 +38,7 @@
     <string name="rule_meal_before">%1$s %2$d minuti prima di %3$s</string>
     <string name="rule_meal_after">%1$s %2$d minuti dopo %3$s</string>
     <string name="rule_meal_on">%1$s all\'ora di %2$s</string>
+    <string name="rule_bedtime_before">%2$d minuti prima di dormire · %1$s</string>
     <string name="meal_breakfast">colazione</string>
     <string name="meal_lunch">pranzo</string>
     <string name="meal_dinner">cena</string>
@@ -220,6 +221,14 @@
     <string name="schedule_time_value">Ora: %1$s</string>
     <string name="schedule_pick_time">Scegli un\'ora</string>
     <string name="schedule_offset_label">Minuti di scostamento (negativo = prima del pasto)</string>
+    <string name="schedule_relation_label">Con i pasti</string>
+    <string name="schedule_relation_before">Prima</string>
+    <string name="schedule_relation_with">Durante il pasto</string>
+    <string name="schedule_relation_after">Dopo</string>
+    <string name="schedule_offset_custom">Minuti personalizzati</string>
+    <string name="schedule_offset_label_custom">Minuti di scostamento (negativo = prima)</string>
+    <string name="schedule_bedtime_at">A letto</string>
+    <string name="schedule_bedtime_before">%1$d min prima</string>
     <string name="schedule_recurrence_label">Ripetizione</string>
     <string name="schedule_recurrence_daily">Ogni giorno</string>
     <string name="schedule_recurrence_every_n">Ogni N giorni</string>

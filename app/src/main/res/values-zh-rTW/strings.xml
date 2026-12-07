@@ -38,6 +38,7 @@
     <string name="rule_meal_before">%3$s前 %2$d 分鐘 · %1$s</string>
     <string name="rule_meal_after">%3$s後 %2$d 分鐘 · %1$s</string>
     <string name="rule_meal_on">%2$s · %1$s</string>
+    <string name="rule_bedtime_before">睡前 %2$d 分鐘 · %1$s</string>
     <string name="meal_breakfast">早餐</string>
     <string name="meal_lunch">午餐</string>
     <string name="meal_dinner">晚餐</string>
@@ -213,6 +214,14 @@
     <string name="schedule_time_value">時間：%1$s</string>
     <string name="schedule_pick_time">選擇時間</string>
     <string name="schedule_offset_label">偏移分鐘（飯前為負）</string>
+    <string name="schedule_relation_label">和飯的關係</string>
+    <string name="schedule_relation_before">餐前</string>
+    <string name="schedule_relation_with">隨餐</string>
+    <string name="schedule_relation_after">餐後</string>
+    <string name="schedule_offset_custom">自訂分鐘</string>
+    <string name="schedule_offset_label_custom">偏移分鐘（飯前為負）</string>
+    <string name="schedule_bedtime_at">睡前</string>
+    <string name="schedule_bedtime_before">提前 %1$d 分鐘</string>
     <string name="schedule_recurrence_label">重複</string>
     <string name="schedule_recurrence_daily">每天</string>
     <string name="schedule_recurrence_every_n">每 N 天</string>

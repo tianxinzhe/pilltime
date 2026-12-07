@@ -38,6 +38,7 @@
     <string name="rule_meal_before">%3$sの%2$d分前に%1$s</string>
     <string name="rule_meal_after">%3$sの%2$d分後に%1$s</string>
     <string name="rule_meal_on">%2$s時に%1$s</string>
+    <string name="rule_bedtime_before">就寝 %2$d 分前 · %1$s</string>
     <string name="meal_breakfast">朝食</string>
     <string name="meal_lunch">昼食</string>
     <string name="meal_dinner">夕食</string>
@@ -213,6 +214,14 @@
     <string name="schedule_time_value">時刻：%1$s</string>
     <string name="schedule_pick_time">時刻を選択</string>
     <string name="schedule_offset_label">オフセット（分、負の値は食前）</string>
+    <string name="schedule_relation_label">食事との関係</string>
+    <string name="schedule_relation_before">食前</string>
+    <string name="schedule_relation_with">食事と同時</string>
+    <string name="schedule_relation_after">食後</string>
+    <string name="schedule_offset_custom">分数を指定</string>
+    <string name="schedule_offset_label_custom">オフセット（分、マイナスは食前）</string>
+    <string name="schedule_bedtime_at">就寝時</string>
+    <string name="schedule_bedtime_before">%1$d 分前</string>
     <string name="schedule_recurrence_label">繰り返し</string>
     <string name="schedule_recurrence_daily">毎日</string>
     <string name="schedule_recurrence_every_n">N日ごと</string>

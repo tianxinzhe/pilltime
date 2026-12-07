@@ -38,6 +38,7 @@
     <string name="rule_meal_before">%1$s ก่อน%3$s %2$d นาที</string>
     <string name="rule_meal_after">%1$s หลัง%3$s %2$d นาที</string>
     <string name="rule_meal_on">%1$s เวลา %2$s</string>
+    <string name="rule_bedtime_before">ก่อนเข้านอน %2$d นาที · %1$s</string>
     <string name="meal_breakfast">มื้อเช้า</string>
     <string name="meal_lunch">มื้อกลางวัน</string>
     <string name="meal_dinner">มื้อเย็น</string>
@@ -220,6 +221,14 @@
     <string name="schedule_time_value">เวลา: %1$s</string>
     <string name="schedule_pick_time">เลือกเวลา</string>
     <string name="schedule_offset_label">ชดเชยเป็นนาที (ค่าลบ = ก่อนมื้อ)</string>
+    <string name="schedule_relation_label">กับมื้ออาหาร</string>
+    <string name="schedule_relation_before">ก่อนอาหาร</string>
+    <string name="schedule_relation_with">พร้อมอาหาร</string>
+    <string name="schedule_relation_after">หลังอาหาร</string>
+    <string name="schedule_offset_custom">กำหนดนาทีเอง</string>
+    <string name="schedule_offset_label_custom">ชดเชยเป็นนาที (ค่าลบ = ก่อน)</string>
+    <string name="schedule_bedtime_at">ตอนเข้านอน</string>
+    <string name="schedule_bedtime_before">ก่อน %1$d นาที</string>
     <string name="schedule_recurrence_label">ทำซ้ำ</string>
     <string name="schedule_recurrence_daily">ทุกวัน</string>
     <string name="schedule_recurrence_every_n">ทุก N วัน</string>

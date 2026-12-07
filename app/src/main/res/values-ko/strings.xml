@@ -38,6 +38,7 @@
     <string name="rule_meal_before">%3$s %2$d분 전에 %1$s</string>
     <string name="rule_meal_after">%3$s %2$d분 후에 %1$s</string>
     <string name="rule_meal_on">%2$s에 %1$s</string>
+    <string name="rule_bedtime_before">취침 %2$d분 전 · %1$s</string>
     <string name="meal_breakfast">아침 식사</string>
     <string name="meal_lunch">점심 식사</string>
     <string name="meal_dinner">저녁 식사</string>
@@ -220,6 +221,14 @@
     <string name="schedule_time_value">시간: %1$s</string>
     <string name="schedule_pick_time">시간 선택</string>
     <string name="schedule_offset_label">오프셋(분, 음수 = 식사 전)</string>
+    <string name="schedule_relation_label">식사와의 관계</string>
+    <string name="schedule_relation_before">식전</string>
+    <string name="schedule_relation_with">식사와 함께</string>
+    <string name="schedule_relation_after">식후</string>
+    <string name="schedule_offset_custom">분 직접 입력</string>
+    <string name="schedule_offset_label_custom">오프셋(분, 음수 = 식전)</string>
+    <string name="schedule_bedtime_at">취침 시</string>
+    <string name="schedule_bedtime_before">%1$d분 전</string>
     <string name="schedule_recurrence_label">반복</string>
     <string name="schedule_recurrence_daily">매일</string>
     <string name="schedule_recurrence_every_n">N일마다</string>

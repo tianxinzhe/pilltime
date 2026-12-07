@@ -44,6 +44,9 @@ class RuleTextTest {
             return "$doseText $relation $name"
         }
 
+        override fun bedtimePhrase(doseText: String, minutesBefore: Int): String =
+            "$minutesBefore minutes before bedtime · $doseText"
+
         override fun weekdayList(mask: Int) = "Monday"
     }
 
@@ -66,8 +69,55 @@ class RuleTextTest {
             return "$name$relation $doseText"
         }
 
+        override fun bedtimePhrase(doseText: String, minutesBefore: Int): String =
+            "睡前 $minutesBefore 分钟 · $doseText"
+
         override fun weekdayList(mask: Int) = "一"
     }
+
+    /**
+     * 严格照 strings.xml 模板渲染的中文假实现：只覆盖锤点片段，节奏模板直通。
+     * 专门用来验证睡前不会控成"睡前前 / 睡前后"。
+     */
+    private class ZhStringXmlResources : RuleTextResources {
+        private fun name(meal: MealType) = when (meal) {
+            MealType.BREAKFAST -> "早饭"
+            MealType.LUNCH -> "午饭"
+            MealType.DINNER -> "晚饭"
+            MealType.BEDTIME -> "睡前"
+        }
+
+        override fun daily(dosePhrase: String) = dosePhrase
+        override fun everyOtherDay(dosePhrase: String) = dosePhrase
+        override fun everyNDays(days: Int, dosePhrase: String) = dosePhrase
+        override fun weekly(days: String, dosePhrase: String) = dosePhrase
+        override fun monthly(day: Int, dosePhrase: String) = dosePhrase
+        override fun clockPhrase(doseText: String, timeText: String) = "$timeText · $doseText"
+
+        override fun mealPhrase(doseText: String, meal: MealType, offsetMin: Int): String {
+            val mealName = name(meal)
+            return when {
+                offsetMin < 0 -> "${mealName}前 ${-offsetMin} 分钟 · $doseText"
+                offsetMin > 0 -> "${mealName}后 $offsetMin 分钟 · $doseText"
+                else -> "$mealName · $doseText"
+            }
+        }
+
+        override fun bedtimePhrase(doseText: String, minutesBefore: Int): String =
+            "睡前 $minutesBefore 分钟 · $doseText"
+
+        override fun weekdayList(mask: Int) = "一"
+    }
+
+    private fun bedtimeSchedule(offsetMin: Int) = Schedule(
+        medicineId = 1,
+        anchorType = AnchorType.MEAL,
+        mealType = MealType.BEDTIME,
+        offsetMin = offsetMin,
+        doseQtyX10 = 10,
+        startDate = date,
+        everyNDays = 1
+    )
 
     @Test
     fun `英文规则整句量词在饭点前`() {
@@ -85,6 +135,26 @@ class RuleTextTest {
             RuleTextInput(doseText = "1 粒", timeText = "8:00")
         )
         assertEquals("隔天 · 早饭后 1 粒", text)
+    }
+
+    @Test
+    fun `睡前提前若干分钟不渲染出睡前前`() {
+        val text = bedtimeSchedule(offsetMin = -30).describeRule(
+            ZhStringXmlResources(),
+            RuleTextInput(doseText = "1 片", timeText = "22:00")
+        )
+        assertEquals("睡前 30 分钟 · 1 片", text)
+        assertFalse(text.contains("睡前前"))
+    }
+
+    @Test
+    fun `睡前正数偏移退化为睡前`() {
+        val text = bedtimeSchedule(offsetMin = 30).describeRule(
+            ZhStringXmlResources(),
+            RuleTextInput(doseText = "1 片", timeText = "22:00")
+        )
+        assertEquals("睡前 · 1 片", text)
+        assertFalse(text.contains("睡前后"))
     }
 
     @Test

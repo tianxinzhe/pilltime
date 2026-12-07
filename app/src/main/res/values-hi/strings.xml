@@ -37,6 +37,7 @@
     <string name="rule_meal_before">%1$s, %3$s से %2$d मिनट पहले</string>
     <string name="rule_meal_after">%1$s, %3$s के %2$d मिनट बाद</string>
     <string name="rule_meal_on">%1$s, %2$s पर</string>
+    <string name="rule_bedtime_before">सोने से %2$d मिनट पहले · %1$s</string>
     <string name="meal_breakfast">नाश्ता</string>
     <string name="meal_lunch">दोपहर का खाना</string>
     <string name="meal_dinner">रात का खाना</string>
@@ -219,6 +220,14 @@
     <string name="schedule_time_value">समय: %1$s</string>
     <string name="schedule_pick_time">समय चुनें</string>
     <string name="schedule_offset_label">ऑफ़सेट मिनट (ऋणात्मक = भोजन से पहले)</string>
+    <string name="schedule_relation_label">भोजन के साथ संबंध</string>
+    <string name="schedule_relation_before">पहले</string>
+    <string name="schedule_relation_with">भोजन के साथ</string>
+    <string name="schedule_relation_after">बाद</string>
+    <string name="schedule_offset_custom">अपने मिनट</string>
+    <string name="schedule_offset_label_custom">ऑफ़सेट मिनट (ऋणात्मक = पहले)</string>
+    <string name="schedule_bedtime_at">सोने के समय</string>
+    <string name="schedule_bedtime_before">%1$d मिनट पहले</string>
     <string name="schedule_recurrence_label">दोहराएँ</string>
     <string name="schedule_recurrence_daily">हर दिन</string>
     <string name="schedule_recurrence_every_n">हर N दिन में</string>

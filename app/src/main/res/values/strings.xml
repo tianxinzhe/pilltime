@@ -37,6 +37,7 @@
     <string name="rule_meal_before">%1$s %2$d minutes before %3$s</string>
     <string name="rule_meal_after">%1$s %2$d minutes after %3$s</string>
     <string name="rule_meal_on">%1$s at %2$s</string>
+    <string name="rule_bedtime_before">%2$d minutes before bedtime · %1$s</string>
     <string name="meal_breakfast">breakfast</string>
     <string name="meal_lunch">lunch</string>
     <string name="meal_dinner">dinner</string>
@@ -219,6 +220,14 @@
     <string name="schedule_time_value">Time: %1$s</string>
     <string name="schedule_pick_time">Pick a time</string>
     <string name="schedule_offset_label">Offset minutes (negative = before meal)</string>
+    <string name="schedule_relation_label">With meals</string>
+    <string name="schedule_relation_before">Before</string>
+    <string name="schedule_relation_with">With meal</string>
+    <string name="schedule_relation_after">After</string>
+    <string name="schedule_offset_custom">Custom minutes</string>
+    <string name="schedule_offset_label_custom">Offset minutes (negative = before)</string>
+    <string name="schedule_bedtime_at">At bedtime</string>
+    <string name="schedule_bedtime_before">%1$d min before</string>
     <string name="schedule_recurrence_label">Repeat</string>
     <string name="schedule_recurrence_daily">Every day</string>
     <string name="schedule_recurrence_every_n">Every N days</string>

@@ -38,6 +38,7 @@
     <string name="rule_meal_before">%1$s %2$d menit sebelum %3$s</string>
     <string name="rule_meal_after">%1$s %2$d menit setelah %3$s</string>
     <string name="rule_meal_on">%1$s pukul %2$s</string>
+    <string name="rule_bedtime_before">%2$d menit sebelum tidur · %1$s</string>
     <string name="meal_breakfast">sarapan</string>
     <string name="meal_lunch">makan siang</string>
     <string name="meal_dinner">makan malam</string>
@@ -220,6 +221,14 @@
     <string name="schedule_time_value">Waktu: %1$s</string>
     <string name="schedule_pick_time">Pilih waktu</string>
     <string name="schedule_offset_label">Selisih menit (negatif = sebelum makan)</string>
+    <string name="schedule_relation_label">Dengan makanan</string>
+    <string name="schedule_relation_before">Sebelum</string>
+    <string name="schedule_relation_with">Saat makan</string>
+    <string name="schedule_relation_after">Sesudah</string>
+    <string name="schedule_offset_custom">Menit khusus</string>
+    <string name="schedule_offset_label_custom">Selisih menit (negatif = sebelum)</string>
+    <string name="schedule_bedtime_at">Saat tidur</string>
+    <string name="schedule_bedtime_before">%1$d menit sebelumnya</string>
     <string name="schedule_recurrence_label">Ulangi</string>
     <string name="schedule_recurrence_daily">Setiap hari</string>
     <string name="schedule_recurrence_every_n">Setiap N hari</string>

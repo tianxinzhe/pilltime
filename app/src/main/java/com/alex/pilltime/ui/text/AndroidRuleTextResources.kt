@@ -44,6 +44,10 @@ class AndroidRuleTextResources(private val context: Context) : RuleTextResources
         }
     }
 
+    /** 睡前锚点："睡前 30 分钟 · 1 片" / "30 minutes before bedtime · 1 tablet"。 */
+    override fun bedtimePhrase(doseText: String, minutesBefore: Int): String =
+        context.getString(R.string.rule_bedtime_before, doseText, minutesBefore)
+
     /** 把周掩码（周一为 bit0）转成按 locale 拼接的星期列表。 */
     override fun weekdayList(mask: Int): String {
         val separator = context.getString(R.string.weekday_separator)

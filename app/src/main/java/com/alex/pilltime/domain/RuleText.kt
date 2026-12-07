@@ -15,6 +15,10 @@ interface RuleTextResources {
     fun monthly(day: Int, dosePhrase: String): String
     fun clockPhrase(doseText: String, timeText: String): String
     fun mealPhrase(doseText: String, meal: MealType, offsetMin: Int): String
+
+    /** 睡时锚点的整句片段：offset 为负表示睡前若干分钟。 */
+    fun bedtimePhrase(doseText: String, minutesBefore: Int): String
+
     fun weekdayList(mask: Int): String
 }
 
@@ -28,11 +32,17 @@ data class RuleTextInput(val doseText: String, val timeText: String)
 fun Schedule.describeRule(resources: RuleTextResources, input: RuleTextInput): String {
     val dosePhrase = when (anchorType) {
         AnchorType.CLOCK -> resources.clockPhrase(input.doseText, input.timeText)
-        AnchorType.MEAL -> resources.mealPhrase(
-            input.doseText,
-            mealType ?: MealType.BREAKFAST,
-            offsetMin
-        )
+        AnchorType.MEAL -> {
+            val meal = mealType ?: MealType.BREAKFAST
+            when {
+                meal != MealType.BEDTIME ->
+                    resources.mealPhrase(input.doseText, meal, offsetMin)
+                // 睡前没有"之前之后"这组饭点关系，单独成句，避免"睡前前"
+                offsetMin < 0 -> resources.bedtimePhrase(input.doseText, -offsetMin)
+                // 正数（历史数据）退化为"睡前"，不渲染"睡前后"
+                else -> resources.mealPhrase(input.doseText, meal, 0)
+            }
+        }
     }
     weekdaysMask?.let { mask ->
         return resources.weekly(resources.weekdayList(mask), dosePhrase)

@@ -38,6 +38,7 @@
     <string name="rule_meal_before">%1$s %2$d phút trước %3$s</string>
     <string name="rule_meal_after">%1$s %2$d phút sau %3$s</string>
     <string name="rule_meal_on">%1$s lúc %2$s</string>
+    <string name="rule_bedtime_before">%2$d phút trước khi ngủ · %1$s</string>
     <string name="meal_breakfast">bữa sáng</string>
     <string name="meal_lunch">bữa trưa</string>
     <string name="meal_dinner">bữa tối</string>
@@ -220,6 +221,14 @@
     <string name="schedule_time_value">Giờ: %1$s</string>
     <string name="schedule_pick_time">Chọn giờ</string>
     <string name="schedule_offset_label">Số phút lệch (âm = trước bữa ăn)</string>
+    <string name="schedule_relation_label">Theo bữa ăn</string>
+    <string name="schedule_relation_before">Trước</string>
+    <string name="schedule_relation_with">Cùng bữa ăn</string>
+    <string name="schedule_relation_after">Sau</string>
+    <string name="schedule_offset_custom">Tự nhập số phút</string>
+    <string name="schedule_offset_label_custom">Số phút lệch (âm = trước)</string>
+    <string name="schedule_bedtime_at">Khi đi ngủ</string>
+    <string name="schedule_bedtime_before">Trước %1$d phút</string>
     <string name="schedule_recurrence_label">Lặp lại</string>
     <string name="schedule_recurrence_daily">Hằng ngày</string>
     <string name="schedule_recurrence_every_n">Mỗi N ngày</string>

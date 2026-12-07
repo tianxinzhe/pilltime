@@ -37,6 +37,7 @@
     <string name="rule_meal_before">%1$s قبل %3$s بـ %2$d دقيقة</string>
     <string name="rule_meal_after">%1$s بعد %3$s بـ %2$d دقيقة</string>
     <string name="rule_meal_on">%1$s عند %2$s</string>
+    <string name="rule_bedtime_before">قبل النوم بـ %2$d دقيقة · %1$s</string>
     <string name="meal_breakfast">الإفطار</string>
     <string name="meal_lunch">الغداء</string>
     <string name="meal_dinner">العشاء</string>
@@ -247,6 +248,14 @@
     <string name="schedule_time_value">الوقت: %1$s</string>
     <string name="schedule_pick_time">اختر وقتًا</string>
     <string name="schedule_offset_label">فارق الدقائق (سالب = قبل الوجبة)</string>
+    <string name="schedule_relation_label">مع الوجبات</string>
+    <string name="schedule_relation_before">قبل</string>
+    <string name="schedule_relation_with">مع الوجبة</string>
+    <string name="schedule_relation_after">بعد</string>
+    <string name="schedule_offset_custom">دقائق مخصصة</string>
+    <string name="schedule_offset_label_custom">دقائق الفارق (سالب = قبل)</string>
+    <string name="schedule_bedtime_at">عند النوم</string>
+    <string name="schedule_bedtime_before">قبل %1$d دقيقة</string>
     <string name="schedule_recurrence_label">التكرار</string>
     <string name="schedule_recurrence_daily">كل يوم</string>
     <string name="schedule_recurrence_every_n">كل N أيام</string>

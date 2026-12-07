@@ -56,6 +56,7 @@ import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.model.MealType
 import java.time.LocalDate
 import java.time.temporal.WeekFields
+import kotlin.math.abs
 
 /** 计划编辑入口。新建计划可带默认开始日期（来自计划页日历）。 */
 @Composable
@@ -90,6 +91,8 @@ fun ScheduleEditScreen(
     var showEndPicker by remember { mutableStateOf(false) }
     var taperPickerIndex by remember { mutableStateOf<Int?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    // 自定义分钟默认收起：关系 chip 是主路径，文本框只在需要精确值时展开
+    var offsetCustomExpanded by remember { mutableStateOf(false) }
 
     val form = state.form
     val doseX10 = parseDoseX10(form.doseText)
@@ -239,18 +242,91 @@ fun ScheduleEditScreen(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    LabeledTextField(
-                        value = form.offsetMinText,
-                        onValueChange = { raw ->
-                            if (SIGNED_MINUTES.matches(raw)) {
-                                viewModel.updateForm { it.copy(offsetMinText = raw) }
-                            }
-                        },
-                        label = stringResource(R.string.schedule_offset_label),
-                        keyboardType = KeyboardType.Number,
-                        isError = state.errors.contains(ScheduleFormError.OFFSET_INVALID)
-                    )
-                    if (state.errors.contains(ScheduleFormError.OFFSET_INVALID)) {
+                    // 选中态完全由 offsetMinText 推导，不额外保存状态
+                    val offsetMin = form.offsetMinText.trim().toIntOrNull()
+                    val offsetHasError = state.errors.contains(ScheduleFormError.OFFSET_INVALID)
+                    if (form.mealType == MealType.BEDTIME) {
+                        // 睡前不是饭：只给"睡前"与"提前 N 分钟"两档
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = offsetMin == 0,
+                                onClick = {
+                                    viewModel.updateForm { it.copy(offsetMinText = "0") }
+                                },
+                                label = { Text(stringResource(R.string.schedule_bedtime_at)) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            FilterChip(
+                                selected = offsetMin != null && offsetMin != 0,
+                                onClick = {
+                                    viewModel.updateForm {
+                                        it.copy(offsetMinText = OFFSET_BEFORE_MIN.toString())
+                                    }
+                                    offsetCustomExpanded = true
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.schedule_bedtime_before,
+                                            offsetMin?.takeIf { it != 0 }?.let { abs(it) }
+                                                ?: -OFFSET_BEFORE_MIN
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.schedule_relation_label),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        val relation = offsetRelation(offsetMin)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RelationChip(
+                                label = stringResource(R.string.schedule_relation_before),
+                                selected = relation == MealRelation.BEFORE,
+                                offsetMinText = OFFSET_BEFORE_MIN.toString(),
+                                viewModel = viewModel,
+                                modifier = Modifier.weight(1f)
+                            )
+                            RelationChip(
+                                label = stringResource(R.string.schedule_relation_with),
+                                selected = relation == MealRelation.WITH,
+                                offsetMinText = "0",
+                                viewModel = viewModel,
+                                modifier = Modifier.weight(1f)
+                            )
+                            RelationChip(
+                                label = stringResource(R.string.schedule_relation_after),
+                                selected = relation == MealRelation.AFTER,
+                                offsetMinText = OFFSET_AFTER_MIN.toString(),
+                                viewModel = viewModel,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    TextButton(
+                        onClick = { offsetCustomExpanded = !offsetCustomExpanded },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.schedule_offset_custom))
+                    }
+                    // 校验失败时强制展开，否则用户看不到该修哪个框
+                    if (offsetCustomExpanded || offsetHasError) {
+                        LabeledTextField(
+                            value = form.offsetMinText,
+                            onValueChange = { raw ->
+                                if (SIGNED_MINUTES.matches(raw)) {
+                                    viewModel.updateForm { it.copy(offsetMinText = raw) }
+                                }
+                            },
+                            label = stringResource(R.string.schedule_offset_label_custom),
+                            keyboardType = KeyboardType.Number,
+                            isError = offsetHasError
+                        )
+                    }
+                    if (offsetHasError) {
                         FieldError(text = stringResource(R.string.schedule_error_offset))
                     }
                 }
@@ -681,6 +757,21 @@ fun ScheduleEditScreen(
 
 /** 只允许数字与正负号的分钟输入。 */
 private val SIGNED_MINUTES = Regex("^[+-]?\\d{0,4}$")
+
+/** 关系 chip 写入 offsetMinText 的规范值：餐前 -30、餐后 +30、随餐 0。 */
+private const val OFFSET_BEFORE_MIN = -30
+private const val OFFSET_AFTER_MIN = 30
+
+/** 饭点关系：只用于推导 chip 选中态，不参与持久化。 */
+private enum class MealRelation { BEFORE, WITH, AFTER }
+
+/** 由 offsetMinText 解析值推导关系；解析失败时三个 chip 都不选中。 */
+private fun offsetRelation(offsetMin: Int?): MealRelation? = when {
+    offsetMin == null -> null
+    offsetMin < 0 -> MealRelation.BEFORE
+    offsetMin > 0 -> MealRelation.AFTER
+    else -> MealRelation.WITH
+}
 private val DIGITS = Regex("^\\d{0,4}$")
 private val DOSE_INPUT = Regex("^\\d{0,7}(\\.\\d?)?$")
 
@@ -763,6 +854,23 @@ private fun MealChip(
         selected = selected,
         onClick = { viewModel.updateForm { it.copy(mealType = meal) } },
         label = { Text(text = stringResource(mealLabelRes(meal))) },
+        modifier = modifier
+    )
+}
+
+/** 关系 chip：点击只写 offsetMinText，不保存任何独立状态。 */
+@Composable
+private fun RelationChip(
+    label: String,
+    selected: Boolean,
+    offsetMinText: String,
+    viewModel: ScheduleEditViewModel,
+    modifier: Modifier = Modifier
+) {
+    FilterChip(
+        selected = selected,
+        onClick = { viewModel.updateForm { it.copy(offsetMinText = offsetMinText) } },
+        label = { Text(text = label) },
         modifier = modifier
     )
 }
