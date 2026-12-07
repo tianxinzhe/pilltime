@@ -138,6 +138,7 @@
     <string name="medicine_list_add">Tambah obat</string>
     <string name="medicine_list_empty_title">Belum ada obat</string>
     <string name="medicine_list_stock_button">Stok</string>
+    <string name="medicine_list_export_stock">Ekspor</string>
     <string name="medicine_stock_qty">Sisa %1$s</string>
     <string name="medicine_list_more_rules">Plus %1$d aturan lagi</string>
     <string name="medicine_no_rule">Belum ada rencana</string>

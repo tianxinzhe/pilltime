@@ -138,6 +138,7 @@
     <string name="medicine_list_add">약 추가</string>
     <string name="medicine_list_empty_title">아직 등록된 약이 없습니다</string>
     <string name="medicine_list_stock_button">재고</string>
+    <string name="medicine_list_export_stock">내보내기</string>
     <string name="medicine_stock_qty">%1$s 남음</string>
     <string name="medicine_list_more_rules">규칙 %1$d개 더</string>
     <string name="medicine_no_rule">계획 없음</string>

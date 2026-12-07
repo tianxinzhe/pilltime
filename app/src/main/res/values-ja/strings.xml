@@ -131,6 +131,7 @@
     <string name="medicine_list_add">薬を追加</string>
     <string name="medicine_list_empty_title">まだ薬が登録されていません</string>
     <string name="medicine_list_stock_button">在庫</string>
+    <string name="medicine_list_export_stock">出力</string>
     <string name="medicine_stock_qty">残り %1$s</string>
     <string name="medicine_list_more_rules">他 %1$d 件のルール</string>
     <string name="medicine_no_rule">計画はまだありません</string>

@@ -138,6 +138,7 @@
     <string name="medicine_list_add">เพิ่มยา</string>
     <string name="medicine_list_empty_title">ยังไม่มีรายการยา</string>
     <string name="medicine_list_stock_button">คลังยา</string>
+    <string name="medicine_list_export_stock">ส่งออก</string>
     <string name="medicine_stock_qty">เหลือ %1$s</string>
     <string name="medicine_list_more_rules">เพิ่มอีก %1$d กฎ</string>
     <string name="medicine_no_rule">ยังไม่มีแผน</string>

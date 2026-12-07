@@ -32,12 +32,13 @@ object AppRoutes {
     const val MEDICINE_EDIT = "medicine_edit/{medicineId}"
     const val STOCK = "stock/{medicineId}"
     const val SCHEDULE_EDIT = "schedule_edit/{medicineId}/{scheduleId}?startDate={startDate}"
-    const val EXPORT = "export"
+    const val EXPORT = "export/{content}"
     const val PROFILES = "profiles"
 
     const val ARG_MEDICINE_ID = "medicineId"
     const val ARG_SCHEDULE_ID = "scheduleId"
     const val ARG_START_DATE = "startDate"
+    const val ARG_EXPORT_CONTENT = "content"
 
     fun medicineEdit(medicineId: Long): String = "medicine_edit/$medicineId"
 
@@ -46,6 +47,9 @@ object AppRoutes {
     fun scheduleEdit(medicineId: Long, scheduleId: Long, startDate: LocalDate? = null): String =
         "schedule_edit/$medicineId/$scheduleId" +
             (startDate?.let { "?startDate=${it.toEpochDay()}" } ?: "")
+
+    /** 导出内容由入口决定：records（服药记录）或 stock（库存清单）。 */
+    fun export(content: String): String = "export/$content"
 }
 
 /**
@@ -77,7 +81,8 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                 },
                 onOpenStock = { medicineId ->
                     navController.navigate(AppRoutes.stock(medicineId))
-                }
+                },
+                onExportStock = { navController.navigate(AppRoutes.export("stock")) }
             )
         }
         composable(AppRoutes.SCHEDULES) {
@@ -100,11 +105,11 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             )
         }
         composable(AppRoutes.HISTORY) {
-            HistoryRoute(onExport = { navController.navigate(AppRoutes.EXPORT) })
+            HistoryRoute(onExport = { navController.navigate(AppRoutes.export("records")) })
         }
         composable(AppRoutes.SETTINGS) {
             SettingsRoute(
-                onNavigateToExport = { navController.navigate(AppRoutes.EXPORT) },
+                onNavigateToExport = { navController.navigate(AppRoutes.export("records")) },
                 onNavigateToProfiles = { navController.navigate(AppRoutes.PROFILES) }
             )
         }
@@ -160,8 +165,19 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                 onBack = { navController.popBackStack() }
             )
         }
-        composable(AppRoutes.EXPORT) {
-            ExportRoute(onBack = { navController.popBackStack() })
+        composable(
+            route = AppRoutes.EXPORT,
+            arguments = listOf(
+                navArgument(AppRoutes.ARG_EXPORT_CONTENT) {
+                    type = NavType.StringType
+                    defaultValue = "records"
+                }
+            )
+        ) { entry ->
+            ExportRoute(
+                content = entry.arguments?.getString(AppRoutes.ARG_EXPORT_CONTENT) ?: "records",
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

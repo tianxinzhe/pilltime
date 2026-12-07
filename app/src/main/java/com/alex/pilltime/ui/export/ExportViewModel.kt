@@ -53,7 +53,11 @@ class ExportViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(ExportUiState())
     val uiState: StateFlow<ExportUiState> = _uiState.asStateFlow()
 
-    fun setContent(content: ExportContent) {
+    /**
+     * 由入口（历史页 / 设置页 / 药品页）决定本次导出的内容。
+     * 页面内不再切换内容，因此这里仅在入口带来不同内容时重置预览与提示。
+     */
+    fun load(content: ExportContent) {
         val current = _uiState.value
         if (current.generating || current.content == content) return
         _uiState.update {

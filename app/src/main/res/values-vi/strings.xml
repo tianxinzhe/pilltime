@@ -138,6 +138,7 @@
     <string name="medicine_list_add">Thêm thuốc</string>
     <string name="medicine_list_empty_title">Chưa có thuốc</string>
     <string name="medicine_list_stock_button">Tồn kho</string>
+    <string name="medicine_list_export_stock">Xuất</string>
     <string name="medicine_stock_qty">Còn %1$s</string>
     <string name="medicine_list_more_rules">Thêm %1$d quy tắc</string>
     <string name="medicine_no_rule">Chưa có kế hoạch</string>

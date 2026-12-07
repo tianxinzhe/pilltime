@@ -60,6 +60,7 @@ fun MedicineListRoute(
     onAdd: () -> Unit,
     onOpenMedicine: (Long) -> Unit,
     onOpenStock: (Long) -> Unit,
+    onExportStock: () -> Unit,
     viewModel: MedicineListViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -68,7 +69,8 @@ fun MedicineListRoute(
         onAdd = onAdd,
         onOpenMedicine = onOpenMedicine,
         onOpenStock = onOpenStock,
-        onDelete = viewModel::delete
+        onDelete = viewModel::delete,
+        onExportStock = onExportStock
     )
 }
 
@@ -79,13 +81,25 @@ fun MedicineListScreen(
     onAdd: () -> Unit,
     onOpenMedicine: (Long) -> Unit,
     onOpenStock: (Long) -> Unit,
-    onDelete: (Long) -> Unit
+    onDelete: (Long) -> Unit,
+    onExportStock: () -> Unit
 ) {
     var pendingDelete by remember { mutableStateOf<MedicineRowUi?>(null) }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(text = stringResource(R.string.medicine_list_title)) })
+            TopAppBar(
+                title = { Text(text = stringResource(R.string.medicine_list_title)) },
+                // 文案刻意取短（如德语 Export），长语言下也不会把标题挤掉
+                actions = {
+                    TextButton(
+                        onClick = onExportStock,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.medicine_list_export_stock))
+                    }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {

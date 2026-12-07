@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,16 +49,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import java.io.File
 
+/** 路由参数 → 导出内容；无法识别时回落服药记录，避免脏路由导致空白页。 */
+private fun exportContentOf(value: String): ExportContent =
+    ExportContent.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+        ?: ExportContent.RECORDS
+
 @Composable
 fun ExportRoute(
+    content: String,
     onBack: () -> Unit,
     viewModel: ExportViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    // 内容完全由入口决定，页面内没有选择器
+    LaunchedEffect(content) { viewModel.load(exportContentOf(content)) }
     ExportScreen(
         state = state,
         onBack = onBack,
-        onContentChange = viewModel::setContent,
         onRangeChange = viewModel::setRange,
         onGenerate = viewModel::generate
     )
@@ -68,7 +76,6 @@ fun ExportRoute(
 fun ExportScreen(
     state: ExportUiState,
     onBack: () -> Unit,
-    onContentChange: (ExportContent) -> Unit,
     onRangeChange: (Int) -> Unit,
     onGenerate: () -> Unit
 ) {
@@ -78,7 +85,14 @@ fun ExportScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(R.string.export_title)) },
+                title = {
+                    Text(
+                        text = stringResource(
+                            if (state.content == ExportContent.STOCK) R.string.export_content_stock
+                            else R.string.export_title
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                         Icon(
@@ -97,20 +111,6 @@ fun ExportScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(key = "content_label") {
-                Text(
-                    text = stringResource(R.string.export_content_label),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-            item(key = "content") {
-                ContentChips(
-                    selected = state.content,
-                    enabled = !state.generating,
-                    onSelect = onContentChange
-                )
-            }
             // 库存清单是当下快照，没有时间范围概念
             if (state.content == ExportContent.RECORDS) {
                 item(key = "range_label") {
@@ -207,41 +207,6 @@ fun ExportScreen(
             }
         )
     }
-}
-
-@Composable
-private fun ContentChips(
-    selected: ExportContent,
-    enabled: Boolean,
-    onSelect: (ExportContent) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        for (content in ExportContent.entries) {
-            FilterChip(
-                selected = selected == content,
-                enabled = enabled,
-                onClick = { onSelect(content) },
-                label = {
-                    Text(
-                        text = stringResource(contentLabelRes(content)),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-            )
-        }
-    }
-}
-
-private fun contentLabelRes(content: ExportContent): Int = when (content) {
-    ExportContent.RECORDS -> R.string.export_content_records
-    ExportContent.STOCK -> R.string.export_content_stock
 }
 
 @Composable

@@ -138,6 +138,7 @@
     <string name="medicine_list_add">Aggiungi farmaco</string>
     <string name="medicine_list_empty_title">Nessun farmaco ancora</string>
     <string name="medicine_list_stock_button">Scorte</string>
+    <string name="medicine_list_export_stock">Esporta</string>
     <string name="medicine_stock_qty">%1$s rimanenti</string>
     <string name="medicine_list_more_rules">Altre %1$d regole</string>
     <string name="medicine_no_rule">Nessun piano ancora</string>

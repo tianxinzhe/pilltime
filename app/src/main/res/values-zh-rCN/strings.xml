@@ -130,6 +130,7 @@
     <string name="medicine_list_add">添加药品</string>
     <string name="medicine_list_empty_title">还没有添加药品</string>
     <string name="medicine_list_stock_button">库存</string>
+    <string name="medicine_list_export_stock">导出</string>
     <string name="medicine_stock_qty">剩余 %1$s</string>
     <string name="medicine_list_more_rules">另有 %1$d 条规则</string>
     <string name="medicine_no_rule">还没有用药计划</string>

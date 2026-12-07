@@ -137,6 +137,7 @@
     <string name="medicine_list_add">दवा जोड़ें</string>
     <string name="medicine_list_empty_title">अभी कोई दवा नहीं</string>
     <string name="medicine_list_stock_button">स्टॉक</string>
+    <string name="medicine_list_export_stock">निर्यात</string>
     <string name="medicine_stock_qty">%1$s शेष</string>
     <string name="medicine_list_more_rules">और %1$d नियम</string>
     <string name="medicine_no_rule">अभी कोई योजना नहीं</string>

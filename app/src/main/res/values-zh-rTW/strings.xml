@@ -131,6 +131,7 @@
     <string name="medicine_list_add">新增藥品</string>
     <string name="medicine_list_empty_title">尚未新增藥品</string>
     <string name="medicine_list_stock_button">庫存</string>
+    <string name="medicine_list_export_stock">匯出</string>
     <string name="medicine_stock_qty">剩餘 %1$s</string>
     <string name="medicine_list_more_rules">另有 %1$d 條規則</string>
     <string name="medicine_no_rule">尚無用藥計畫</string>

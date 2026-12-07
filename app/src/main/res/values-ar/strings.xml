@@ -165,6 +165,7 @@
     <string name="medicine_list_add">إضافة دواء</string>
     <string name="medicine_list_empty_title">لا توجد أدوية بعد</string>
     <string name="medicine_list_stock_button">المخزون</string>
+    <string name="medicine_list_export_stock">تصدير</string>
     <string name="medicine_stock_qty">يتبقى %1$s</string>
     <string name="medicine_list_more_rules">بالإضافة إلى %1$d خطة أخرى</string>
     <string name="medicine_no_rule">لا توجد خطة بعد</string>
