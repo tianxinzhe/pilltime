@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">มื้อที่ตั้งไว้: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">ผู้ป่วยบันทึกเอง ยังไม่ผ่านการตรวจสอบทางการแพทย์ แอปนี้ไม่ได้ให้คำแนะนำทางการแพทย์</string>
+    <string name="export_pdf_title_stock">รายการสต็อกยา</string>
+    <string name="export_pdf_section_stock">รายละเอียดสต็อก</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">เหลือ %1$s</string>
+    <string name="export_pdf_stock_days">ประมาณ %1$d วัน</string>
+    <string name="export_pdf_stock_long_term">ระยะยาว</string>
+    <string name="export_pdf_stock_status_ok">เพียงพอ</string>
+    <string name="export_pdf_stock_status_low">ต่ำ</string>
+    <string name="export_pdf_stock_status_empty">ยาหมด</string>
+    <string name="export_pdf_stock_empty">ยังไม่มียา</string>
+    <string name="export_content_label">เนื้อหา</string>
+    <string name="export_content_records">บันทึกการรับยา</string>
+    <string name="export_content_stock">สต็อกยา</string>
+    <string name="export_stock_empty_message">ยังไม่มียาที่จะแสดงในรายการ</string>
+    <string name="export_preview_medicines">จำนวนยา</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">การตั้งค่า</string>

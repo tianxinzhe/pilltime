@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">Dosis terjadwal: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">Dicatat oleh pasien, tidak diverifikasi secara medis. Aplikasi ini tidak memberikan saran medis.</string>
+    <string name="export_pdf_title_stock">Daftar stok obat</string>
+    <string name="export_pdf_section_stock">Rincian stok</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">Tersisa %1$s</string>
+    <string name="export_pdf_stock_days">sekitar %1$d hari</string>
+    <string name="export_pdf_stock_long_term">Jangka panjang</string>
+    <string name="export_pdf_stock_status_ok">Cukup</string>
+    <string name="export_pdf_stock_status_low">Rendah</string>
+    <string name="export_pdf_stock_status_empty">Stok habis</string>
+    <string name="export_pdf_stock_empty">Belum ada obat</string>
+    <string name="export_content_label">Konten</string>
+    <string name="export_content_records">Catatan dosis</string>
+    <string name="export_content_stock">Daftar stok</string>
+    <string name="export_stock_empty_message">Belum ada obat untuk didaftar</string>
+    <string name="export_preview_medicines">Obat</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Pengaturan</string>

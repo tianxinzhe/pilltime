@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">예정된 복용: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">환자가 기록한 내용이며 의학적으로 검증되지 않았습니다. 이 앱은 의학적 조언을 제공하지 않습니다.</string>
+    <string name="export_pdf_title_stock">약 재고 목록</string>
+    <string name="export_pdf_section_stock">재고 상세</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">남은 양 %1$s</string>
+    <string name="export_pdf_stock_days">약 %1$d일</string>
+    <string name="export_pdf_stock_long_term">장기</string>
+    <string name="export_pdf_stock_status_ok">충분</string>
+    <string name="export_pdf_stock_status_low">적음</string>
+    <string name="export_pdf_stock_status_empty">재고 없음</string>
+    <string name="export_pdf_stock_empty">아직 약이 없습니다</string>
+    <string name="export_content_label">내용</string>
+    <string name="export_content_records">복용 기록</string>
+    <string name="export_content_stock">재고 목록</string>
+    <string name="export_stock_empty_message">나열할 약이 아직 없습니다</string>
+    <string name="export_preview_medicines">약 개수</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">설정</string>

@@ -14,7 +14,8 @@ import java.time.format.DateTimeFormatter
  * 报告文案的 Android 实现：规则整句复用 MedicineTextFormatter（内部走 describeRule），
  * 其余状态词、提示语全部取自 strings.xml。
  */
-class AndroidReportTextProvider(private val context: Context) : ReportTextProvider {
+class AndroidReportTextProvider(private val context: Context) :
+    ReportTextProvider, StockReportTextProvider {
 
     private val medicineTexts = MedicineTextFormatter(context)
 
@@ -58,4 +59,28 @@ class AndroidReportTextProvider(private val context: Context) : ReportTextProvid
 
     override fun backfilledAnomaly(count: Int): String =
         context.getString(R.string.export_anomaly_backfilled, count)
+
+    override fun stockLine(remaining: String, days: String, status: String): String =
+        context.getString(R.string.export_pdf_stock_line, remaining, days, status)
+
+    override fun stockDays(days: Int): String =
+        context.getString(R.string.export_pdf_stock_days, days)
+
+    override fun stockLongTerm(): String =
+        context.getString(R.string.export_pdf_stock_long_term)
+
+    override fun stockStatusOk(): String =
+        context.getString(R.string.export_pdf_stock_status_ok)
+
+    override fun stockStatusLow(): String =
+        context.getString(R.string.export_pdf_stock_status_low)
+
+    override fun stockStatusEmpty(): String =
+        context.getString(R.string.export_pdf_stock_status_empty)
+
+    override fun stockRemaining(qty: String): String =
+        context.getString(R.string.export_pdf_stock_remaining, qty)
+
+    override fun stockQty(qtyX10: Int, doseUnit: String): String =
+        formatDoseText(context, qtyX10, doseUnit)
 }

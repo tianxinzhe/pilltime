@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">Geplante Dosen: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">Vom Patienten aufgezeichnet, nicht medizinisch geprüft. Diese App gibt keine medizinischen Ratschläge.</string>
+    <string name="export_pdf_title_stock">Medikamentenbestand</string>
+    <string name="export_pdf_section_stock">Bestandsdetails</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">Verbleibend %1$s</string>
+    <string name="export_pdf_stock_days">etwa %1$d Tage</string>
+    <string name="export_pdf_stock_long_term">Langfristig</string>
+    <string name="export_pdf_stock_status_ok">Ausreichend</string>
+    <string name="export_pdf_stock_status_low">Niedrig</string>
+    <string name="export_pdf_stock_status_empty">Nicht vorrätig</string>
+    <string name="export_pdf_stock_empty">Noch keine Medikamente</string>
+    <string name="export_content_label">Inhalt</string>
+    <string name="export_content_records">Einnahmen</string>
+    <string name="export_content_stock">Bestandsliste</string>
+    <string name="export_stock_empty_message">Noch keine Medikamente für die Liste</string>
+    <string name="export_preview_medicines">Medikamente</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Einstellungen</string>

@@ -57,6 +57,7 @@ fun ExportRoute(
     ExportScreen(
         state = state,
         onBack = onBack,
+        onContentChange = viewModel::setContent,
         onRangeChange = viewModel::setRange,
         onGenerate = viewModel::generate
     )
@@ -67,6 +68,7 @@ fun ExportRoute(
 fun ExportScreen(
     state: ExportUiState,
     onBack: () -> Unit,
+    onContentChange: (ExportContent) -> Unit,
     onRangeChange: (Int) -> Unit,
     onGenerate: () -> Unit
 ) {
@@ -95,19 +97,36 @@ fun ExportScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(key = "range_label") {
+            item(key = "content_label") {
                 Text(
-                    text = stringResource(R.string.export_range_label),
+                    text = stringResource(R.string.export_content_label),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
             }
-            item(key = "range") {
-                RangeChips(
-                    selected = state.rangeDays,
+            item(key = "content") {
+                ContentChips(
+                    selected = state.content,
                     enabled = !state.generating,
-                    onSelect = onRangeChange
+                    onSelect = onContentChange
                 )
+            }
+            // 库存清单是当下快照，没有时间范围概念
+            if (state.content == ExportContent.RECORDS) {
+                item(key = "range_label") {
+                    Text(
+                        text = stringResource(R.string.export_range_label),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                item(key = "range") {
+                    RangeChips(
+                        selected = state.rangeDays,
+                        enabled = !state.generating,
+                        onSelect = onRangeChange
+                    )
+                }
             }
             item(key = "generate") {
                 Button(
@@ -144,7 +163,9 @@ fun ExportScreen(
                 }
             }
             state.preview?.let { preview ->
-                item(key = "preview") { PreviewCard(preview = preview) }
+                item(key = "preview") {
+                    PreviewCard(preview = preview, content = state.content)
+                }
                 item(key = "share") {
                     OutlinedButton(
                         onClick = { showPrivacyDialog = true },
@@ -189,6 +210,41 @@ fun ExportScreen(
 }
 
 @Composable
+private fun ContentChips(
+    selected: ExportContent,
+    enabled: Boolean,
+    onSelect: (ExportContent) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        for (content in ExportContent.entries) {
+            FilterChip(
+                selected = selected == content,
+                enabled = enabled,
+                onClick = { onSelect(content) },
+                label = {
+                    Text(
+                        text = stringResource(contentLabelRes(content)),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+            )
+        }
+    }
+}
+
+private fun contentLabelRes(content: ExportContent): Int = when (content) {
+    ExportContent.RECORDS -> R.string.export_content_records
+    ExportContent.STOCK -> R.string.export_content_stock
+}
+
+@Composable
 private fun RangeChips(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -221,7 +277,7 @@ private fun rangeLabelRes(days: Int): Int = when (days) {
 }
 
 @Composable
-private fun PreviewCard(preview: ExportPreviewUi) {
+private fun PreviewCard(preview: ExportPreviewUi, content: ExportContent) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
@@ -242,7 +298,10 @@ private fun PreviewCard(preview: ExportPreviewUi) {
                 value = preview.pageCount.toString()
             )
             PreviewRow(
-                label = stringResource(R.string.export_preview_records),
+                label = stringResource(
+                    if (content == ExportContent.STOCK) R.string.export_preview_medicines
+                    else R.string.export_preview_records
+                ),
                 value = preview.recordCount.toString()
             )
             PreviewRow(

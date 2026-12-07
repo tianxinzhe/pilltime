@@ -391,6 +391,22 @@
     <string name="export_pdf_count_total">应服总次数：%1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">由患者自行记录，未经医疗核实；本应用不提供医疗建议</string>
+    <string name="export_pdf_title_stock">药品库存清单</string>
+    <string name="export_pdf_section_stock">库存明细</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">剩余 %1$s</string>
+    <string name="export_pdf_stock_days">约 %1$d 天</string>
+    <string name="export_pdf_stock_long_term">长期</string>
+    <string name="export_pdf_stock_status_ok">充足</string>
+    <string name="export_pdf_stock_status_low">偏低</string>
+    <string name="export_pdf_stock_status_empty">不足</string>
+    <string name="export_pdf_stock_empty">当前没有药品</string>
+    <string name="export_content_label">内容</string>
+    <string name="export_content_records">服药记录</string>
+    <string name="export_content_stock">库存清单</string>
+    <string name="export_stock_empty_message">还没有药品，无法生成清单</string>
+    <string name="export_preview_medicines">药品数</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">设置</string>

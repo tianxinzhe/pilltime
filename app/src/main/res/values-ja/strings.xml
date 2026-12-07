@@ -392,6 +392,22 @@
     <string name="export_pdf_count_total">予定回数：%1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">患者本人による記録であり、医療的な確認は受けていません。このアプリは医療上の助言を提供するものではありません。</string>
+    <string name="export_pdf_title_stock">薬の在庫一覧</string>
+    <string name="export_pdf_section_stock">在庫の内訳</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">残り %1$s</string>
+    <string name="export_pdf_stock_days">約 %1$d 日</string>
+    <string name="export_pdf_stock_long_term">長期</string>
+    <string name="export_pdf_stock_status_ok">十分</string>
+    <string name="export_pdf_stock_status_low">少ない</string>
+    <string name="export_pdf_stock_status_empty">在庫なし</string>
+    <string name="export_pdf_stock_empty">まだ薬がありません</string>
+    <string name="export_content_label">内容</string>
+    <string name="export_content_records">服薬記録</string>
+    <string name="export_content_stock">在庫一覧</string>
+    <string name="export_stock_empty_message">一覧にできる薬がまだありません</string>
+    <string name="export_preview_medicines">薬の数</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">設定</string>

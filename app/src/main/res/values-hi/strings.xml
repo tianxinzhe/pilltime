@@ -398,6 +398,22 @@
     <string name="export_pdf_count_total">निर्धारित खुराक: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">मरीज़ द्वारा दर्ज, चिकित्सकीय रूप से सत्यापित नहीं। यह ऐप चिकित्सा सलाह नहीं देता।</string>
+    <string name="export_pdf_title_stock">दवा स्टॉक सूची</string>
+    <string name="export_pdf_section_stock">स्टॉक विवरण</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">शेष %1$s</string>
+    <string name="export_pdf_stock_days">लगभग %1$d दिन</string>
+    <string name="export_pdf_stock_long_term">दीर्घकालिक</string>
+    <string name="export_pdf_stock_status_ok">पर्याप्त</string>
+    <string name="export_pdf_stock_status_low">कम</string>
+    <string name="export_pdf_stock_status_empty">स्टॉक ख़त्म</string>
+    <string name="export_pdf_stock_empty">अभी कोई दवा नहीं</string>
+    <string name="export_content_label">सामग्री</string>
+    <string name="export_content_records">खुराक रिकॉर्ड</string>
+    <string name="export_content_stock">स्टॉक सूची</string>
+    <string name="export_stock_empty_message">सूची के लिए अभी कोई दवा नहीं</string>
+    <string name="export_preview_medicines">दवाएँ</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">सेटिंग्स</string>

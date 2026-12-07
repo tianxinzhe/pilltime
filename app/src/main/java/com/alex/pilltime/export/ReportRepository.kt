@@ -62,8 +62,52 @@ class ReportRepository(private val context: Context) {
         )
     }
 
+    /** 组装当前档案的库存清单；没有药品时返回 Empty，不产生文件。 */
+    suspend fun assembleStock(
+        today: LocalDate = LocalDate.now()
+    ): StockReportAssembly = withContext(Dispatchers.IO) {
+        val settings = ServiceLocator.settingsRepository.get()
+        val medicines = ServiceLocator.medicineRepository
+            .observeMedicines(settings.activeProfileId)
+            .first()
+        if (medicines.isEmpty()) return@withContext StockReportAssembly.Empty
+
+        val stockX10ByMedicine = medicines.associate { medicine ->
+            medicine.id to ServiceLocator.stockRepository.currentStock(medicine.id)
+        }
+        val daysByMedicine = medicines.associate { medicine ->
+            medicine.id to ServiceLocator.stockRepository.remainingDays(medicine.id, today)
+        }
+
+        assembleStockReport(
+            medicines = medicines,
+            stockX10ByMedicine = stockX10ByMedicine,
+            daysByMedicine = daysByMedicine,
+            lowStockDaysThreshold = settings.lowStockDaysThreshold,
+            texts = texts,
+            today = today
+        )
+    }
+
     /** 输出到 cache/reports，写入前清空旧文件，避免缓存膨胀。 */
     suspend fun export(data: ReportData): PdfReport = withContext(Dispatchers.IO) {
+        val output = prepareOutputFile(
+            context.getString(R.string.export_file_prefix),
+            data.generatedAt
+        )
+        generator.generateWithInfo(data, output)
+    }
+
+    /** 库存清单单独用文件名前缀，避免与服药记录互相覆盖。 */
+    suspend fun exportStock(data: StockReportData): PdfReport = withContext(Dispatchers.IO) {
+        val output = prepareOutputFile(
+            context.getString(R.string.export_file_prefix_stock),
+            data.generatedAt
+        )
+        generator.generateStockWithInfo(data, output)
+    }
+
+    private fun prepareOutputFile(prefix: String, date: LocalDate): File {
         val dir = File(context.cacheDir, REPORTS_DIR)
         if (!dir.exists() && !dir.mkdirs()) {
             throw IOException("Unable to create report directory")
@@ -71,9 +115,7 @@ class ReportRepository(private val context: Context) {
         dir.listFiles()?.forEach { file ->
             if (file.isFile) file.delete()
         }
-        val prefix = context.getString(R.string.export_file_prefix)
-        val output = File(dir, reportFileName(prefix, data.generatedAt))
-        generator.generateWithInfo(data, output)
+        return File(dir, reportFileName(prefix, date))
     }
 
     private companion object {

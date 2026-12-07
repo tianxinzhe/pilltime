@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">Doses agendadas: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">Registrado pelo paciente, sem verificação médica. Este aplicativo não oferece aconselhamento médico.</string>
+    <string name="export_pdf_title_stock">Estoque de medicamentos</string>
+    <string name="export_pdf_section_stock">Detalhes do estoque</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">Restam %1$s</string>
+    <string name="export_pdf_stock_days">cerca de %1$d dias</string>
+    <string name="export_pdf_stock_long_term">Longo prazo</string>
+    <string name="export_pdf_stock_status_ok">Suficiente</string>
+    <string name="export_pdf_stock_status_low">Baixo</string>
+    <string name="export_pdf_stock_status_empty">Sem estoque</string>
+    <string name="export_pdf_stock_empty">Ainda não há medicamentos</string>
+    <string name="export_content_label">Conteúdo</string>
+    <string name="export_content_records">Registros de doses</string>
+    <string name="export_content_stock">Lista de estoque</string>
+    <string name="export_stock_empty_message">Ainda não há medicamentos para listar</string>
+    <string name="export_preview_medicines">Medicamentos</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Configurações</string>

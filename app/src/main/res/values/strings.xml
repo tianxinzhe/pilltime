@@ -398,6 +398,22 @@
     <string name="export_pdf_count_total">Scheduled doses: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">Recorded by the patient, not medically verified. This app does not provide medical advice.</string>
+    <string name="export_pdf_title_stock">Medicine stock list</string>
+    <string name="export_pdf_section_stock">Stock details</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">Remaining %1$s</string>
+    <string name="export_pdf_stock_days">about %1$d days</string>
+    <string name="export_pdf_stock_long_term">Long term</string>
+    <string name="export_pdf_stock_status_ok">Enough</string>
+    <string name="export_pdf_stock_status_low">Low</string>
+    <string name="export_pdf_stock_status_empty">Out of stock</string>
+    <string name="export_pdf_stock_empty">No medicines yet</string>
+    <string name="export_content_label">Content</string>
+    <string name="export_content_records">Dose records</string>
+    <string name="export_content_stock">Stock list</string>
+    <string name="export_stock_empty_message">No medicines to list yet</string>
+    <string name="export_preview_medicines">Medicines</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Settings</string>

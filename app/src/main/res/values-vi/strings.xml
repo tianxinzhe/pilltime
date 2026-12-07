@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">Liều đã lên lịch: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">Do bệnh nhân ghi lại, chưa được xác minh y khoa. Ứng dụng này không cung cấp lời khuyên y khoa.</string>
+    <string name="export_pdf_title_stock">Danh sách tồn kho thuốc</string>
+    <string name="export_pdf_section_stock">Chi tiết tồn kho</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">Còn lại %1$s</string>
+    <string name="export_pdf_stock_days">khoảng %1$d ngày</string>
+    <string name="export_pdf_stock_long_term">Dài hạn</string>
+    <string name="export_pdf_stock_status_ok">Đủ</string>
+    <string name="export_pdf_stock_status_low">Thấp</string>
+    <string name="export_pdf_stock_status_empty">Hết hàng</string>
+    <string name="export_pdf_stock_empty">Chưa có thuốc nào</string>
+    <string name="export_content_label">Nội dung</string>
+    <string name="export_content_records">Bản ghi liều dùng</string>
+    <string name="export_content_stock">Danh sách tồn kho</string>
+    <string name="export_stock_empty_message">Chưa có thuốc nào để liệt kê</string>
+    <string name="export_preview_medicines">Số thuốc</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Cài đặt</string>

@@ -39,18 +39,80 @@ class PdfReportGenerator(private val context: Context) {
             drawDays(writer, data)
             drawAnomalies(writer, data)
             writer.finish()
-
-            outputFile.parentFile?.mkdirs()
-            try {
-                FileOutputStream(outputFile).use { document.writeTo(it) }
-            } catch (e: IOException) {
-                outputFile.delete()
-                throw e
-            }
-            return PdfReport(outputFile, writer.pageNumber)
+            return writeOut(document, writer, outputFile)
         } finally {
             document.close()
         }
+    }
+
+    /** 库存清单：标题 → 生成日期 → 库存明细，每味药两行（药名 + 事实概要）。 */
+    fun generateStockWithInfo(data: StockReportData, outputFile: File): PdfReport {
+        val document = PdfDocument()
+        try {
+            val writer = PageWriter(document)
+            writer.beginPage()
+            writer.drawParagraph(
+                context.getString(R.string.export_pdf_title_stock),
+                titlePaint,
+                6f
+            )
+            writer.drawParagraph(
+                context.getString(
+                    R.string.export_pdf_generated,
+                    data.generatedAt.format(ISO_DATE)
+                ),
+                bodyPaint,
+                14f
+            )
+            drawStockRows(writer, data)
+            writer.finish()
+            return writeOut(document, writer, outputFile)
+        } finally {
+            document.close()
+        }
+    }
+
+    private fun drawStockRows(writer: PageWriter, data: StockReportData) {
+        writer.drawParagraph(
+            context.getString(R.string.export_pdf_section_stock),
+            sectionPaint,
+            6f
+        )
+        if (data.rows.isEmpty()) {
+            writer.drawParagraph(
+                context.getString(R.string.export_pdf_stock_empty),
+                bodyPaint,
+                6f
+            )
+            return
+        }
+
+        for (row in data.rows) {
+            // 药名与概要首行保持在同一页，避免药名孤立在页尾
+            val nameHeight = writer.heightOf(row.name, boldBodyPaint)
+            val summaryFirstLine = writer.heightOf(row.summaryText, bodyPaint)
+            writer.ensureSpace(nameHeight + minOf(summaryFirstLine, LINE_HEIGHT) + 4f)
+
+            writer.drawParagraph(row.name, boldBodyPaint, 2f)
+            writer.drawParagraph(row.summaryText, bodyPaint, 2f)
+            writer.addGap(8f)
+        }
+        writer.addGap(4f)
+    }
+
+    private fun writeOut(
+        document: PdfDocument,
+        writer: PageWriter,
+        outputFile: File
+    ): PdfReport {
+        outputFile.parentFile?.mkdirs()
+        try {
+            FileOutputStream(outputFile).use { document.writeTo(it) }
+        } catch (e: IOException) {
+            outputFile.delete()
+            throw e
+        }
+        return PdfReport(outputFile, writer.pageNumber)
     }
 
     private fun drawHeader(writer: PageWriter, data: ReportData) {

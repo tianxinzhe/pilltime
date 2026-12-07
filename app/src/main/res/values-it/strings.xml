@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">Dosi programmate: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">Registrato dal paziente, non verificato dal punto di vista medico. Questa app non fornisce consigli medici.</string>
+    <string name="export_pdf_title_stock">Scorte dei farmaci</string>
+    <string name="export_pdf_section_stock">Dettagli scorte</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">Rimanenti %1$s</string>
+    <string name="export_pdf_stock_days">circa %1$d giorni</string>
+    <string name="export_pdf_stock_long_term">A lungo termine</string>
+    <string name="export_pdf_stock_status_ok">Sufficiente</string>
+    <string name="export_pdf_stock_status_low">Basso</string>
+    <string name="export_pdf_stock_status_empty">Esaurito</string>
+    <string name="export_pdf_stock_empty">Nessun farmaco</string>
+    <string name="export_content_label">Contenuto</string>
+    <string name="export_content_records">Registrazioni dosi</string>
+    <string name="export_content_stock">Elenco scorte</string>
+    <string name="export_stock_empty_message">Nessun farmaco da elencare</string>
+    <string name="export_preview_medicines">Farmaci</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Impostazioni</string>

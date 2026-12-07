@@ -399,6 +399,22 @@
     <string name="export_pdf_count_total">Dosis programadas: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">Registrado por el paciente, sin verificación médica. Esta aplicación no ofrece consejo médico.</string>
+    <string name="export_pdf_title_stock">Inventario de medicamentos</string>
+    <string name="export_pdf_section_stock">Detalle del inventario</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">Quedan %1$s</string>
+    <string name="export_pdf_stock_days">unos %1$d días</string>
+    <string name="export_pdf_stock_long_term">Largo plazo</string>
+    <string name="export_pdf_stock_status_ok">Suficiente</string>
+    <string name="export_pdf_stock_status_low">Bajo</string>
+    <string name="export_pdf_stock_status_empty">Sin existencias</string>
+    <string name="export_pdf_stock_empty">Aún no hay medicamentos</string>
+    <string name="export_content_label">Contenido</string>
+    <string name="export_content_records">Registros de dosis</string>
+    <string name="export_content_stock">Lista de inventario</string>
+    <string name="export_stock_empty_message">Aún no hay medicamentos para la lista</string>
+    <string name="export_preview_medicines">Medicamentos</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Ajustes</string>

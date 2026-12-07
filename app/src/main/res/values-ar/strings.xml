@@ -426,6 +426,22 @@
     <string name="export_pdf_count_total">الجرعات المجدولة: %1$d</string>
     <string name="export_pdf_row">%1$s · %2$s · %3$s · %4$s</string>
     <string name="export_pdf_footer">سجله المريض، ولم يُتحقق منه طبيًا. لا يقدم هذا التطبيق مشورة طبية.</string>
+    <string name="export_pdf_title_stock">قائمة مخزون الأدوية</string>
+    <string name="export_pdf_section_stock">تفاصيل المخزون</string>
+    <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
+    <string name="export_pdf_stock_remaining">المتبقي %1$s</string>
+    <string name="export_pdf_stock_days">نحو %1$d يومًا</string>
+    <string name="export_pdf_stock_long_term">طويل الأمد</string>
+    <string name="export_pdf_stock_status_ok">كافٍ</string>
+    <string name="export_pdf_stock_status_low">منخفض</string>
+    <string name="export_pdf_stock_status_empty">نفد المخزون</string>
+    <string name="export_pdf_stock_empty">لا توجد أدوية بعد</string>
+    <string name="export_content_label">المحتوى</string>
+    <string name="export_content_records">سجلات الجرعات</string>
+    <string name="export_content_stock">قائمة المخزون</string>
+    <string name="export_stock_empty_message">لا توجد أدوية لعرضها بعد</string>
+    <string name="export_preview_medicines">الأدوية</string>
+    <string name="export_file_prefix_stock">StockList</string>
 
     <!-- 设置页 -->
     <string name="settings_title">الإعدادات</string>
