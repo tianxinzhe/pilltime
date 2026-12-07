@@ -78,8 +78,13 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.android)
 
-    // bundled 端侧模型，识别全程离线，不会引入网络请求
+    // bundled 端侧模型，识别全程离线，不会引入网络请求。
+    // ML Kit 只支持拉丁/汉字/日文/韩文/天城文五种文字系统，阿拉伯语与泰文没有模型。
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.chinese)
+    implementation(libs.mlkit.text.japanese)
+    implementation(libs.mlkit.text.korean)
+    implementation(libs.mlkit.text.devanagari)
     implementation(libs.mlkit.barcode.scanning)
 
     testImplementation(libs.junit)
