@@ -298,9 +298,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">Riwayat</string>
-    <string name="history_range_7">7 hari terakhir</string>
-    <string name="history_range_30">30 hari terakhir</string>
-    <string name="history_range_90">90 hari terakhir</string>
+    <string name="history_range_7">7 hari</string>
+    <string name="history_range_30">30 hari</string>
+    <string name="history_range_90">90 hari</string>
     <string name="history_summary_title">Ringkasan</string>
     <string name="history_summary_on_time">Tepat waktu</string>
     <string name="history_summary_late">Terlambat</string>
@@ -345,9 +345,9 @@
     <string name="export_title">Ekspor laporan</string>
     <string name="export_entry_button">Ekspor laporan</string>
     <string name="export_range_label">Rentang waktu</string>
-    <string name="export_range_7">7 hari terakhir</string>
-    <string name="export_range_30">30 hari terakhir</string>
-    <string name="export_range_90">90 hari terakhir</string>
+    <string name="export_range_7">7 hari</string>
+    <string name="export_range_30">30 hari</string>
+    <string name="export_range_90">90 hari</string>
     <string name="export_generate">Buat pratinjau</string>
     <string name="export_generating">Membuat…</string>
     <string name="export_share">Bagikan</string>

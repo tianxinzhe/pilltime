@@ -298,9 +298,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">ประวัติ</string>
-    <string name="history_range_7">7 วันล่าสุด</string>
-    <string name="history_range_30">30 วันล่าสุด</string>
-    <string name="history_range_90">90 วันล่าสุด</string>
+    <string name="history_range_7">7 วัน</string>
+    <string name="history_range_30">30 วัน</string>
+    <string name="history_range_90">90 วัน</string>
     <string name="history_summary_title">สรุป</string>
     <string name="history_summary_on_time">ตรงเวลา</string>
     <string name="history_summary_late">ช้า</string>
@@ -345,9 +345,9 @@
     <string name="export_title">ส่งออกรายงาน</string>
     <string name="export_entry_button">ส่งออกรายงาน</string>
     <string name="export_range_label">ช่วงเวลา</string>
-    <string name="export_range_7">7 วันล่าสุด</string>
-    <string name="export_range_30">30 วันล่าสุด</string>
-    <string name="export_range_90">90 วันล่าสุด</string>
+    <string name="export_range_7">7 วัน</string>
+    <string name="export_range_30">30 วัน</string>
+    <string name="export_range_90">90 วัน</string>
     <string name="export_generate">สร้างตัวอย่าง</string>
     <string name="export_generating">กำลังสร้าง…</string>
     <string name="export_share">แชร์</string>

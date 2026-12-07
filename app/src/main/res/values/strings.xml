@@ -297,9 +297,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">History</string>
-    <string name="history_range_7">Last 7 days</string>
-    <string name="history_range_30">Last 30 days</string>
-    <string name="history_range_90">Last 90 days</string>
+    <string name="history_range_7">7 days</string>
+    <string name="history_range_30">30 days</string>
+    <string name="history_range_90">90 days</string>
     <string name="history_summary_title">Summary</string>
     <string name="history_summary_on_time">On time</string>
     <string name="history_summary_late">Late</string>
@@ -344,9 +344,9 @@
     <string name="export_title">Export report</string>
     <string name="export_entry_button">Export report</string>
     <string name="export_range_label">Time range</string>
-    <string name="export_range_7">Last 7 days</string>
-    <string name="export_range_30">Last 30 days</string>
-    <string name="export_range_90">Last 90 days</string>
+    <string name="export_range_7">7 days</string>
+    <string name="export_range_30">30 days</string>
+    <string name="export_range_90">90 days</string>
     <string name="export_generate">Generate preview</string>
     <string name="export_generating">Generating…</string>
     <string name="export_share">Share</string>

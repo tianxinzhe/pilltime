@@ -298,9 +298,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">기록</string>
-    <string name="history_range_7">지난 7일</string>
-    <string name="history_range_30">지난 30일</string>
-    <string name="history_range_90">지난 90일</string>
+    <string name="history_range_7">7일</string>
+    <string name="history_range_30">30일</string>
+    <string name="history_range_90">90일</string>
     <string name="history_summary_title">요약</string>
     <string name="history_summary_on_time">제시간</string>
     <string name="history_summary_late">늦음</string>
@@ -345,9 +345,9 @@
     <string name="export_title">보고서 내보내기</string>
     <string name="export_entry_button">보고서 내보내기</string>
     <string name="export_range_label">기간</string>
-    <string name="export_range_7">지난 7일</string>
-    <string name="export_range_30">지난 30일</string>
-    <string name="export_range_90">지난 90일</string>
+    <string name="export_range_7">7일</string>
+    <string name="export_range_30">30일</string>
+    <string name="export_range_90">90일</string>
     <string name="export_generate">미리보기 생성</string>
     <string name="export_generating">생성 중…</string>
     <string name="export_share">공유</string>

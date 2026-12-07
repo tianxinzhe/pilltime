@@ -298,9 +298,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">Lịch sử</string>
-    <string name="history_range_7">7 ngày qua</string>
-    <string name="history_range_30">30 ngày qua</string>
-    <string name="history_range_90">90 ngày qua</string>
+    <string name="history_range_7">7 ngày</string>
+    <string name="history_range_30">30 ngày</string>
+    <string name="history_range_90">90 ngày</string>
     <string name="history_summary_title">Tóm tắt</string>
     <string name="history_summary_on_time">Đúng giờ</string>
     <string name="history_summary_late">Muộn</string>
@@ -345,9 +345,9 @@
     <string name="export_title">Xuất báo cáo</string>
     <string name="export_entry_button">Xuất báo cáo</string>
     <string name="export_range_label">Khoảng thời gian</string>
-    <string name="export_range_7">7 ngày qua</string>
-    <string name="export_range_30">30 ngày qua</string>
-    <string name="export_range_90">90 ngày qua</string>
+    <string name="export_range_7">7 ngày</string>
+    <string name="export_range_30">30 ngày</string>
+    <string name="export_range_90">90 ngày</string>
     <string name="export_generate">Tạo bản xem trước</string>
     <string name="export_generating">Đang tạo…</string>
     <string name="export_share">Chia sẻ</string>

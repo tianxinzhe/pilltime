@@ -297,9 +297,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">इतिहास</string>
-    <string name="history_range_7">पिछले 7 दिन</string>
-    <string name="history_range_30">पिछले 30 दिन</string>
-    <string name="history_range_90">पिछले 90 दिन</string>
+    <string name="history_range_7">7 दिन</string>
+    <string name="history_range_30">30 दिन</string>
+    <string name="history_range_90">90 दिन</string>
     <string name="history_summary_title">सारांश</string>
     <string name="history_summary_on_time">समय पर</string>
     <string name="history_summary_late">देर से</string>
@@ -344,9 +344,9 @@
     <string name="export_title">रिपोर्ट निर्यात करें</string>
     <string name="export_entry_button">रिपोर्ट निर्यात करें</string>
     <string name="export_range_label">समय अवधि</string>
-    <string name="export_range_7">पिछले 7 दिन</string>
-    <string name="export_range_30">पिछले 30 दिन</string>
-    <string name="export_range_90">पिछले 90 दिन</string>
+    <string name="export_range_7">7 दिन</string>
+    <string name="export_range_30">30 दिन</string>
+    <string name="export_range_90">90 दिन</string>
     <string name="export_generate">पूर्वावलोकन बनाएँ</string>
     <string name="export_generating">बन रहा है…</string>
     <string name="export_share">साझा करें</string>

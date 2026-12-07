@@ -291,9 +291,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">履歴</string>
-    <string name="history_range_7">過去7日間</string>
-    <string name="history_range_30">過去30日間</string>
-    <string name="history_range_90">過去90日間</string>
+    <string name="history_range_7">7日</string>
+    <string name="history_range_30">30日</string>
+    <string name="history_range_90">90日</string>
     <string name="history_summary_title">集計</string>
     <string name="history_summary_on_time">時間どおり</string>
     <string name="history_summary_late">遅れ</string>
@@ -338,9 +338,9 @@
     <string name="export_title">レポートを書き出す</string>
     <string name="export_entry_button">レポートを書き出す</string>
     <string name="export_range_label">期間</string>
-    <string name="export_range_7">過去7日間</string>
-    <string name="export_range_30">過去30日間</string>
-    <string name="export_range_90">過去90日間</string>
+    <string name="export_range_7">7日</string>
+    <string name="export_range_30">30日</string>
+    <string name="export_range_90">90日</string>
     <string name="export_generate">プレビューを作成</string>
     <string name="export_generating">作成中…</string>
     <string name="export_share">共有</string>

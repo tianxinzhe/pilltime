@@ -166,15 +166,15 @@
     <string name="medicine_form_spray">Spray</string>
     <string name="medicine_form_pen">Penna</string>
     <string name="medicine_spec_value_label">Dosaggio</string>
-    <string name="medicine_spec_unit_label">Unità di dosaggio</string>
+    <string name="medicine_spec_unit_label">Unità</string>
     <string name="medicine_dose_unit_label">Unità di dose</string>
 
     <!-- 剂型驱动的表单字段 -->
-    <string name="medicine_spec_tablet_label">Dosaggio per compressa</string>
-    <string name="medicine_spec_capsule_label">Dosaggio per capsula</string>
+    <string name="medicine_spec_tablet_label">Dosaggio</string>
+    <string name="medicine_spec_capsule_label">Dosaggio</string>
     <string name="medicine_spec_liquid_label">Concentrazione</string>
     <string name="medicine_spec_liquid_hint">es. 5 mg/ml</string>
-    <string name="medicine_spec_spray_label">Dosaggio per spruzzo</string>
+    <string name="medicine_spec_spray_label">Dosaggio</string>
     <string name="medicine_spec_pen_label">Concentrazione</string>
     <string name="medicine_spec_pen_hint">es. 100 U/ml</string>
     <string name="medicine_pack_bottle_label">Dimensione del flacone</string>
@@ -298,9 +298,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">Cronologia</string>
-    <string name="history_range_7">Ultimi 7 giorni</string>
-    <string name="history_range_30">Ultimi 30 giorni</string>
-    <string name="history_range_90">Ultimi 90 giorni</string>
+    <string name="history_range_7">7 giorni</string>
+    <string name="history_range_30">30 giorni</string>
+    <string name="history_range_90">90 giorni</string>
     <string name="history_summary_title">Riepilogo</string>
     <string name="history_summary_on_time">In orario</string>
     <string name="history_summary_late">In ritardo</string>
@@ -345,9 +345,9 @@
     <string name="export_title">Esporta report</string>
     <string name="export_entry_button">Esporta report</string>
     <string name="export_range_label">Intervallo di tempo</string>
-    <string name="export_range_7">Ultimi 7 giorni</string>
-    <string name="export_range_30">Ultimi 30 giorni</string>
-    <string name="export_range_90">Ultimi 90 giorni</string>
+    <string name="export_range_7">7 giorni</string>
+    <string name="export_range_30">30 giorni</string>
+    <string name="export_range_90">90 giorni</string>
     <string name="export_generate">Genera anteprima</string>
     <string name="export_generating">Generazione…</string>
     <string name="export_share">Condividi</string>

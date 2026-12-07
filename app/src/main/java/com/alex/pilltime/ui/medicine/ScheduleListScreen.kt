@@ -335,29 +335,37 @@ private fun DayCell(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // 触摸区固定 48dp，内部圆形维持 40dp：老人容易点偏，可点范围不能被视觉尺寸带着变小
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
-                .then(
-                    if (isToday && !isSelected) {
-                        Modifier.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                    } else {
-                        Modifier
-                    }
-                )
+                .size(48.dp)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = date.dayOfMonth.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = textColor,
-                fontWeight = if (isToday || isSelected) FontWeight.SemiBold else null
-            )
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+                    )
+                    .then(
+                        if (isToday && !isSelected) {
+                            Modifier.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                        } else {
+                            Modifier
+                        }
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = date.dayOfMonth.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = textColor,
+                    fontWeight = if (isToday || isSelected) FontWeight.SemiBold else null
+                )
+            }
         }
-        Spacer(Modifier.height(2.dp))
         // 没有用药的日期也保留占位圆点，保证行高一致
         Box(
             modifier = Modifier

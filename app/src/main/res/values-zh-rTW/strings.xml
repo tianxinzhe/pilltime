@@ -291,9 +291,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">歷史</string>
-    <string name="history_range_7">近 7 天</string>
-    <string name="history_range_30">近 30 天</string>
-    <string name="history_range_90">近 90 天</string>
+    <string name="history_range_7">7 天</string>
+    <string name="history_range_30">30 天</string>
+    <string name="history_range_90">90 天</string>
     <string name="history_summary_title">統計摘要</string>
     <string name="history_summary_on_time">按時</string>
     <string name="history_summary_late">延遲</string>
@@ -338,9 +338,9 @@
     <string name="export_title">匯出報告</string>
     <string name="export_entry_button">匯出報告</string>
     <string name="export_range_label">時間範圍</string>
-    <string name="export_range_7">近 7 天</string>
-    <string name="export_range_30">近 30 天</string>
-    <string name="export_range_90">近 90 天</string>
+    <string name="export_range_7">7 天</string>
+    <string name="export_range_30">30 天</string>
+    <string name="export_range_90">90 天</string>
     <string name="export_generate">產生預覽</string>
     <string name="export_generating">產生中…</string>
     <string name="export_share">分享</string>

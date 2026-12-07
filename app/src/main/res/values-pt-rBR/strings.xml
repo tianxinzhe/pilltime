@@ -298,9 +298,9 @@
 
     <!-- 历史/统计 -->
     <string name="history_title">Histórico</string>
-    <string name="history_range_7">Últimos 7 dias</string>
-    <string name="history_range_30">Últimos 30 dias</string>
-    <string name="history_range_90">Últimos 90 dias</string>
+    <string name="history_range_7">7 dias</string>
+    <string name="history_range_30">30 dias</string>
+    <string name="history_range_90">90 dias</string>
     <string name="history_summary_title">Resumo</string>
     <string name="history_summary_on_time">No horário</string>
     <string name="history_summary_late">Com atraso</string>
@@ -345,9 +345,9 @@
     <string name="export_title">Exportar relatório</string>
     <string name="export_entry_button">Exportar relatório</string>
     <string name="export_range_label">Período</string>
-    <string name="export_range_7">Últimos 7 dias</string>
-    <string name="export_range_30">Últimos 30 dias</string>
-    <string name="export_range_90">Últimos 90 dias</string>
+    <string name="export_range_7">7 dias</string>
+    <string name="export_range_30">30 dias</string>
+    <string name="export_range_90">90 dias</string>
     <string name="export_generate">Gerar prévia</string>
     <string name="export_generating">Gerando…</string>
     <string name="export_share">Compartilhar</string>
