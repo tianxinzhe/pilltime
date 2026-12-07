@@ -15,14 +15,18 @@ enum class OcrScript { LATIN, CHINESE, JAPANESE, KOREAN, DEVANAGARI }
  * 注意：这是**语言 → 文字系统**的映射，不是语言识别。
  * 例如 hi / mr / ne / sa 都写天城文，共用同一个模型。
  */
-fun ocrScriptFor(language: String): OcrScript? = when (language.lowercase()) {
-    "zh" -> OcrScript.CHINESE
-    "ja" -> OcrScript.JAPANESE
-    "ko" -> OcrScript.KOREAN
-    "hi", "mr", "ne", "sa" -> OcrScript.DEVANAGARI
-    // ML Kit 无阿拉伯语、泰文模型，这两个语言下不提供识别入口
-    "ar", "th" -> null
-    else -> OcrScript.LATIN
+fun ocrScriptFor(language: String): OcrScript? {
+    // 只取主语言子标签：Locale 可能给 "zh"、"zh-CN"、"zh_TW"，都要归到汉字模型
+    val tag = language.substringBefore('-').substringBefore('_').lowercase()
+    return when (tag) {
+        "zh" -> OcrScript.CHINESE
+        "ja" -> OcrScript.JAPANESE
+        "ko" -> OcrScript.KOREAN
+        "hi", "mr", "ne", "sa" -> OcrScript.DEVANAGARI
+        // ML Kit 无阿拉伯语、泰文模型，这两个语言下不提供识别入口
+        "ar", "th" -> null
+        else -> OcrScript.LATIN
+    }
 }
 
 /**
