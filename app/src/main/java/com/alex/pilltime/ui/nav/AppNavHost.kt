@@ -63,15 +63,26 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
         modifier = modifier
     ) {
         composable(AppRoutes.TODAY) {
-            TodayRoute(onNavigateToMedicines = {
-                navController.navigate(AppRoutes.MEDICINES) {
-                    popUpTo(navController.graph.findStartDestination().id) {
-                        saveState = true
+            TodayRoute(
+                onNavigateToMedicines = {
+                    navController.navigate(AppRoutes.MEDICINES) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
                     }
-                    launchSingleTop = true
-                    restoreState = true
+                },
+                onNavigateToSchedules = {
+                    navController.navigate(AppRoutes.SCHEDULES) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                 }
-            })
+            )
         }
         composable(AppRoutes.MEDICINES) {
             MedicineListRoute(

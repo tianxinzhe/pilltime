@@ -96,6 +96,8 @@
     <string name="today_missed_summary">有 %1$d 次未确认</string>
     <string name="today_empty_title">还没有添加药品</string>
     <string name="today_empty_action">添加药品</string>
+    <string name="today_empty_plan_title">还没有用药计划</string>
+    <string name="today_empty_plan_action">去添加计划</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">记不清</string>
     <string name="today_action_undo">撤销</string>

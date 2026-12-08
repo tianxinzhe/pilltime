@@ -104,6 +104,8 @@
     <string name="today_missed_summary">ยังไม่ยืนยัน %1$d รายการ</string>
     <string name="today_empty_title">ยังไม่มีรายการยา</string>
     <string name="today_empty_action">เพิ่มยา</string>
+    <string name="today_empty_plan_title">ยังไม่มีแผนการใช้ยา</string>
+    <string name="today_empty_plan_action">เพิ่มแผน</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">ไม่แน่ใจ</string>
     <string name="today_action_undo">เลิกทำ</string>

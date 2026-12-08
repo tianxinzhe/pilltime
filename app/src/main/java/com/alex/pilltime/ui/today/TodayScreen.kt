@@ -110,6 +110,7 @@ private fun statusResId(status: DoseStatus): Int = when (status) {
 @Composable
 fun TodayRoute(
     onNavigateToMedicines: () -> Unit,
+    onNavigateToSchedules: () -> Unit,
     viewModel: TodayViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -122,7 +123,8 @@ fun TodayRoute(
         onUndo = viewModel::undo,
         onPrnTaken = viewModel::markPrnTaken,
         onResume = viewModel::resumeReminders,
-        onNavigateToMedicines = onNavigateToMedicines
+        onNavigateToMedicines = onNavigateToMedicines,
+        onNavigateToSchedules = onNavigateToSchedules
     )
 }
 
@@ -137,7 +139,8 @@ fun TodayScreen(
     onUndo: (Long) -> Unit,
     onPrnTaken: (PrnUi) -> Unit,
     onResume: () -> Unit,
-    onNavigateToMedicines: () -> Unit
+    onNavigateToMedicines: () -> Unit,
+    onNavigateToSchedules: () -> Unit
 ) {
     var sheetSlot by remember { mutableStateOf<TodaySlotUi?>(null) }
     var notDueExpanded by remember { mutableStateOf(true) }
@@ -194,10 +197,25 @@ fun TodayScreen(
             }
         }
 
-        if (!state.hasAnyPlan) {
-            item(key = "empty") { EmptyPlan(onNavigateToMedicines = onNavigateToMedicines) }
-        } else {
-            items(state.groups, key = { it.groupKey }) { group ->
+        // 三种空态分开：没药品 → 去加药；有药品但没计划 → 去建计划
+        when {
+            !state.hasAnyMedicine -> item(key = "empty_medicine") {
+                EmptyState(
+                    title = R.string.today_empty_title,
+                    action = R.string.today_empty_action,
+                    onAction = onNavigateToMedicines
+                )
+            }
+
+            !state.hasAnyPlan -> item(key = "empty_plan") {
+                EmptyState(
+                    title = R.string.today_empty_plan_title,
+                    action = R.string.today_empty_plan_action,
+                    onAction = onNavigateToSchedules
+                )
+            }
+
+            else -> items(state.groups, key = { it.groupKey }) { group ->
                 GroupCard(group = group, onSlotClick = { sheetSlot = it })
             }
         }
@@ -481,8 +499,9 @@ private fun NotDueSection(items: List<NotDueUi>, expanded: Boolean, onToggle: ()
     }
 }
 
+/** 通用空态：一行标题 + 一个引导按钮，标题与按钮文案由调用方决定。 */
 @Composable
-private fun EmptyPlan(onNavigateToMedicines: () -> Unit) {
+private fun EmptyState(title: Int, action: Int, onAction: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -490,15 +509,15 @@ private fun EmptyPlan(onNavigateToMedicines: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(R.string.today_empty_title),
+            text = stringResource(title),
             style = MaterialTheme.typography.titleMedium
         )
         Spacer(Modifier.height(16.dp))
         Button(
-            onClick = onNavigateToMedicines,
+            onClick = onAction,
             modifier = Modifier.heightIn(min = 48.dp)
         ) {
-            Text(text = stringResource(R.string.today_empty_action))
+            Text(text = stringResource(action))
         }
     }
 }

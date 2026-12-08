@@ -97,6 +97,8 @@
     <string name="today_missed_summary">%1$d 件未確認</string>
     <string name="today_empty_title">まだ薬が登録されていません</string>
     <string name="today_empty_action">薬を追加</string>
+    <string name="today_empty_plan_title">まだ服薬計画がありません</string>
+    <string name="today_empty_plan_action">計画を追加</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">不明</string>
     <string name="today_action_undo">元に戻す</string>

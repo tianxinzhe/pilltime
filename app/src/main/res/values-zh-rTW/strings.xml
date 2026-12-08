@@ -97,6 +97,8 @@
     <string name="today_missed_summary">有 %1$d 次未確認</string>
     <string name="today_empty_title">尚未新增藥品</string>
     <string name="today_empty_action">新增藥品</string>
+    <string name="today_empty_plan_title">尚未建立用藥計畫</string>
+    <string name="today_empty_plan_action">去新增計畫</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">記不清</string>
     <string name="today_action_undo">復原</string>

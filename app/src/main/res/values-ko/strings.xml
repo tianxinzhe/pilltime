@@ -104,6 +104,8 @@
     <string name="today_missed_summary">%1$d건 확인되지 않음</string>
     <string name="today_empty_title">아직 등록된 약이 없습니다</string>
     <string name="today_empty_action">약 추가</string>
+    <string name="today_empty_plan_title">아직 복약 계획이 없습니다</string>
+    <string name="today_empty_plan_action">계획 추가</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">불확실</string>
     <string name="today_action_undo">실행 취소</string>

@@ -103,6 +103,8 @@
     <string name="today_missed_summary">%1$d unconfirmed</string>
     <string name="today_empty_title">No medicines yet</string>
     <string name="today_empty_action">Add medicine</string>
+    <string name="today_empty_plan_title">No plans yet</string>
+    <string name="today_empty_plan_action">Add a plan</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">Unsure</string>
     <string name="today_action_undo">Undo</string>

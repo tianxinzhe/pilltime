@@ -34,7 +34,10 @@ data class TodayUiState(
     val exactAlarmDegraded: Boolean = false,
     val notificationsDisabled: Boolean = false,
     val paused: Boolean = false,
-    val hasAnyPlan: Boolean = true
+    /** 有没有启用中的计划，决定今日是否有分组可渲染。 */
+    val hasAnyPlan: Boolean = true,
+    /** 有没有任何药品，与计划无关；默认 false，避免加载期间先闪空态。 */
+    val hasAnyMedicine: Boolean = false
 )
 
 data class TodayGroupUi(
@@ -208,7 +211,8 @@ fun buildTodayUiState(
         notificationsDisabled = notificationsDisabled,
         paused = settings.allPaused &&
             (settings.pausedUntil == null || settings.pausedUntil.isAfter(now)),
-        hasAnyPlan = schedules.any { it.enabled }
+        hasAnyPlan = schedules.any { it.enabled },
+        hasAnyMedicine = medicines.isNotEmpty()
     )
 }
 

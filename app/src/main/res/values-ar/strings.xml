@@ -131,6 +131,8 @@
     <string name="today_missed_summary">%1$d غير مؤكدة</string>
     <string name="today_empty_title">لا توجد أدوية بعد</string>
     <string name="today_empty_action">إضافة دواء</string>
+    <string name="today_empty_plan_title">لا توجد خطط بعد</string>
+    <string name="today_empty_plan_action">إضافة خطة</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">غير متأكد</string>
     <string name="today_action_undo">تراجع</string>

@@ -253,4 +253,28 @@ class TodayStateTest {
         assertEquals("Low stock, please restock", empty.stockText)
         assertEquals(true, empty.lowStock)
     }
+
+    @Test
+    fun `有药但没有计划时只有 hasAnyMedicine 为真`() {
+        val state = build(
+            now = at(10, 0),
+            schedules = emptyList(),
+            medicines = listOf(medicine(1, "维生素 D3"), medicine(2, "钙片"))
+        )
+
+        assertEquals(true, state.hasAnyMedicine)
+        assertFalse(state.hasAnyPlan)
+    }
+
+    @Test
+    fun `没有药品时两个判断都为假`() {
+        val state = build(
+            now = at(10, 0),
+            schedules = emptyList(),
+            medicines = emptyList()
+        )
+
+        assertFalse(state.hasAnyMedicine)
+        assertFalse(state.hasAnyPlan)
+    }
 }

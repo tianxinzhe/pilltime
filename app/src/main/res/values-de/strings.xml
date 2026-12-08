@@ -104,6 +104,8 @@
     <string name="today_missed_summary">%1$d unbestätigt</string>
     <string name="today_empty_title">Noch keine Medikamente</string>
     <string name="today_empty_action">Medikament hinzufügen</string>
+    <string name="today_empty_plan_title">Noch keine Pläne</string>
+    <string name="today_empty_plan_action">Plan hinzufügen</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">Unsicher</string>
     <string name="today_action_undo">Rückgängig</string>

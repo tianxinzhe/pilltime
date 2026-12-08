@@ -104,6 +104,8 @@
     <string name="today_missed_summary">%1$d chưa xác nhận</string>
     <string name="today_empty_title">Chưa có thuốc</string>
     <string name="today_empty_action">Thêm thuốc</string>
+    <string name="today_empty_plan_title">Chưa có kế hoạch dùng thuốc</string>
+    <string name="today_empty_plan_action">Thêm kế hoạch</string>
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">Không chắc</string>
     <string name="today_action_undo">Hoàn tác</string>
