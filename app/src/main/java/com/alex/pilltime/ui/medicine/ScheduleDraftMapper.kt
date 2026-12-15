@@ -45,17 +45,33 @@ data class TaperStepInput(
     val doseQtyX10: Int
 )
 
+/** 一个餐次行：是否勾选 + 该行自己的偏移分钟（饭前为负）。 */
+data class MealPlanDraft(
+    val meal: MealType,
+    val enabled: Boolean = meal == MealType.BREAKFAST,
+    val offsetMinText: String = "0"
+)
+
+/** 一个固定时刻行。 */
+data class TimePlanDraft(
+    val clockHour: Int = 8,
+    val clockMinute: Int = 0
+)
+
+/** 四个餐次行的默认顺序：早饭 → 午饭 → 晚饭 → 睡前，只有早饭勾选。 */
+fun defaultMealRows(): List<MealPlanDraft> =
+    MealType.values().map { MealPlanDraft(meal = it, enabled = it == MealType.BREAKFAST) }
+
 /**
  * 计划编辑表单的原始输入。数值字段保留为文本，便于边输入边校验。
  * [weekdays] 用 ISO 星期编号（周一 = 1 … 周日 = 7）。
  * 默认锚点是「跟随餐次」：饭点时刻在设置里按用药人配置，新建计划不必再选钟点。
+ * 餐次与时刻都是「一行一条」，一次保存可生成多条计划。
  */
 data class ScheduleForm(
     val anchorType: AnchorType = AnchorType.MEAL,
-    val clockHour: Int = 8,
-    val clockMinute: Int = 0,
-    val mealType: MealType = MealType.BREAKFAST,
-    val offsetMinText: String = "0",
+    val mealPlans: List<MealPlanDraft> = defaultMealRows(),
+    val timePlans: List<TimePlanDraft> = listOf(TimePlanDraft()),
     val recurrence: RecurrenceKind = RecurrenceKind.DAILY,
     val everyNDaysText: String = "2",
     val weekdays: Set<Int> = emptySet(),
@@ -71,9 +87,37 @@ data class ScheduleForm(
     val enabled: Boolean = true
 )
 
+/** 勾选中的餐次行，顺序与 [ScheduleForm.mealPlans] 一致。 */
+val ScheduleForm.enabledMealPlans: List<MealPlanDraft>
+    get() = mealPlans.filter { it.enabled }
+
+/** 本次保存会生成的计划条数：固定时刻按时间去重后的行数，餐次按勾选数，至少 1。 */
+val ScheduleForm.slotCount: Int
+    get() = if (isPrn || anchorType == AnchorType.CLOCK) {
+        distinctClockTimes().size.coerceAtLeast(1)
+    } else {
+        enabledMealPlans.size.coerceAtLeast(1)
+    }
+
+/** 是否一次生成多条计划。多条时递减方案不可用，因为它挂在单条计划上。 */
+val ScheduleForm.hasMultipleSlots: Boolean
+    get() = slotCount > 1
+
+/** 固定时刻行按时间值去重：两行填同一时刻只应生成一条计划。 */
+private fun ScheduleForm.distinctClockTimes(): List<TimePlanDraft> =
+    timePlans
+        .ifEmpty { listOf(TimePlanDraft()) }
+        .distinctBy { it.clockHour to it.clockMinute }
+
 /** 转换结果：成功时 [schedule] 非空，失败时 [errors] 非空。 */
 data class ScheduleBuildResult(
     val schedule: Schedule?,
+    val errors: Set<ScheduleFormError> = emptySet()
+)
+
+/** 批量转换结果：成功时 [schedules] 至少 1 条，失败时 [errors] 非空、[schedules] 为空。 */
+data class SchedulesBuildResult(
+    val schedules: List<Schedule> = emptyList(),
     val errors: Set<ScheduleFormError> = emptySet()
 )
 
@@ -135,9 +179,56 @@ fun maskToWeekdays(mask: Int?): Set<Int> =
         (1..7).filter { mask and (1 shl (it - 1)) != 0 }.toSet()
     }
 
+/** 一条计划的锚点取值：把多行表单收敛成单行，再复用单条转换逻辑。 */
+private sealed interface SlotKey {
+    data class Meal(val meal: MealType, val offsetMinText: String) : SlotKey
+    data class Clock(val hour: Int, val minute: Int) : SlotKey
+}
+
+/** 表单要生成的全部行：固定时刻按时间去重，餐次按勾选顺序。空集合兜底一行。 */
+private fun ScheduleForm.slotKeys(): List<SlotKey> = when {
+    isPrn || anchorType == AnchorType.CLOCK ->
+        distinctClockTimes().map { SlotKey.Clock(it.clockHour, it.clockMinute) }
+
+    else -> enabledMealPlans
+        .ifEmpty { listOf(MealPlanDraft(MealType.BREAKFAST, enabled = true)) }
+        .map { SlotKey.Meal(it.meal, it.offsetMinText) }
+}
+
+/** 把表单收敛成恰好一条计划：只有 [key] 对应的行被启用。 */
+private fun ScheduleForm.singleSlot(key: SlotKey): ScheduleForm = when (key) {
+    is SlotKey.Clock -> copy(
+        anchorType = AnchorType.CLOCK,
+        timePlans = listOf(TimePlanDraft(key.hour, key.minute))
+    )
+
+    is SlotKey.Meal -> {
+        val rows = mealPlans
+            .ifEmpty { defaultMealRows() }
+            .map { row ->
+                if (row.meal == key.meal) {
+                    row.copy(enabled = true, offsetMinText = key.offsetMinText)
+                } else {
+                    row.copy(enabled = false)
+                }
+            }
+        copy(
+            anchorType = AnchorType.MEAL,
+            mealPlans = if (rows.any { it.meal == key.meal }) {
+                rows
+            } else {
+                rows + MealPlanDraft(key.meal, enabled = true, offsetMinText = key.offsetMinText)
+            }
+        )
+    }
+}
+
 /**
  * 表单转计划实体。校验失败时返回 null 与错误集合，不做任何静默取整或截断。
  * [splittable] 为 false 时剂量必须是整单位（×10 后能被 10 整除）。
+ *
+ * 只处理表单里**第一条**启用的行（餐次行或时间行）。多条请用 [draftToSchedules]；
+ * 编辑已有计划时表单恒为单行，语义与改造前一致。
  */
 fun draftToSchedule(
     form: ScheduleForm,
@@ -155,7 +246,8 @@ fun draftToSchedule(
         errors += ScheduleFormError.DOSE_NOT_INTEGER
     }
 
-    val offset = form.offsetMinText.trim().toIntOrNull()
+    val mealRow = form.enabledMealPlans.firstOrNull()
+    val offset = mealRow?.offsetMinText?.trim()?.toIntOrNull()
     if (!form.isPrn && form.anchorType == AnchorType.MEAL && offset == null) {
         errors += ScheduleFormError.OFFSET_INVALID
     }
@@ -221,13 +313,14 @@ fun draftToSchedule(
     if (errors.isNotEmpty()) return ScheduleBuildResult(null, errors)
 
     val isClock = form.isPrn || form.anchorType == AnchorType.CLOCK
+    val clock = form.timePlans.firstOrNull() ?: TimePlanDraft()
     val schedule = Schedule(
         id = scheduleId,
         medicineId = medicineId,
         anchorType = if (form.isPrn) AnchorType.CLOCK else form.anchorType,
-        clockHour = if (isClock) form.clockHour else null,
-        clockMinute = if (isClock) form.clockMinute else null,
-        mealType = if (!isClock) form.mealType else null,
+        clockHour = if (isClock) clock.clockHour else null,
+        clockMinute = if (isClock) clock.clockMinute else null,
+        mealType = if (!isClock) mealRow?.meal ?: MealType.BREAKFAST else null,
         offsetMin = if (!isClock) offset ?: 0 else 0,
         doseQtyX10 = doseX10,
         startDate = form.startDate,
@@ -245,6 +338,29 @@ fun draftToSchedule(
     return ScheduleBuildResult(schedule)
 }
 
+/**
+ * 表单转多条计划：每个勾选餐次 / 每个不同时刻各一条，其余字段完全共享。
+ * 任一行校验失败则整体失败，不返回部分结果。
+ */
+fun draftToSchedules(
+    form: ScheduleForm,
+    medicineId: Long,
+    splittable: Boolean,
+    scheduleId: Long = 0L,
+    taperEnabled: Boolean = false
+): SchedulesBuildResult {
+    val results = form.slotKeys().map { key ->
+        draftToSchedule(form.singleSlot(key), medicineId, splittable, scheduleId, taperEnabled)
+    }
+    val errors = results.flatMapTo(mutableSetOf()) { it.errors }
+    if (errors.isNotEmpty()) return SchedulesBuildResult(errors = errors)
+    return SchedulesBuildResult(schedules = results.mapNotNull { it.schedule })
+}
+
+/** 预览用：逐行生成计划实体，供规则预览拼接。 */
+fun draftToPreviewSchedules(form: ScheduleForm, medicineId: Long): List<Schedule> =
+    form.slotKeys().map { draftToPreviewSchedule(form.singleSlot(it), medicineId) }
+
 /** 计划实体回填表单；与 [draftToSchedule] 互逆。 */
 fun scheduleToDraft(schedule: Schedule): ScheduleForm {
     val recurrence = when {
@@ -255,10 +371,14 @@ fun scheduleToDraft(schedule: Schedule): ScheduleForm {
     }
     return ScheduleForm(
         anchorType = schedule.anchorType,
-        clockHour = schedule.clockHour ?: 8,
-        clockMinute = schedule.clockMinute ?: 0,
-        mealType = schedule.mealType ?: MealType.BREAKFAST,
-        offsetMinText = schedule.offsetMin.toString(),
+        mealPlans = defaultMealRows().map { row ->
+            if (row.meal == schedule.mealType) {
+                row.copy(enabled = true, offsetMinText = schedule.offsetMin.toString())
+            } else {
+                row.copy(enabled = false)
+            }
+        },
+        timePlans = listOf(TimePlanDraft(schedule.clockHour ?: 8, schedule.clockMinute ?: 0)),
         recurrence = recurrence,
         everyNDaysText = schedule.everyNDays.coerceAtLeast(2).toString(),
         weekdays = maskToWeekdays(schedule.weekdaysMask),
@@ -278,17 +398,19 @@ fun scheduleToDraft(schedule: Schedule): ScheduleForm {
 /**
  * 规则预览用：对非法输入按默认值兜底，只求能立刻拼出一句话，不做持久化。
  */
-fun draftToPreviewSchedule(form: ScheduleForm, medicineId: Long): Schedule {
+private fun draftToPreviewSchedule(form: ScheduleForm, medicineId: Long): Schedule {
     val recurrence = if (form.isPrn) RecurrenceKind.DAILY else form.recurrence
     val isClock = form.isPrn || form.anchorType == AnchorType.CLOCK
-    val offset = form.offsetMinText.trim().toIntOrNull() ?: 0
+    val mealRow = form.enabledMealPlans.firstOrNull()
+    val clock = form.timePlans.firstOrNull() ?: TimePlanDraft()
+    val offset = mealRow?.offsetMinText?.trim()?.toIntOrNull() ?: 0
     val everyN = form.everyNDaysText.trim().toIntOrNull()?.coerceAtLeast(2) ?: 2
     return Schedule(
         medicineId = medicineId,
         anchorType = if (form.isPrn) AnchorType.CLOCK else form.anchorType,
-        clockHour = if (isClock) form.clockHour else null,
-        clockMinute = if (isClock) form.clockMinute else null,
-        mealType = if (isClock) null else form.mealType,
+        clockHour = if (isClock) clock.clockHour else null,
+        clockMinute = if (isClock) clock.clockMinute else null,
+        mealType = if (isClock) null else mealRow?.meal ?: MealType.BREAKFAST,
         offsetMin = if (isClock) 0 else offset,
         doseQtyX10 = parseDoseX10(form.doseText) ?: 10,
         startDate = form.startDate,

@@ -11,14 +11,17 @@ import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,22 +29,29 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,22 +61,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.BuildConfig
 import com.alex.pilltime.R
+import com.alex.pilltime.ui.common.SectionCard
+import com.alex.pilltime.ui.common.SectionTitle
+import com.alex.pilltime.ui.profile.ActiveProfileChip
+import com.alex.pilltime.ui.profile.LocalActiveProfileName
+import com.alex.pilltime.ui.theme.PillTimeTheme
 import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.ProfileSettings
 import com.alex.pilltime.domain.MealTimes
+import java.io.File
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -95,6 +113,21 @@ fun SettingsRoute(
         contract = ActivityResultContracts.RequestPermission()
     ) { viewModel.refreshPermissions() }
 
+    // 选中的备份先挂在本地，等用户在确认弹窗里点“恢复”后才真正覆盖数据
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) pendingRestoreUri = uri }
+
+    // 备份文件生成后立即拉起分享面板；事件消费完清掉，避免重组时重复弹出
+    val backupFile by viewModel.backupFile.collectAsState()
+    LaunchedEffect(backupFile) {
+        backupFile?.let { file ->
+            shareBackup(context, file)
+            viewModel.consumeBackupFile()
+        }
+    }
+
     // 从系统设置返回时重新检测权限状态
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -108,26 +141,42 @@ fun SettingsRoute(
     }
 
     LaunchedEffect(state.notice) {
-        when (state.notice) {
-            SettingsNotice.NONE -> Unit
-            SettingsNotice.TEST_SENT -> {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.settings_test_reminder_toast),
-                    Toast.LENGTH_SHORT
-                ).show()
-                viewModel.clearNotice()
-            }
-
-            SettingsNotice.INVALID_MINUTES -> {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.settings_invalid_minutes),
-                    Toast.LENGTH_SHORT
-                ).show()
-                viewModel.clearNotice()
-            }
+        val messageRes = when (state.notice) {
+            SettingsNotice.NONE -> null
+            SettingsNotice.TEST_SENT -> R.string.settings_test_reminder_toast
+            SettingsNotice.INVALID_MINUTES -> R.string.settings_invalid_minutes
+            SettingsNotice.BACKUP_DONE -> R.string.settings_backup_done
+            SettingsNotice.BACKUP_FAILED -> R.string.settings_backup_failed
+            SettingsNotice.RESTORE_DONE -> R.string.settings_restore_done
+            SettingsNotice.RESTORE_CORRUPT -> R.string.settings_restore_corrupt
+            SettingsNotice.RESTORE_SCHEMA -> R.string.settings_restore_schema
+            SettingsNotice.RESTORE_FAILED -> R.string.settings_restore_failed
         }
+        if (messageRes != null) {
+            Toast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT).show()
+            viewModel.clearNotice()
+        }
+    }
+
+    pendingRestoreUri?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingRestoreUri = null },
+            title = { Text(stringResource(R.string.settings_restore_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_restore_confirm_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingRestoreUri = null
+                        viewModel.restore(uri)
+                    }
+                ) { Text(stringResource(R.string.settings_restore_confirm_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestoreUri = null }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
     }
 
     SettingsScreen(
@@ -184,11 +233,18 @@ fun SettingsRoute(
         onOpenPrivacyPolicy = {
             openSettings(context, Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
         },
+        onBackup = viewModel::createBackup,
+        // 优先系统识别为 zip，但部分文件管理器不认扩展名，所以放开 */* 兜底
+        onRestore = { restoreLauncher.launch(arrayOf("application/zip", "*/*")) },
         onNavigateToExport = onNavigateToExport,
         onNavigateToProfiles = onNavigateToProfiles
     )
 }
 
+/**
+ * 设置页。按 Stitch 设计稿：每个分区是「主题色小标题 + 白卡」，
+ * 卡内行高至少 56dp，左侧标题、右侧灰色值 + 箭头；权限行右侧是状态 chip + 描边按钮。
+ */
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
@@ -207,6 +263,8 @@ fun SettingsScreen(
     onOpenFullScreenSettings: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    onBackup: () -> Unit,
+    onRestore: () -> Unit,
     onNavigateToExport: () -> Unit,
     onNavigateToProfiles: () -> Unit
 ) {
@@ -221,6 +279,28 @@ fun SettingsScreen(
     val locale = context.resources.configuration.locales[0]
     val pauseFormatter = remember(locale) {
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
+    }
+    val profileName = LocalActiveProfileName.current
+        ?: stringResource(R.string.profile_default_name)
+
+    // 被改过的饭点 / 提前延迟量：决定卡片下方是否显示「恢复默认」，并只重置这些项
+    val customizedMeals = remember(profileSettings) {
+        buildList {
+            if (profileSettings.breakfast != MealTimes.DEFAULT.breakfast) add(MealSlot.BREAKFAST)
+            if (profileSettings.lunch != MealTimes.DEFAULT.lunch) add(MealSlot.LUNCH)
+            if (profileSettings.dinner != MealTimes.DEFAULT.dinner) add(MealSlot.DINNER)
+            if (profileSettings.bedtime != MealTimes.DEFAULT.bedtime) add(MealSlot.BEDTIME)
+        }
+    }
+    val customizedMinutes = remember(profileSettings) {
+        buildList {
+            if (profileSettings.defaultEarlyMinutes != ProfileSettings.DEFAULT_EARLY_MINUTES) {
+                add(MinutesField.EARLY)
+            }
+            if (profileSettings.defaultLateMinutes != ProfileSettings.DEFAULT_LATE_MINUTES) {
+                add(MinutesField.LATE)
+            }
+        }
     }
 
     TimePickerLauncher(
@@ -252,441 +332,412 @@ fun SettingsScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "title") {
-            Text(
-                text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                // 当前用药人，点进去可切换档案
+                ActiveProfileChip(onClick = onNavigateToProfiles)
+            }
         }
 
         if (state.pauseActive) {
             item(key = "pause_banner") {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    )
-                ) {
-                    Text(
-                        text = settings.pausedUntil?.let {
-                            stringResource(
-                                R.string.settings_pause_status,
-                                pauseFormatter.format(it.atZone(ZoneId.systemDefault()).toLocalDateTime())
-                            )
-                        } ?: stringResource(R.string.settings_pause_status_indefinite),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-        }
-
-        item(key = "meal_header") { SectionHeader(stringResource(R.string.settings_section_meal_times)) }
-        item(key = "meal_card") {
-            SettingsCard {
-                MealRow(
-                    title = stringResource(R.string.settings_meal_breakfast),
-                    time = profileSettings.breakfast,
-                    isDefault = profileSettings.breakfast == MealTimes.DEFAULT.breakfast,
-                    onRestoreDefault = { onResetMeal(MealSlot.BREAKFAST) }
-                ) {
-                    timeTarget = TimeTarget.Meal(MealSlot.BREAKFAST)
-                }
-                RowDivider()
-                MealRow(
-                    title = stringResource(R.string.settings_meal_lunch),
-                    time = profileSettings.lunch,
-                    isDefault = profileSettings.lunch == MealTimes.DEFAULT.lunch,
-                    onRestoreDefault = { onResetMeal(MealSlot.LUNCH) }
-                ) {
-                    timeTarget = TimeTarget.Meal(MealSlot.LUNCH)
-                }
-                RowDivider()
-                MealRow(
-                    title = stringResource(R.string.settings_meal_dinner),
-                    time = profileSettings.dinner,
-                    isDefault = profileSettings.dinner == MealTimes.DEFAULT.dinner,
-                    onRestoreDefault = { onResetMeal(MealSlot.DINNER) }
-                ) {
-                    timeTarget = TimeTarget.Meal(MealSlot.DINNER)
-                }
-                RowDivider()
-                MealRow(
-                    title = stringResource(R.string.settings_meal_bedtime),
-                    time = profileSettings.bedtime,
-                    isDefault = profileSettings.bedtime == MealTimes.DEFAULT.bedtime,
-                    onRestoreDefault = { onResetMeal(MealSlot.BEDTIME) }
-                ) {
-                    timeTarget = TimeTarget.Meal(MealSlot.BEDTIME)
-                }
-            }
-        }
-
-        item(key = "defaults_header") {
-            SectionHeader(stringResource(R.string.settings_section_defaults))
-        }
-        item(key = "defaults_card") {
-            SettingsCard {
-                MinutesRow(
-                    title = stringResource(R.string.settings_default_early),
-                    value = profileSettings.defaultEarlyMinutes,
-                    isDefault = profileSettings.defaultEarlyMinutes ==
-                        ProfileSettings.DEFAULT_EARLY_MINUTES,
-                    onRestoreDefault = { onResetMinutes(MinutesField.EARLY) }
-                ) {
-                    minutesField = MinutesField.EARLY
-                    minutesInput = profileSettings.defaultEarlyMinutes.toString()
-                }
-                RowDivider()
-                MinutesRow(
-                    title = stringResource(R.string.settings_default_late),
-                    value = profileSettings.defaultLateMinutes,
-                    isDefault = profileSettings.defaultLateMinutes ==
-                        ProfileSettings.DEFAULT_LATE_MINUTES,
-                    onRestoreDefault = { onResetMinutes(MinutesField.LATE) }
-                ) {
-                    minutesField = MinutesField.LATE
-                    minutesInput = profileSettings.defaultLateMinutes.toString()
-                }
-                RowDivider()
-                MinutesRow(
-                    title = stringResource(R.string.settings_merge_window),
-                    value = settings.mergeWindowMinutes
-                ) {
-                    minutesField = MinutesField.MERGE
-                    minutesInput = settings.mergeWindowMinutes.toString()
-                }
-                RowDivider()
-                SettingRow(
-                    title = stringResource(R.string.settings_quiet_start),
-                    value = formatTime(context, settings.quietStart)
-                ) { timeTarget = TimeTarget.QuietStart }
-                RowDivider()
-                SettingRow(
-                    title = stringResource(R.string.settings_quiet_end),
-                    value = formatTime(context, settings.quietEnd)
-                ) { timeTarget = TimeTarget.QuietEnd }
-            }
-        }
-
-        item(key = "permissions_header") {
-            SectionHeader(stringResource(R.string.settings_section_permissions))
-        }
-        item(key = "permissions_card") {
-            SettingsCard {
-                PermissionRow(
-                    name = stringResource(R.string.settings_perm_exact_alarm),
-                    state = state.permissions.exactAlarm,
-                    actionText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        stringResource(R.string.settings_action_open)
-                    } else {
-                        null
-                    },
-                    onAction = onOpenExactAlarmSettings
+                PauseBanner(
+                    text = settings.pausedUntil?.let {
+                        stringResource(
+                            R.string.settings_pause_status,
+                            pauseFormatter.format(it.atZone(ZoneId.systemDefault()).toLocalDateTime())
+                        )
+                    } ?: stringResource(R.string.settings_pause_status_indefinite)
                 )
-                RowDivider()
-                PermissionRow(
-                    name = stringResource(R.string.settings_perm_notifications),
-                    state = state.permissions.notifications,
-                    actionText = stringResource(R.string.settings_action_allow),
-                    onAction = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            state.permissions.notifications != PermissionState.OK
-                        ) {
-                            onRequestNotificationPermission()
-                        } else {
-                            onOpenNotificationSettings()
-                        }
+            }
+        }
+
+        // 用餐时间
+        item(key = "meal") {
+            SettingsSection(stringResource(R.string.settings_section_meal_times)) {
+                SettingsCard {
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_breakfast),
+                        time = profileSettings.breakfast
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.BREAKFAST) }
+                    RowDivider()
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_lunch),
+                        time = profileSettings.lunch
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.LUNCH) }
+                    RowDivider()
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_dinner),
+                        time = profileSettings.dinner
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.DINNER) }
+                    RowDivider()
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_bedtime),
+                        time = profileSettings.bedtime
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.BEDTIME) }
+                }
+                // 有改过的饭点才显示，只重置改过的那几餐
+                if (customizedMeals.isNotEmpty()) {
+                    RestoreDefaultButton(onClick = { customizedMeals.forEach(onResetMeal) })
+                }
+            }
+        }
+
+        // 提醒默认值
+        item(key = "defaults") {
+            SettingsSection(stringResource(R.string.settings_section_defaults)) {
+                SettingsCard {
+                    MinutesRow(
+                        title = stringResource(R.string.settings_default_early),
+                        value = profileSettings.defaultEarlyMinutes
+                    ) {
+                        minutesField = MinutesField.EARLY
+                        minutesInput = profileSettings.defaultEarlyMinutes.toString()
                     }
-                )
-                RowDivider()
-                PermissionRow(
-                    name = stringResource(R.string.settings_perm_full_screen),
-                    state = state.permissions.fullScreen,
-                    hint = stringResource(R.string.settings_full_screen_hint),
-                    actionText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        stringResource(R.string.settings_action_open)
-                    } else {
-                        null
-                    },
-                    onAction = onOpenFullScreenSettings
-                )
-                RowDivider()
-                PermissionRow(
-                    name = stringResource(R.string.settings_perm_battery),
-                    state = state.permissions.battery,
-                    hint = stringResource(R.string.settings_battery_hint),
-                    actionText = stringResource(R.string.settings_action_open),
-                    onAction = onOpenAppSettings
-                )
-            }
-        }
-
-        item(key = "tools_header") { SectionHeader(stringResource(R.string.settings_section_tools)) }
-        item(key = "tools_card") {
-            SettingsCard {
-                SettingRow(
-                    title = stringResource(R.string.settings_test_reminder),
-                    value = ""
-                ) { onTestReminder() }
-            }
-        }
-
-        item(key = "pause_header") { SectionHeader(stringResource(R.string.settings_section_pause)) }
-        item(key = "pause_card") {
-            SettingsCard {
-                TextButton(
-                    onClick = { onPause(PauseOption.ONE_HOUR) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(stringResource(R.string.settings_pause_1h))
+                    RowDivider()
+                    MinutesRow(
+                        title = stringResource(R.string.settings_default_late),
+                        value = profileSettings.defaultLateMinutes
+                    ) {
+                        minutesField = MinutesField.LATE
+                        minutesInput = profileSettings.defaultLateMinutes.toString()
+                    }
+                    RowDivider()
+                    MinutesRow(
+                        title = stringResource(R.string.settings_merge_window),
+                        value = settings.mergeWindowMinutes
+                    ) {
+                        minutesField = MinutesField.MERGE
+                        minutesInput = settings.mergeWindowMinutes.toString()
+                    }
+                    RowDivider()
+                    SettingRow(
+                        title = stringResource(R.string.settings_quiet_start),
+                        value = formatTime(context, settings.quietStart)
+                    ) { timeTarget = TimeTarget.QuietStart }
+                    RowDivider()
+                    SettingRow(
+                        title = stringResource(R.string.settings_quiet_end),
+                        value = formatTime(context, settings.quietEnd)
+                    ) { timeTarget = TimeTarget.QuietEnd }
                 }
-                RowDivider()
-                TextButton(
-                    onClick = { onPause(PauseOption.END_OF_TODAY) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(stringResource(R.string.settings_pause_today))
-                }
-                RowDivider()
-                TextButton(
-                    onClick = { onPause(PauseOption.RESUME) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(stringResource(R.string.settings_pause_resume))
+                // 合并窗口是设备级设置、没有「默认」概念，这里只恢复提前 / 延迟量
+                if (customizedMinutes.isNotEmpty()) {
+                    RestoreDefaultButton(onClick = { customizedMinutes.forEach(onResetMinutes) })
                 }
             }
         }
 
-        item(key = "language_header") {
-            SectionHeader(stringResource(R.string.settings_section_language))
-        }
-        item(key = "language_card") {
-            SettingsCard {
-                appLanguages.forEachIndexed { index, language ->
-                    if (index > 0) RowDivider()
-                    LanguageRow(
-                        label = stringResource(language.labelRes),
-                        selected = settings.appLanguage == language.tag
-                    ) { onLanguageChange(language.tag) }
+        // 提醒权限自检
+        item(key = "permissions") {
+            SettingsSection(stringResource(R.string.settings_section_permissions)) {
+                SettingsCard {
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_exact_alarm),
+                        state = state.permissions.exactAlarm,
+                        actionText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            stringResource(R.string.settings_action_open)
+                        } else {
+                            null
+                        },
+                        onAction = onOpenExactAlarmSettings
+                    )
+                    RowDivider()
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_notifications),
+                        state = state.permissions.notifications,
+                        actionText = stringResource(R.string.settings_action_allow),
+                        onAction = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                state.permissions.notifications != PermissionState.OK
+                            ) {
+                                onRequestNotificationPermission()
+                            } else {
+                                onOpenNotificationSettings()
+                            }
+                        }
+                    )
+                    RowDivider()
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_full_screen),
+                        state = state.permissions.fullScreen,
+                        hint = stringResource(R.string.settings_full_screen_hint),
+                        actionText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            stringResource(R.string.settings_action_open)
+                        } else {
+                            null
+                        },
+                        onAction = onOpenFullScreenSettings
+                    )
+                    RowDivider()
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_battery),
+                        state = state.permissions.battery,
+                        hint = stringResource(R.string.settings_battery_hint),
+                        actionText = stringResource(R.string.settings_action_open),
+                        onAction = onOpenAppSettings
+                    )
                 }
             }
         }
 
-        item(key = "data_header") { SectionHeader(stringResource(R.string.settings_section_data)) }
-        item(key = "data_card") {
-            SettingsCard {
-                SettingRow(
-                    title = stringResource(R.string.settings_profiles),
-                    value = ""
-                ) { onNavigateToProfiles() }
-                RowDivider()
-                SettingRow(
-                    title = stringResource(R.string.settings_export_report),
-                    value = ""
-                ) { onNavigateToExport() }
+        // 测试
+        item(key = "test") {
+            SettingsSection(stringResource(R.string.settings_section_tools)) {
+                SettingsCard {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_test_reminder),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        ActionOutlinedButton(
+                            text = stringResource(R.string.settings_action_test),
+                            onClick = onTestReminder
+                        )
+                    }
+                }
             }
         }
 
-        item(key = "about_header") { SectionHeader(stringResource(R.string.settings_section_about)) }
-        item(key = "about_card") {
-            SettingsCard {
-                InfoRow(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME))
-                RowDivider()
-                Text(
-                    text = stringResource(R.string.settings_medical_disclaimer),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp)
-                )
-                RowDivider()
-                // 药盒识别使用端侧模型，这里明确告知照片与识别过程不离开本机
-                Text(
-                    text = stringResource(R.string.settings_privacy_local_processing),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp)
-                )
-                RowDivider()
-                SettingRow(
-                    title = stringResource(R.string.settings_privacy_policy),
-                    value = ""
-                ) { onOpenPrivacyPolicy() }
+        // 暂停全部提醒
+        item(key = "pause") {
+            SettingsSection(stringResource(R.string.settings_section_pause)) {
+                PauseCard(paused = state.pauseActive, onPause = onPause)
+            }
+        }
+
+        // 用药人档案
+        item(key = "profiles") {
+            SettingsSection(stringResource(R.string.settings_profiles)) {
+                SettingsCard {
+                    SettingRow(
+                        title = stringResource(R.string.settings_profiles),
+                        value = profileName,
+                        onClick = onNavigateToProfiles
+                    )
+                }
+            }
+        }
+
+        // 语言
+        item(key = "language") {
+            SettingsSection(stringResource(R.string.settings_section_language)) {
+                SettingsCard {
+                    appLanguages.forEachIndexed { index, language ->
+                        if (index > 0) RowDivider()
+                        LanguageRow(
+                            label = stringResource(language.labelRes),
+                            selected = settings.appLanguage == language.tag
+                        ) { onLanguageChange(language.tag) }
+                    }
+                }
+            }
+        }
+
+        // 数据
+        item(key = "data") {
+            SettingsSection(stringResource(R.string.settings_section_data)) {
+                SettingsCard {
+                    SettingRow(
+                        title = stringResource(R.string.settings_export_report),
+                        value = null,
+                        onClick = onNavigateToExport
+                    )
+                    RowDivider()
+                    SettingRow(
+                        title = stringResource(R.string.settings_backup_data),
+                        value = null,
+                        onClick = onBackup
+                    )
+                    RowDivider()
+                    SettingRow(
+                        title = stringResource(R.string.settings_restore_data),
+                        value = null,
+                        onClick = onRestore
+                    )
+                }
+            }
+        }
+
+        // 关于与合规
+        item(key = "about") {
+            SettingsSection(stringResource(R.string.settings_section_about)) {
+                SettingsCard {
+                    InfoRow(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME))
+                    CardParagraph(stringResource(R.string.settings_medical_disclaimer))
+                    RowDivider()
+                    SettingRow(
+                        title = stringResource(R.string.settings_privacy_policy),
+                        value = null,
+                        onClick = onOpenPrivacyPolicy
+                    )
+                    // 药盒识别使用端侧模型，这里明确告知照片与识别过程不离开本机
+                    CardParagraph(stringResource(R.string.settings_privacy_local_processing))
+                }
             }
         }
     }
 }
 
+/** 分区：主题色小标题 + 卡片放在同一个 item 里，列表滚动时不会被拆开。 */
 @Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column { content() }
+private fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(text = title)
+        Spacer(modifier = Modifier.height(4.dp))
+        content()
     }
 }
 
+/** 分区卡片：行的 16dp 内边距由各行自己带，分割线才能左右缩进。 */
 @Composable
-private fun SectionHeader(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
+private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    SectionCard(contentPadding = PaddingValues(0.dp), content = content)
+}
+
+/** 卡片内细分割线，与设计稿一致左右各留 16dp。 */
+@Composable
+private fun RowDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
     )
 }
 
+/**
+ * 设置行：左侧标题，右侧灰色值 + 箭头，整行可点，最小高度 56dp。
+ * 标题列按剩余宽度自动换行，值列按内容宽度，长标题（如德语）不会把值挤窄。
+ */
 @Composable
-private fun RowDivider() {
-    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-}
-
-@Composable
-private fun SettingRow(
-    title: String,
-    value: String,
-    // null 表示该行不显示「默认 / 自定义」角标
-    isDefault: Boolean? = null,
-    onRestoreDefault: (() -> Unit)? = null,
-    onClick: () -> Unit
-) {
-    // 标题独占一行、值与角标另起一行右对齐。
-    // 德语标题能到 40+ 字符，与值同排会把左右两列一起挤窄，所以固定两行结构。
-    Column(
+private fun SettingRow(title: String, value: String?, onClick: () -> Unit) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+        if (value != null) {
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f)
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            // 仅改动过的值才提供一键恢复；点击图标不会触发本行的 onClick
-            if (isDefault == false && onRestoreDefault != null) {
-                IconButton(onClick = onRestoreDefault) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = stringResource(R.string.settings_action_restore_default)
-                    )
-                }
-            }
         }
-        if (value.isNotEmpty() || isDefault != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (value.isNotEmpty()) {
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (isDefault != null) {
-                    if (value.isNotEmpty()) Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(
-                            if (isDefault) {
-                                R.string.settings_value_default
-                            } else {
-                                R.string.settings_value_custom
-                            }
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isDefault) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        }
-                    )
-                }
-            }
-        }
+        Spacer(modifier = Modifier.width(4.dp))
+        Chevron()
     }
 }
 
+/** 行尾箭头，纯装饰，不读屏。 */
+@Composable
+private fun Chevron() {
+    Icon(
+        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(24.dp)
+    )
+}
+
+/** 只读信息行（如版本号），没有箭头。 */
 @Composable
 private fun InfoRow(text: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
+            style = MaterialTheme.typography.bodyLarge
         )
     }
 }
 
+/** 卡片内的说明段落：紧贴上一行，底部留 16dp。 */
 @Composable
-private fun MealRow(
-    title: String,
-    time: LocalTime,
-    isDefault: Boolean,
-    onRestoreDefault: () -> Unit,
-    onClick: () -> Unit
-) {
+private fun CardParagraph(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+    )
+}
+
+@Composable
+private fun MealRow(title: String, time: LocalTime, onClick: () -> Unit) {
     SettingRow(
         title = title,
         value = formatTime(LocalContext.current, time),
-        onClick = onClick,
-        isDefault = isDefault,
-        onRestoreDefault = onRestoreDefault
+        onClick = onClick
     )
 }
 
 @Composable
-private fun MinutesRow(
-    title: String,
-    value: Int,
-    isDefault: Boolean? = null,
-    onRestoreDefault: (() -> Unit)? = null,
-    onClick: () -> Unit
-) {
+private fun MinutesRow(title: String, value: Int, onClick: () -> Unit) {
     SettingRow(
         title = title,
         value = stringResource(R.string.settings_minutes_value, value),
-        onClick = onClick,
-        isDefault = isDefault,
-        onRestoreDefault = onRestoreDefault
+        onClick = onClick
     )
 }
 
+/** 语言行：语言名在左，单选钮在右，整行可点。 */
 @Composable
 private fun LanguageRow(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = selected, onClick = null)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        RadioButton(selected = selected, onClick = null)
     }
 }
 
+/**
+ * 权限行：左侧名称（可带一行说明），右侧状态 chip + 描边操作按钮。
+ * 按钮文字为 null 时不显示（系统版本过低没有对应设置页）。
+ */
 @Composable
 private fun PermissionRow(
     name: String,
@@ -695,56 +746,76 @@ private fun PermissionRow(
     onAction: () -> Unit,
     hint: String? = null
 ) {
-    val statusColor = if (state == PermissionState.OK) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.error
-    }
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = if (hint != null) 12.dp else 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = name, style = MaterialTheme.typography.bodyLarge)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(statusColor)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = permissionStatusText(state),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = statusColor
-                    )
-                }
-            }
-            if (actionText != null) {
-                TextButton(
-                    onClick = onAction,
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text(text = actionText)
-                }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = name, style = MaterialTheme.typography.bodyLarge)
+            if (hint != null) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
-        if (hint != null) {
-            Text(
-                text = hint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
+        Spacer(modifier = Modifier.width(8.dp))
+        StatusChip(state)
+        if (actionText != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            ActionOutlinedButton(text = actionText, onClick = onAction)
         }
+    }
+}
+
+/**
+ * 权限状态 chip：正常绿、已关闭灰、建议调整琥珀、未授权红。
+ * 琥珀色主题里没有，与其他页面的「待服用」chip 共用同一组深浅色。
+ */
+@Composable
+private fun StatusChip(state: PermissionState) {
+    val scheme = MaterialTheme.colorScheme
+    val container: Color
+    val content: Color
+    when (state) {
+        PermissionState.OK -> {
+            container = scheme.primary.copy(alpha = 0.14f)
+            content = scheme.primary
+        }
+
+        PermissionState.OFF -> {
+            container = scheme.surfaceContainerHigh
+            content = scheme.onSurfaceVariant
+        }
+
+        PermissionState.RECOMMENDED -> if (isSystemInDarkTheme()) {
+            container = Color(0xFF4A2E00)
+            content = Color(0xFFFFB77D)
+        } else {
+            container = Color(0xFFFFF1C2)
+            content = Color(0xFF8A4B00)
+        }
+
+        PermissionState.DENIED -> {
+            container = scheme.errorContainer
+            content = scheme.onErrorContainer
+        }
+    }
+    Surface(
+        color = container,
+        contentColor = content,
+        shape = RoundedCornerShape(10.dp)
+    ) {
+        Text(
+            text = permissionStatusText(state),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
     }
 }
 
@@ -754,6 +825,145 @@ private fun permissionStatusText(state: PermissionState): String = when (state) 
     PermissionState.DENIED -> stringResource(R.string.settings_status_denied)
     PermissionState.OFF -> stringResource(R.string.settings_status_off)
     PermissionState.RECOMMENDED -> stringResource(R.string.settings_status_recommended)
+}
+
+/** 行内描边按钮（允许 / 打开 / 测试）：主题色描边与文字，8dp 圆角，触控高度 48dp。 */
+@Composable
+private fun ActionOutlinedButton(text: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.primary
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier
+            .widthIn(min = 76.dp)
+            .heightIn(min = 48.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+            maxLines = 2
+        )
+    }
+}
+
+/** 卡片下方右对齐的「恢复默认」。 */
+@Composable
+private fun RestoreDefaultButton(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        horizontalArrangement = Arrangement.End
+    ) {
+        TextButton(
+            onClick = onClick,
+            modifier = Modifier.heightIn(min = 48.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.settings_action_restore_default),
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+    }
+}
+
+/**
+ * 暂停卡：两个并排的描边按钮（暂停 1 小时 / 暂停到今天结束）；
+ * 暂停中在最上方加一个实心「恢复提醒」。文字较长时按钮等高、自动换行。
+ */
+@Composable
+private fun PauseCard(paused: Boolean, onPause: (PauseOption) -> Unit) {
+    SectionCard(contentPadding = PaddingValues(16.dp)) {
+        if (paused) {
+            Button(
+                onClick = { onPause(PauseOption.RESUME) },
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_pause_resume),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PauseOutlineButton(
+                text = stringResource(R.string.settings_pause_1h),
+                onClick = { onPause(PauseOption.ONE_HOUR) },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+            PauseOutlineButton(
+                text = stringResource(R.string.settings_pause_today),
+                onClick = { onPause(PauseOption.END_OF_TODAY) },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+    }
+}
+
+@Composable
+private fun PauseOutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.primary
+        ),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/** 顶部暂停横幅：提醒当前处于暂停状态及截止时间。 */
+@Composable
+private fun PauseBanner(text: String) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Notifications,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        }
+    }
 }
 
 @Composable
@@ -853,5 +1063,70 @@ private fun openSettings(context: Context, intent: Intent) {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
         // 系统没有对应设置页时静默忽略
+    }
+}
+
+/** 备份文件通过 FileProvider 交给系统分享面板，用户自行选“保存到文件”或发给别人。 */
+private fun shareBackup(context: Context, file: File) {
+    runCatching {
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "application/zip"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(
+            Intent.createChooser(send, context.getString(R.string.settings_backup_share_chooser))
+        )
+    }
+}
+
+/**
+ * 预览：早饭改过（07:30，卡片下出现「恢复默认」），权限四种状态各占一行，
+ * 检查卡片、状态 chip 与行内按钮的布局。不触碰 ServiceLocator / Room。
+ */
+@Preview(showBackground = true, locale = "zh-rCN", heightDp = 1600)
+@Composable
+private fun SettingsScreenPreview() {
+    val state = SettingsUiState(
+        settings = AppSettings(),
+        profileSettings = ProfileSettings(profileId = 0, breakfast = LocalTime.of(7, 30)),
+        permissions = PermissionUiState(
+            exactAlarm = PermissionState.OK,
+            notifications = PermissionState.OFF,
+            fullScreen = PermissionState.DENIED,
+            battery = PermissionState.RECOMMENDED
+        ),
+        pauseActive = false
+    )
+    CompositionLocalProvider(LocalActiveProfileName provides "默认档案") {
+        PillTimeTheme {
+            SettingsScreen(
+                state = state,
+                onMealChange = { _, _ -> },
+                onMinutesChange = { _, _ -> },
+                onResetMeal = {},
+                onResetMinutes = {},
+                onQuietStartChange = {},
+                onQuietEndChange = {},
+                onPause = {},
+                onTestReminder = {},
+                onLanguageChange = {},
+                onRequestNotificationPermission = {},
+                onOpenExactAlarmSettings = {},
+                onOpenNotificationSettings = {},
+                onOpenFullScreenSettings = {},
+                onOpenAppSettings = {},
+                onOpenPrivacyPolicy = {},
+                onBackup = {},
+                onRestore = {},
+                onNavigateToExport = {},
+                onNavigateToProfiles = {}
+            )
+        }
     }
 }

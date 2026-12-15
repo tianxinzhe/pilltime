@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.data.entity.Medicine
+import com.alex.pilltime.domain.displayName
 import com.alex.pilltime.domain.model.MedicineForm
 import com.alex.pilltime.scan.MedicineBoxInfo
 import com.alex.pilltime.scan.MedicineBoxParser
@@ -12,12 +13,18 @@ import com.alex.pilltime.scan.MlKitRecognizer
 import com.alex.pilltime.ui.stock.parseQuantityX10
 import com.alex.pilltime.util.ImageStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlin.math.abs
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,7 +82,15 @@ data class MedicineEditUiState(
     val boxScanRunning: Boolean = false,
     /** 待用户确认的药盒识别结果，非空时弹出确认对话框。 */
     val boxScanSuggestion: MedicineBoxScanUi? = null,
-    val boxScanFailed: Boolean = false
+    val boxScanFailed: Boolean = false,
+    /** 保存时发现同一档案已有同名药品，等用户确认；非空时弹出对话框。 */
+    val duplicateWarning: MedicineDuplicateUi? = null
+)
+
+/** 同名药品确认框的内容：已有药品的显示名（带规格），以及规格是否与当前填写的一致。 */
+data class MedicineDuplicateUi(
+    val existingName: String,
+    val sameSpec: Boolean
 )
 
 /**
@@ -98,6 +113,26 @@ class MedicineEditViewModel : ViewModel() {
 
     private val _close = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val close: SharedFlow<Unit> = _close.asSharedFlow()
+
+    /**
+     * 与当前输入药名同名的全部药品（同一档案、不区分大小写），包括正在编辑的这一条，
+     * 这样同名不同规格的药能同时看到；页面会把当前这条标为「当前」。
+     * 随输入实时计算：页面据此提示"可能已经添加过"，并可直达其他同名药品。
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val sameNameMedicines: StateFlow<List<Medicine>> = combine(
+        settingsRepository.settings.flatMapLatest { settings ->
+            medicineRepository.observeMedicines(settings.activeProfileId)
+        },
+        uiState
+    ) { medicines, state ->
+        val name = state.name.trim()
+        if (name.isEmpty()) {
+            emptyList()
+        } else {
+            medicines.filter { it.name.equals(name, ignoreCase = true) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private var loadedId: Long? = null
     /** 数据库里原有的图片路径，保存成功且更换后才删除，避免取消编辑时丢图。 */
@@ -389,6 +424,26 @@ class MedicineEditViewModel : ViewModel() {
         }
 
         viewModelScope.launch {
+            // 同名检查：同一档案里已有同名药品时先让用户确认，避免扫药盒或手误建出重复项；
+            // 用户点「仍要新建」后跳过这一次检查
+            if (!skipDuplicateCheck) {
+                val activeProfileId = settingsRepository.get().activeProfileId
+                val duplicate = medicineRepository.findSameName(activeProfileId, name, state.medicineId)
+                if (duplicate != null) {
+                    val sameSpec = isSameSpec(duplicate, specValue ?: 0.0, specUnit)
+                    _uiState.update {
+                        it.copy(
+                            duplicateWarning = MedicineDuplicateUi(
+                                existingName = duplicate.displayName(),
+                                sameSpec = sameSpec
+                            )
+                        )
+                    }
+                    return@launch
+                }
+            }
+            skipDuplicateCheck = false
+
             val existing = if (state.medicineId != 0L) medicineRepository.get(state.medicineId) else null
             // 新药品必须归属当前档案，避免落到默认档案造成串档
             val activeProfileId = settingsRepository.get().activeProfileId
@@ -432,6 +487,24 @@ class MedicineEditViewModel : ViewModel() {
             _close.emit(Unit)
         }
     }
+
+    /** 同名确认框里点了「仍要新建」：下一次保存跳过同名检查。 */
+    fun confirmSaveDuplicate() {
+        skipDuplicateCheck = true
+        _uiState.update { it.copy(duplicateWarning = null) }
+        save()
+    }
+
+    fun dismissDuplicate() {
+        _uiState.update { it.copy(duplicateWarning = null) }
+    }
+
+    private var skipDuplicateCheck = false
+
+    /** 规格相同：含量相等且单位一致（单位不区分大小写）。 */
+    private fun isSameSpec(existing: Medicine, specValue: Double, specUnit: String): Boolean =
+        abs(existing.specValue - specValue) < 1e-9 &&
+            existing.specUnit.trim().equals(specUnit.trim(), ignoreCase = true)
 
     fun setScheduleEnabled(scheduleId: Long, enabled: Boolean) {
         viewModelScope.launch {

@@ -2,6 +2,7 @@ package com.alex.pilltime.ui.settings
 
 import android.app.NotificationManager
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import androidx.appcompat.app.AppCompatDelegate
@@ -11,17 +12,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.alarm.NotificationHelper
+import com.alex.pilltime.backup.BackupRepository
+import com.alex.pilltime.backup.RestoreResult
 import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.ProfileSettings
 import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.model.MealType
+import java.io.File
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -38,8 +44,18 @@ data class PermissionUiState(
     val battery: PermissionState = PermissionState.OK
 )
 
-/** 操作反馈：测试提醒已排队、分钟数非法。 */
-enum class SettingsNotice { NONE, TEST_SENT, INVALID_MINUTES }
+/** 操作反馈：一次性提示，界面消费后调 clearNotice 复位。 */
+enum class SettingsNotice {
+    NONE,
+    TEST_SENT,
+    INVALID_MINUTES,
+    BACKUP_DONE,
+    BACKUP_FAILED,
+    RESTORE_DONE,
+    RESTORE_CORRUPT,
+    RESTORE_SCHEMA,
+    RESTORE_FAILED
+}
 
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
@@ -65,8 +81,16 @@ class SettingsViewModel : ViewModel() {
     private val settingsRepository = ServiceLocator.settingsRepository
     private val alarmScheduler = ServiceLocator.alarmScheduler
     private val context = ServiceLocator.appContext
+    private val backupRepository = BackupRepository(context)
 
     private val noticeFlow = MutableStateFlow(SettingsNotice.NONE)
+
+    // 备份产物是「一次性的界面事件」：分享面板打开后必须被清掉，否则旋转屏幕会重复分享
+    private val backupFileFlow = MutableStateFlow<File?>(null)
+    val backupFile: StateFlow<File?> = backupFileFlow.asStateFlow()
+
+    /** 备份/恢复耗时较长，用简单开关挡住重复点击。 */
+    private var busy = false
     private val permissionFlow = MutableStateFlow(readPermissions())
     // 仅用于触发暂停状态的重新判定
     private val tickFlow = MutableStateFlow(0L)
@@ -184,6 +208,51 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch {
             alarmScheduler.scheduleTestReminder()
             noticeFlow.value = SettingsNotice.TEST_SENT
+        }
+    }
+
+    /** 生成备份文件交给界面分享；失败只给提示，不影响其它状态。 */
+    fun createBackup() {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            try {
+                backupFileFlow.value = backupRepository.createBackup()
+                noticeFlow.value = SettingsNotice.BACKUP_DONE
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                noticeFlow.value = SettingsNotice.BACKUP_FAILED
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    /** 分享面板已拉起，清掉一次性产物。 */
+    fun consumeBackupFile() {
+        backupFileFlow.value = null
+    }
+
+    /** 用选中的备份替换本地数据；校验失败时本地数据保持不变。 */
+    fun restore(uri: Uri) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            try {
+                noticeFlow.value = when (backupRepository.restore(uri)) {
+                    RestoreResult.Success -> SettingsNotice.RESTORE_DONE
+                    RestoreResult.Corrupt -> SettingsNotice.RESTORE_CORRUPT
+                    RestoreResult.SchemaMismatch -> SettingsNotice.RESTORE_SCHEMA
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // 读不到文件（权限、拔卡、投递流中断）统一当作失败提示
+                noticeFlow.value = SettingsNotice.RESTORE_FAILED
+            } finally {
+                busy = false
+            }
         }
     }
 

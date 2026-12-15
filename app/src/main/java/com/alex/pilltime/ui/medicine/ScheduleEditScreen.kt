@@ -1,10 +1,13 @@
 package com.alex.pilltime.ui.medicine
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -86,13 +91,11 @@ fun ScheduleEditScreen(
 ) {
     val context = LocalContext.current
     val formatter = remember { MedicineTextFormatter(context) }
-    var showTimePicker by remember { mutableStateOf(false) }
+    var timePickerIndex by remember { mutableStateOf<Int?>(null) }
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
     var taperPickerIndex by remember { mutableStateOf<Int?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
-    // 自定义分钟默认收起：关系 chip 是主路径，文本框只在需要精确值时展开
-    var offsetCustomExpanded by remember { mutableStateOf(false) }
 
     val form = state.form
     val doseX10 = parseDoseX10(form.doseText)
@@ -135,10 +138,14 @@ fun ScheduleEditScreen(
             return@Scaffold
         }
 
+        // 先消费 Scaffold 的边距再加 imePadding：键盘弹出时可视区域缩到键盘上方，
+        // 获得焦点的输入框会被滚进可视区，而不是被键盘盖住
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -199,136 +206,62 @@ fun ScheduleEditScreen(
                 }
 
                 if (form.anchorType == AnchorType.CLOCK) {
-                    OutlinedButton(
-                        onClick = { showTimePicker = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.schedule_time_value,
-                                formatter.timeText(form.clockHour, form.clockMinute)
-                            ),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MealChip(
-                            meal = MealType.BREAKFAST,
-                            selected = form.mealType == MealType.BREAKFAST,
-                            viewModel = viewModel,
-                            modifier = Modifier.weight(1f)
-                        )
-                        MealChip(
-                            meal = MealType.LUNCH,
-                            selected = form.mealType == MealType.LUNCH,
-                            viewModel = viewModel,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MealChip(
-                            meal = MealType.DINNER,
-                            selected = form.mealType == MealType.DINNER,
-                            viewModel = viewModel,
-                            modifier = Modifier.weight(1f)
-                        )
-                        MealChip(
-                            meal = MealType.BEDTIME,
-                            selected = form.mealType == MealType.BEDTIME,
-                            viewModel = viewModel,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    // 选中态完全由 offsetMinText 推导，不额外保存状态
-                    val offsetMin = form.offsetMinText.trim().toIntOrNull()
-                    val offsetHasError = state.errors.contains(ScheduleFormError.OFFSET_INVALID)
-                    if (form.mealType == MealType.BEDTIME) {
-                        // 睡前不是饭：只给"睡前"与"提前 N 分钟"两档
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                selected = offsetMin == 0,
-                                onClick = {
-                                    viewModel.updateForm { it.copy(offsetMinText = "0") }
-                                },
-                                label = { Text(stringResource(R.string.schedule_bedtime_at)) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            FilterChip(
-                                selected = offsetMin != null && offsetMin != 0,
-                                onClick = {
-                                    viewModel.updateForm {
-                                        it.copy(offsetMinText = OFFSET_BEFORE_MIN.toString())
-                                    }
-                                    offsetCustomExpanded = true
-                                },
-                                label = {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.schedule_bedtime_before,
-                                            offsetMin?.takeIf { it != 0 }?.let { abs(it) }
-                                                ?: -OFFSET_BEFORE_MIN
+                    Text(
+                        text = stringResource(R.string.schedule_clock_rows_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    form.timePlans.forEachIndexed { index, plan ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedButton(
+                                onClick = { timePickerIndex = index },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 56.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.schedule_time_value,
+                                        formatter.timeText(plan.clockHour, plan.clockMinute)
+                                    ),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            // 只剩一行时不给删除按钮，避免保存出 0 条计划
+                            if (state.isNew && form.timePlans.size > 1) {
+                                IconButton(onClick = { viewModel.removeTimePlan(index) }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Close,
+                                        contentDescription = stringResource(
+                                            R.string.schedule_time_remove
                                         )
                                     )
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = stringResource(R.string.schedule_relation_label),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        val relation = offsetRelation(offsetMin)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            RelationChip(
-                                label = stringResource(R.string.schedule_relation_before),
-                                selected = relation == MealRelation.BEFORE,
-                                offsetMinText = OFFSET_BEFORE_MIN.toString(),
-                                viewModel = viewModel,
-                                modifier = Modifier.weight(1f)
-                            )
-                            RelationChip(
-                                label = stringResource(R.string.schedule_relation_with),
-                                selected = relation == MealRelation.WITH,
-                                offsetMinText = "0",
-                                viewModel = viewModel,
-                                modifier = Modifier.weight(1f)
-                            )
-                            RelationChip(
-                                label = stringResource(R.string.schedule_relation_after),
-                                selected = relation == MealRelation.AFTER,
-                                offsetMinText = OFFSET_AFTER_MIN.toString(),
-                                viewModel = viewModel,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    TextButton(
-                        onClick = { offsetCustomExpanded = !offsetCustomExpanded },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(text = stringResource(R.string.schedule_offset_custom))
-                    }
-                    // 校验失败时强制展开，否则用户看不到该修哪个框
-                    if (offsetCustomExpanded || offsetHasError) {
-                        LabeledTextField(
-                            value = form.offsetMinText,
-                            onValueChange = { raw ->
-                                if (SIGNED_MINUTES.matches(raw)) {
-                                    viewModel.updateForm { it.copy(offsetMinText = raw) }
                                 }
-                            },
-                            label = stringResource(R.string.schedule_offset_label_custom),
-                            keyboardType = KeyboardType.Number,
-                            isError = offsetHasError
-                        )
+                            }
+                        }
                     }
-                    if (offsetHasError) {
-                        FieldError(text = stringResource(R.string.schedule_error_offset))
+                    if (state.isNew) {
+                        OutlinedButton(
+                            onClick = viewModel::addTimePlan,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                        ) {
+                            Text(text = stringResource(R.string.schedule_time_add))
+                        }
                     }
+                } else {
+                    MealPlanRows(
+                        form = form,
+                        errors = state.errors,
+                        isNew = state.isNew,
+                        viewModel = viewModel
+                    )
                 }
 
                 SectionTitle(stringResource(R.string.schedule_recurrence_label))
@@ -548,11 +481,19 @@ fun ScheduleEditScreen(
                         modifier = Modifier.weight(1f)
                     )
                     Switch(
-                        checked = state.taperEnabled,
-                        onCheckedChange = viewModel::setTaperEnabled
+                        checked = state.taperEnabled && !form.hasMultipleSlots,
+                        onCheckedChange = viewModel::setTaperEnabled,
+                        enabled = !form.hasMultipleSlots
                     )
                 }
-                if (state.taperEnabled) {
+                if (form.hasMultipleSlots) {
+                    Text(
+                        text = stringResource(R.string.schedule_taper_multi_disabled),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (state.taperEnabled && !form.hasMultipleSlots) {
                     Text(
                         text = stringResource(R.string.schedule_taper_hint),
                         style = MaterialTheme.typography.bodySmall,
@@ -678,15 +619,17 @@ fun ScheduleEditScreen(
         }
     }
 
-    if (showTimePicker) {
+    val editingTimePlan = timePickerIndex?.let { form.timePlans.getOrNull(it) }
+    if (timePickerIndex != null && editingTimePlan != null) {
+        val index = timePickerIndex!!
         MedicineTimePickerDialog(
-            hour = form.clockHour,
-            minute = form.clockMinute,
+            hour = editingTimePlan.clockHour,
+            minute = editingTimePlan.clockMinute,
             onConfirm = { hour, minute ->
-                viewModel.updateForm { it.copy(clockHour = hour, clockMinute = minute) }
-                showTimePicker = false
+                viewModel.setTimePlan(index, hour, minute)
+                timePickerIndex = null
             },
-            onDismiss = { showTimePicker = false }
+            onDismiss = { timePickerIndex = null }
         )
     }
 
@@ -844,32 +787,166 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun MealChip(
+private fun MealChipRow(
     meal: MealType,
-    selected: Boolean,
-    viewModel: ScheduleEditViewModel,
-    modifier: Modifier = Modifier
+    enabled: Boolean,
+    offsetMinText: String,
+    canToggle: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onExpandCustom: () -> Unit,
+    onOffsetChange: (String) -> Unit
 ) {
-    FilterChip(
-        selected = selected,
-        onClick = { viewModel.updateForm { it.copy(mealType = meal) } },
-        label = { Text(text = stringResource(mealLabelRes(meal))) },
-        modifier = modifier
-    )
+    val offsetMin = offsetMinText.trim().toIntOrNull()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(enabled = canToggle, onClick = onToggle),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(
+            checked = enabled,
+            onCheckedChange = null,
+            enabled = canToggle
+        )
+        Text(
+            text = stringResource(mealLabelRes(meal)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.weight(1f)
+        )
+        if (enabled) {
+            TextButton(
+                onClick = onExpandCustom,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(text = stringResource(R.string.schedule_offset_custom))
+            }
+        }
+    }
+    if (!enabled) return
+
+    if (meal == MealType.BEDTIME) {
+        // 睡前不是饭：只给"睡前"与"提前 N 分钟"两档
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = offsetMin == 0,
+                onClick = { onOffsetChange("0") },
+                label = { Text(stringResource(R.string.schedule_bedtime_at)) },
+                modifier = Modifier.weight(1f)
+            )
+            FilterChip(
+                selected = offsetMin != null && offsetMin != 0,
+                onClick = { onOffsetChange(OFFSET_BEFORE_MIN.toString()) },
+                label = {
+                    Text(
+                        text = stringResource(
+                            R.string.schedule_bedtime_before,
+                            offsetMin?.takeIf { it != 0 }?.let { abs(it) }
+                                ?: -OFFSET_BEFORE_MIN
+                        )
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    } else {
+        val relation = offsetRelation(offsetMin)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RelationChip(
+                label = stringResource(R.string.schedule_relation_before),
+                selected = relation == MealRelation.BEFORE,
+                onClick = { onOffsetChange(OFFSET_BEFORE_MIN.toString()) },
+                modifier = Modifier.weight(1f)
+            )
+            RelationChip(
+                label = stringResource(R.string.schedule_relation_with),
+                selected = relation == MealRelation.WITH,
+                onClick = { onOffsetChange("0") },
+                modifier = Modifier.weight(1f)
+            )
+            RelationChip(
+                label = stringResource(R.string.schedule_relation_after),
+                selected = relation == MealRelation.AFTER,
+                onClick = { onOffsetChange(OFFSET_AFTER_MIN.toString()) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+
+    if (expanded) {
+        LabeledTextField(
+            value = offsetMinText,
+            onValueChange = { raw ->
+                if (SIGNED_MINUTES.matches(raw)) onOffsetChange(raw)
+            },
+            label = stringResource(R.string.schedule_offset_label_custom),
+            keyboardType = KeyboardType.Number,
+            isError = offsetMin == null
+        )
+    }
+    if (offsetMin == null) {
+        FieldError(text = stringResource(R.string.schedule_error_offset))
+    }
 }
 
-/** 关系 chip：点击只写 offsetMinText，不保存任何独立状态。 */
+/** 餐次行式多选：左餐次、右餐前/随餐/餐后，可同时勾选多个餐次。 */
+@Composable
+private fun MealPlanRows(
+    form: ScheduleForm,
+    errors: Set<ScheduleFormError>,
+    isNew: Boolean,
+    viewModel: ScheduleEditViewModel
+) {
+    // 同一时间只展开一行的自定义分钟输入（类似手风琴）
+    var customOffsetMeal by remember { mutableStateOf<MealType?>(null) }
+    val offsetHasError = errors.contains(ScheduleFormError.OFFSET_INVALID)
+
+    Text(
+        text = stringResource(R.string.schedule_meal_rows_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    for (row in form.mealPlans) {
+        MealChipRow(
+            meal = row.meal,
+            enabled = row.enabled,
+            offsetMinText = row.offsetMinText,
+            canToggle = isNew || row.enabled,
+            expanded = customOffsetMeal == row.meal ||
+                (offsetHasError && row.offsetMinText.trim().toIntOrNull() == null),
+            onToggle = { viewModel.toggleMealRow(row.meal) },
+            onExpandCustom = {
+                customOffsetMeal = if (customOffsetMeal == row.meal) null else row.meal
+            },
+            onOffsetChange = { text -> viewModel.setMealOffset(row.meal, text) }
+        )
+    }
+    if (!isNew) {
+        Text(
+            text = stringResource(R.string.schedule_edit_single_row_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** 关系 chip：点击只回写该行的偏移分钟，不保存任何独立状态。 */
 @Composable
 private fun RelationChip(
     label: String,
     selected: Boolean,
-    offsetMinText: String,
-    viewModel: ScheduleEditViewModel,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     FilterChip(
         selected = selected,
-        onClick = { viewModel.updateForm { it.copy(offsetMinText = offsetMinText) } },
+        onClick = onClick,
         label = { Text(text = label) },
         modifier = modifier
     )

@@ -3,6 +3,7 @@ package com.alex.pilltime.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,6 +40,7 @@ import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.ui.nav.AppNavHost
 import com.alex.pilltime.ui.nav.AppRoutes
 import com.alex.pilltime.ui.onboarding.OnboardingScreen
+import com.alex.pilltime.ui.profile.ActiveProfileProvider
 import kotlinx.coroutines.launch
 
 /**
@@ -116,10 +118,16 @@ private fun MainScaffold() {
     Scaffold(
         bottomBar = { AppBottomBar(navController = navController) }
     ) { innerPadding ->
-        AppNavHost(
-            navController = navController,
-            modifier = Modifier.padding(innerPadding)
-        )
+        // 当前用药人只在这里收集一次，各页面顶部的胶囊通过 CompositionLocal 读取
+        ActiveProfileProvider {
+            AppNavHost(
+                navController = navController,
+                // 把底部导航占掉的边距标记为已消费，页面里的 imePadding 才不会多算这一段
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+            )
+        }
     }
 }
 

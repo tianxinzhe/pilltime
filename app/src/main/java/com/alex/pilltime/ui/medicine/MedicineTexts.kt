@@ -6,6 +6,7 @@ import com.alex.pilltime.R
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
 import com.alex.pilltime.domain.RuleTextInput
+import com.alex.pilltime.domain.describeAnchor
 import com.alex.pilltime.domain.describeRule
 import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.taperDisplay
@@ -54,6 +55,20 @@ class MedicineTextFormatter(private val context: Context) {
             ""
         }
         return schedule.describeRule(ruleResources, RuleTextInput(dose, timeText))
+    }
+
+    /** 只回显「时刻 + 剂量」的片段，多剂次预览逐条列出时不重复「每天」。 */
+    fun anchorText(schedule: Schedule, doseUnit: String): String {
+        val dose = doseText(schedule.doseQtyX10, doseUnit)
+        if (schedule.isPrn) {
+            return context.getString(R.string.rule_prn, dose)
+        }
+        val timeText = if (schedule.anchorType == AnchorType.CLOCK) {
+            timeText(schedule.clockHour ?: 8, schedule.clockMinute ?: 0)
+        } else {
+            ""
+        }
+        return schedule.describeAnchor(ruleResources, dose, timeText)
     }
 
     /** 递减方案回显：当前阶段剂量与阶段数；未启用或没有步骤时返回 null。 */

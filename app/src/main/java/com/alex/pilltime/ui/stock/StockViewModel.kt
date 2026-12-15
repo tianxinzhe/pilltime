@@ -7,6 +7,7 @@ import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.data.entity.AppSettings
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.StockChange
+import com.alex.pilltime.domain.displayName
 import com.alex.pilltime.domain.isLowStock
 import com.alex.pilltime.domain.model.StockReason
 import com.alex.pilltime.ui.text.appLocale
@@ -161,14 +162,19 @@ class StockViewModel : ViewModel() {
 
         return StockUiState(
             loading = false,
-            medicineName = medicine.name,
+            medicineName = medicine.displayName(),
             doseUnit = medicine.doseUnit,
             stockText = context.getString(
                 R.string.stock_remaining,
                 formatDoseText(context, snapshot.stockQty, medicine.doseUnit)
             ),
             daysText = if (days.isFinite()) {
-                context.getString(R.string.medicine_stock_days, days.toInt())
+                // 每天多次服药时库存可能只够半天，不能显示成「约剩 0 天」
+                if (days < 1.0) {
+                    context.getString(R.string.stock_days_less_than_one)
+                } else {
+                    context.getString(R.string.medicine_stock_days, days.toInt())
+                }
             } else {
                 context.getString(R.string.stock_days_long_term)
             },

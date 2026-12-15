@@ -69,6 +69,7 @@ import com.alex.pilltime.alarm.AlarmScheduler
 import com.alex.pilltime.alarm.NotificationHelper
 import com.alex.pilltime.alarm.ReminderActions
 import com.alex.pilltime.alarm.ReminderGroup
+import com.alex.pilltime.domain.displayName
 import com.alex.pilltime.domain.formatDoseQty
 import com.alex.pilltime.ui.text.formatDoseText
 import com.alex.pilltime.ui.theme.PillTimeTheme
@@ -186,7 +187,7 @@ class ReminderActivity : AppCompatActivity() {
         val lines = ReminderContent.lines(
             slots = reminderGroup.slots.mapIndexed { index, slot ->
                 ReminderSlotText(
-                    medicineName = medicines[index]?.name,
+                    medicineName = medicines[index]?.displayName(),
                     doseQtyX10 = slot.doseQtyX10,
                     doseUnit = medicines[index]?.doseUnit.orEmpty()
                 )

@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.R
 import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.data.entity.TaperStep
+import com.alex.pilltime.domain.displayName
 import com.alex.pilltime.domain.formatDoseQty
+import com.alex.pilltime.domain.model.MealType
 import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -75,7 +77,7 @@ class ScheduleEditViewModel : ViewModel() {
             )
             _uiState.value = ScheduleEditUiState(
                 loading = false,
-                medicineName = medicine?.name.orEmpty(),
+                medicineName = medicine?.displayName().orEmpty(),
                 doseUnit = medicine?.doseUnit.orEmpty(),
                 splittable = medicine?.splittable ?: true,
                 isNew = existing == null,
@@ -97,39 +99,97 @@ class ScheduleEditViewModel : ViewModel() {
         refreshPreview()
     }
 
+    /** 勾选/取消某个餐次行；始终至少保留一个勾选，避免保存出 0 条计划。 */
+    fun toggleMealRow(meal: MealType) {
+        updateForm { form ->
+            val row = form.mealPlans.firstOrNull { it.meal == meal } ?: return@updateForm form
+            if (row.enabled && form.enabledMealPlans.size <= 1) return@updateForm form
+            form.copy(
+                mealPlans = form.mealPlans.map {
+                    if (it.meal == meal) it.copy(enabled = !it.enabled) else it
+                }
+            )
+        }
+    }
+
+    /** 某个餐次行的偏移分钟（饭前为负）。 */
+    fun setMealOffset(meal: MealType, text: String) {
+        updateForm { form ->
+            form.copy(
+                mealPlans = form.mealPlans.map {
+                    if (it.meal == meal) it.copy(offsetMinText = text) else it
+                }
+            )
+        }
+    }
+
+    /** 加一行固定时刻：复制上一行并推后一小时，跨 24 点回绕。 */
+    fun addTimePlan() {
+        updateForm { form ->
+            val last = form.timePlans.lastOrNull() ?: TimePlanDraft()
+            form.copy(
+                timePlans = form.timePlans +
+                    TimePlanDraft((last.clockHour + 1) % 24, last.clockMinute)
+            )
+        }
+    }
+
+    /** 删一行固定时刻；只剩一行时忽略，避免保存出 0 条计划。 */
+    fun removeTimePlan(index: Int) {
+        updateForm { form ->
+            if (form.timePlans.size <= 1 || index !in form.timePlans.indices) {
+                return@updateForm form
+            }
+            form.copy(timePlans = form.timePlans.filterIndexed { i, _ -> i != index })
+        }
+    }
+
+    fun setTimePlan(index: Int, hour: Int, minute: Int) {
+        updateForm { form ->
+            if (index !in form.timePlans.indices) return@updateForm form
+            form.copy(
+                timePlans = form.timePlans.mapIndexed { i, plan ->
+                    if (i == index) TimePlanDraft(hour, minute) else plan
+                }
+            )
+        }
+    }
+
     fun save() {
         val state = _uiState.value
-        // 按需用药没有固定节奏，递减方案不生效
-        val taperActive = state.taperEnabled && !state.form.isPrn
+        // 按需用药没有固定节奏；递减方案挂在单条计划上，多条时不可用
+        val taperActive = state.taperEnabled && !state.form.isPrn && !state.form.hasMultipleSlots
         val taperResult = if (taperActive) {
             buildTaperSteps(state.taperSteps, state.splittable)
         } else {
             TaperBuildResult()
         }
-        val result = draftToSchedule(
+        val result = draftToSchedules(
             form = state.form,
             medicineId = loadedMedicineId,
             splittable = state.splittable,
             scheduleId = if (state.isNew) 0L else loadedScheduleId,
             taperEnabled = taperActive
         )
-        val schedule = result.schedule
-        if (schedule == null || taperResult.errors.isNotEmpty()) {
+        if (result.schedules.isEmpty() || taperResult.errors.isNotEmpty()) {
             _uiState.update { it.copy(errors = result.errors + taperResult.errors) }
             return
         }
         viewModelScope.launch {
-            val scheduleId = scheduleRepository.save(schedule)
-            scheduleRepository.saveTaperSteps(
-                scheduleId = scheduleId,
-                steps = taperResult.steps.map { step ->
-                    TaperStep(
-                        scheduleId = scheduleId,
-                        startDate = step.startDate,
-                        doseQtyX10 = step.doseQtyX10
-                    )
-                }
-            )
+            val ids = scheduleRepository.saveAll(result.schedules)
+            val singleId = ids.singleOrNull()
+            if (taperActive && singleId != null) {
+                scheduleRepository.saveTaperSteps(
+                    scheduleId = singleId,
+                    steps = taperResult.steps.map { step ->
+                        TaperStep(
+                            scheduleId = singleId,
+                            startDate = step.startDate,
+                            doseQtyX10 = step.doseQtyX10
+                        )
+                    }
+                )
+            }
             alarmScheduler.rescheduleAll()
             _close.emit(Unit)
         }
@@ -137,6 +197,8 @@ class ScheduleEditViewModel : ViewModel() {
 
     /** 开启时用当前表单生成第一步，关闭时清空步骤。 */
     fun setTaperEnabled(enabled: Boolean) {
+        // 多条计划时递减方案没有归属，UI 已置灰，这里拦住直接调用
+        if (enabled && _uiState.value.form.hasMultipleSlots) return
         _uiState.update { state ->
             state.copy(
                 taperEnabled = enabled,
@@ -204,10 +266,25 @@ class ScheduleEditViewModel : ViewModel() {
     private fun refreshPreview() {
         val state = _uiState.value
         if (state.loading) return
-        val preview = draftToPreviewSchedule(state.form, loadedMedicineId)
-        val rule = formatter.ruleText(preview, state.doseUnit)
-        _uiState.update {
-            it.copy(previewText = context.getString(R.string.schedule_preview, rule))
+        val previews = draftToPreviewSchedules(state.form, loadedMedicineId)
+        val text = if (previews.size <= 1) {
+            val rule = previews.firstOrNull()?.let { formatter.ruleText(it, state.doseUnit) }.orEmpty()
+            context.getString(R.string.schedule_preview, rule)
+        } else {
+            // 多条时整句会重复「每天」，所以只拼「时刻 + 剂量」片段
+            val anchors = previews.joinToString(
+                context.getString(R.string.schedule_preview_separator)
+            ) { formatter.anchorText(it, state.doseUnit) }
+            context.getString(
+                R.string.schedule_preview_multi,
+                context.resources.getQuantityString(
+                    R.plurals.schedule_times_per_day,
+                    previews.size,
+                    previews.size
+                ),
+                anchors
+            )
         }
+        _uiState.update { it.copy(previewText = text) }
     }
 }

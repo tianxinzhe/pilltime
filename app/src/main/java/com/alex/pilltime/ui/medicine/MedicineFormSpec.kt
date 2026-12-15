@@ -49,9 +49,8 @@ internal fun formLabelRes(form: MedicineForm): Int = when (form) {
     MedicineForm.PEN -> R.string.medicine_form_pen
 }
 
-/** 规格含量按整数优先展示，避免 500.0 这类多余小数。 */
-internal fun specToText(value: Double): String =
-    if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
+/** 规格含量格式化统一放在 domain，这里保留同名函数供表单层继续调用。 */
+internal fun specToText(value: Double): String = com.alex.pilltime.domain.specToText(value)
 
 /** 固体剂型的规格只能按重量计。 */
 private val SOLID_SPEC_UNITS = setOf("mg", "mcg", "g")
