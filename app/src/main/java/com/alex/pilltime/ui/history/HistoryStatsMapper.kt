@@ -7,6 +7,7 @@ import com.alex.pilltime.domain.windowEnd
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * 历史统计口径：按时 / 延迟 / 未确认三类，记不清与跳过单列。
@@ -48,52 +49,41 @@ interface HistoryTextProvider {
     fun late(minutes: Int): String
 }
 
+/** 老记录没有剂量快照时的占位文案，避免把「未知」画成「0 片」。 */
+const val DOSE_UNKNOWN_TEXT = "—"
+
 /**
- * 把某一天的应服 slot 与服药记录按 (scheduleId, plannedAt) 合并。
+ * 把某一天的应服 slot 与服药记录合并成当天全部条目。
  *
  * 口径：
  * - 记录状态直接映射；作废记录（voidedAt 非空）视为不存在。
+ * - 剂量以记录里的快照为准，只有老记录（快照为 0）才回退到 slot 的剂量。
  * - 无记录且已过提醒窗口 → 未确认；尚未到窗口终点 → 不属于任何统计项，直接丢弃。
  * - 未确认包含“已写入的 MISSED”和“已过窗口但没有记录”两种来源。
- * - 已知限制：slot 由当前启用的计划实时推导，若过去计划被修改或删除，
- *   历史时刻会按当前计划重算，未匹配到 slot 的旧记录不会出现在列表中。
+ * - 记录没有指向计划的外键：计划被改时刻、停用或删除后，当天已经记过的记录
+ *   仍按记录本身输出（状态取记录、剂量取快照），不会因为计划消失而抹掉历史。
+ * - [logs] 是整个范围的记录，孤立记录只认同一天内的，不会串到别的日期。
  */
 fun mergeDayRecords(
     day: LocalDate,
     slots: List<DoseSlot>,
     logs: List<DoseLog>,
-    now: Instant
+    now: Instant,
+    zone: ZoneId = ZoneId.systemDefault()
 ): List<HistoryDayItem> {
+    val activeLogs = logs.filter { it.voidedAt == null }
     // 同一 slot 只认一条未作废记录，重复写入时取最新一条
-    val logBySlot = logs.asSequence()
-        .filter { it.voidedAt == null }
+    val logBySlot = activeLogs
         .groupBy { it.scheduleId to it.plannedAt }
         .mapValues { (_, entries) -> entries.maxByOrNull { it.id }!! }
 
-    return slots.mapNotNull { slot ->
+    val fromSlots = slots.mapNotNull { slot ->
         val log = logBySlot[slot.scheduleId to slot.plannedAt]
         val windowPassed = !now.isBefore(windowEnd(slot.plannedAt, slot.lateMinutes))
-        val status = when {
-            log != null -> when (log.status) {
-                DoseStatus.TAKEN -> HistoryStatus.ON_TIME
-                DoseStatus.LATE -> HistoryStatus.LATE
-                DoseStatus.MISSED -> HistoryStatus.UNCONFIRMED
-                DoseStatus.SKIPPED -> HistoryStatus.SKIPPED
-                DoseStatus.UNCERTAIN -> HistoryStatus.UNCERTAIN
-                // PENDING / DUE 是计算态，窗口结束后按未确认处理
-                DoseStatus.PENDING, DoseStatus.DUE -> {
-                    if (windowPassed) HistoryStatus.UNCONFIRMED else return@mapNotNull null
-                }
-            }
-            windowPassed -> HistoryStatus.UNCONFIRMED
-            else -> return@mapNotNull null
-        }
-
-        val delay = when (status) {
-            HistoryStatus.LATE -> log?.delayMinutes ?: log?.actedAt?.let {
-                Duration.between(slot.plannedAt, it).toMinutes().toInt()
-            }
-            else -> null
+        val status = if (log != null) {
+            historyStatusOf(log.status, windowPassed) ?: return@mapNotNull null
+        } else {
+            if (windowPassed) HistoryStatus.UNCONFIRMED else return@mapNotNull null
         }
 
         HistoryDayItem(
@@ -101,13 +91,58 @@ fun mergeDayRecords(
             scheduleId = slot.scheduleId,
             medicineId = slot.medicineId,
             plannedAt = slot.plannedAt,
-            doseQtyX10 = slot.doseQtyX10,
+            // 计划剂量可能被改过，记录快照优先
+            doseQtyX10 = log?.doseQtyX10?.takeIf { it > 0 } ?: slot.doseQtyX10,
             status = status,
-            delayMinutes = delay,
+            delayMinutes = delayOf(status, slot.plannedAt, log),
             certain = log?.certain ?: true
         )
-    }.sortedBy { it.plannedAt }
+    }
+
+    // 按 (scheduleId, plannedAt) 精确判定是否已对上 slot：
+    // 计划被删除、或计划时刻被改过，旧记录都会落到下面按快照输出。
+    val matchedKeys = slots.mapTo(mutableSetOf()) { it.scheduleId to it.plannedAt }
+    val orphanItems = activeLogs.asSequence()
+        .filter { (it.scheduleId to it.plannedAt) !in matchedKeys }
+        .filter { it.plannedAt.atZone(zone).toLocalDate() == day }
+        .mapNotNull { log ->
+            // 计划的窗口长度已经无从得知，用计划时刻本身判过期
+            val windowPassed = !now.isBefore(log.plannedAt)
+            val status = historyStatusOf(log.status, windowPassed) ?: return@mapNotNull null
+            HistoryDayItem(
+                date = day,
+                scheduleId = log.scheduleId,
+                medicineId = log.medicineId,
+                plannedAt = log.plannedAt,
+                doseQtyX10 = log.doseQtyX10,
+                status = status,
+                delayMinutes = delayOf(status, log.plannedAt, log),
+                certain = log.certain
+            )
+        }
+        .toList()
+
+    return (fromSlots + orphanItems).sortedBy { it.plannedAt }
 }
+
+/** 记录状态 → 历史口径；返回 null 表示这一条还不该出现在列表里。 */
+private fun historyStatusOf(status: DoseStatus, windowPassed: Boolean): HistoryStatus? = when (status) {
+    DoseStatus.TAKEN -> HistoryStatus.ON_TIME
+    DoseStatus.MISSED -> HistoryStatus.UNCONFIRMED
+    DoseStatus.SKIPPED -> HistoryStatus.SKIPPED
+    DoseStatus.UNCERTAIN -> HistoryStatus.UNCERTAIN
+    // PENDING / DUE 是计算态，窗口结束后按未确认处理
+    DoseStatus.PENDING, DoseStatus.DUE -> if (windowPassed) HistoryStatus.UNCONFIRMED else null
+}
+
+/** 延迟分钟数只对延迟记录有意义；本版本不再产出 LATE，保留供旧记录换算。 */
+private fun delayOf(status: HistoryStatus, plannedAt: Instant, log: DoseLog?): Int? =
+    when (status) {
+        HistoryStatus.LATE -> log?.delayMinutes ?: log?.actedAt?.let {
+            Duration.between(plannedAt, it).toMinutes().toInt()
+        }
+        else -> null
+    }
 
 /** 统计汇总；total 直接取条目数，保证三类之和与应服总次数一致（TC-EXP-09）。 */
 fun summarize(items: List<HistoryDayItem>): HistoryCounts = HistoryCounts(

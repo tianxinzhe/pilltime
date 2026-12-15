@@ -36,7 +36,8 @@ class HistoryStatsMapperTest {
         actedAt: Instant? = null,
         delayMinutes: Int? = null,
         certain: Boolean = true,
-        voidedAt: Instant? = null
+        voidedAt: Instant? = null,
+        doseQtyX10: Int = 0
     ) = DoseLog(
         id = id,
         scheduleId = slot.scheduleId,
@@ -46,7 +47,26 @@ class HistoryStatsMapperTest {
         status = status,
         delayMinutes = delayMinutes,
         certain = certain,
-        voidedAt = voidedAt
+        voidedAt = voidedAt,
+        doseQtyX10 = doseQtyX10
+    )
+
+    /** 计划被删后的孤立记录：没有对应的 slot，只能靠记录本身还原。 */
+    private fun orphanLog(
+        id: Long,
+        medicineId: Long,
+        at: Instant,
+        status: DoseStatus,
+        doseQtyX10: Int
+    ) = DoseLog(
+        id = id,
+        scheduleId = 900 + id,
+        medicineId = medicineId,
+        plannedAt = at,
+        actedAt = if (status == DoseStatus.TAKEN) at else null,
+        status = status,
+        certain = true,
+        doseQtyX10 = doseQtyX10
     )
 
     @Test
@@ -62,15 +82,16 @@ class HistoryStatsMapperTest {
             slots = slots,
             logs = listOf(
                 log(1, taken, DoseStatus.TAKEN, actedAt = at(8, 0)),
-                log(2, late, DoseStatus.LATE, actedAt = at(14, 0), delayMinutes = 120),
+                log(2, late, DoseStatus.TAKEN, actedAt = at(14, 0), delayMinutes = 120),
                 log(3, missed, DoseStatus.MISSED)
             ),
             now = at(23, 0)
         )
         val counts = summarize(items)
 
-        assertEquals(1, counts.onTime)
-        assertEquals(1, counts.late)
+        assertEquals(2, counts.onTime)
+        // 不再区分延迟服用：晚吃也算按时（延迟分钟数仍记录在明细里）
+        assertEquals(0, counts.late)
         assertEquals(2, counts.unconfirmed)
         assertEquals(0, counts.uncertain)
         assertEquals(0, counts.skipped)
@@ -136,6 +157,110 @@ class HistoryStatsMapperTest {
 
         assertTrue(items.isEmpty())
         assertEquals(0, summarize(items).total)
+    }
+
+    @Test
+    fun `计划被删除后孤立记录仍出现在当天且带剂量快照`() {
+        val orphan = orphanLog(5, medicineId = 3, at = at(9, 15), DoseStatus.TAKEN, 15)
+
+        val items = mergeDayRecords(
+            day = day,
+            // 计划已删：当天没有任何 slot
+            slots = emptyList(),
+            logs = listOf(orphan),
+            now = at(23, 0),
+            zone = zone
+        )
+
+        val item = items.single()
+        assertEquals(HistoryStatus.ON_TIME, item.status)
+        assertEquals(15, item.doseQtyX10)
+        assertEquals(3L, item.medicineId)
+        assertEquals(day, item.date)
+        assertEquals(1, summarize(items).onTime)
+    }
+
+    @Test
+    fun `记录剂量优先于计划剂量`() {
+        // 模拟「计划剂量被改过」：记录里留着当时服下的 20，slot 现在是 10
+        val taken = slot(1, 1, 8, 0)
+
+        val items = mergeDayRecords(
+            day = day,
+            slots = listOf(taken),
+            logs = listOf(
+                log(1, taken, DoseStatus.TAKEN, actedAt = at(8, 0), doseQtyX10 = 20)
+            ),
+            now = at(23, 0),
+            zone = zone
+        )
+
+        assertEquals(20, items.single().doseQtyX10)
+    }
+
+    @Test
+    fun `记录没有剂量快照时回退到计划剂量`() {
+        val taken = slot(1, 1, 8, 0)
+
+        val items = mergeDayRecords(
+            day = day,
+            slots = listOf(taken),
+            logs = listOf(log(1, taken, DoseStatus.TAKEN, actedAt = at(8, 0))),
+            now = at(23, 0),
+            zone = zone
+        )
+
+        assertEquals(10, items.single().doseQtyX10)
+    }
+
+    @Test
+    fun `孤立记录不会被算到错误的那一天`() {
+        val yesterdayAt = day.minusDays(1).atTime(9, 0).atZone(zone).toInstant()
+        val yesterdayLog = orphanLog(7, medicineId = 2, yesterdayAt, DoseStatus.TAKEN, 10)
+        val todayLog = orphanLog(6, medicineId = 2, at(9, 0), DoseStatus.TAKEN, 10)
+
+        val todayItems = mergeDayRecords(
+            day = day,
+            slots = emptyList(),
+            logs = listOf(yesterdayLog, todayLog),
+            now = at(23, 0),
+            zone = zone
+        )
+
+        assertEquals(1, todayItems.size)
+        assertEquals(at(9, 0), todayItems.single().plannedAt)
+
+        // 反过来查昨天，昨天的记录也不能被今天那条顶掉
+        val yesterdayItems = mergeDayRecords(
+            day = day.minusDays(1),
+            slots = emptyList(),
+            logs = listOf(yesterdayLog, todayLog),
+            now = at(23, 0),
+            zone = zone
+        )
+
+        assertEquals(1, yesterdayItems.size)
+        assertEquals(yesterdayAt, yesterdayItems.single().plannedAt)
+    }
+
+    @Test
+    fun `孤立记录与 slot 条目按计划时刻合并不重复`() {
+        val taken = slot(1, 1, 8, 0)
+        val orphan = orphanLog(8, medicineId = 3, at = at(12, 30), DoseStatus.SKIPPED, 5)
+
+        val items = mergeDayRecords(
+            day = day,
+            slots = listOf(taken),
+            logs = listOf(
+                log(1, taken, DoseStatus.TAKEN, actedAt = at(8, 0), doseQtyX10 = 10),
+                orphan
+            ),
+            now = at(23, 0),
+            zone = zone
+        )
+
+        assertEquals(listOf(HistoryStatus.ON_TIME, HistoryStatus.SKIPPED), items.map { it.status })
+        assertEquals(2, summarize(items).total)
     }
 
     @Test

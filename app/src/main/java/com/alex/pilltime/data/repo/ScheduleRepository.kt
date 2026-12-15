@@ -34,6 +34,11 @@ class ScheduleRepository(private val db: AppDatabase) {
 
     suspend fun save(schedule: Schedule): Long = scheduleDao.upsert(schedule)
 
+    /** 一次写入多条计划（一天多剂次），放在同一事务里避免只成功一半。 */
+    suspend fun saveAll(schedules: List<Schedule>): List<Long> = db.withTransaction {
+        schedules.map { scheduleDao.upsert(it) }
+    }
+
     suspend fun delete(id: Long) {
         scheduleDao.deleteById(id)
     }

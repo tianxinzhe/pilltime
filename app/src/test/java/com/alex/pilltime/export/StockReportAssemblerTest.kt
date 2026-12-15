@@ -29,12 +29,11 @@ class StockReportAssemblerTest {
     private val brufen = medicine(2, "布洛芬")
     private val metformin = medicine(3, "二甲双胍")
 
-    /** 测试用文案：只陈述剩余量、天数与状态，不含建议。 */
+    /** 测试用文案：只陈述剂量、每天消耗、剩余量、天数与状态，不含建议。 */
     private val texts = object : StockReportTextProvider {
-        override fun stockLine(remaining: String, days: String, status: String): String =
-            "$remaining · $days · $status"
-
         override fun stockDays(days: Int): String = "约 $days 天"
+
+        override fun stockLessThanOneDay(): String = "不足 1 天"
 
         override fun stockLongTerm(): String = "长期"
 
@@ -45,6 +44,12 @@ class StockReportAssemblerTest {
         override fun stockStatusEmpty(): String = "不足"
 
         override fun stockRemaining(qty: String): String = "剩余 $qty"
+
+        override fun stockDose(spec: String): String = "剂量 $spec"
+
+        override fun stockDaily(qty: String): String = "每天 $qty"
+
+        override fun stockNotSet(): String = "未设置"
 
         override fun stockQty(qtyX10: Int, doseUnit: String): String =
             "${qtyText(qtyX10)} $doseUnit"
@@ -59,11 +64,13 @@ class StockReportAssemblerTest {
         medicines: List<Medicine>,
         stock: Map<Long, Int>,
         days: Map<Long, Double>,
+        daily: Map<Long, Int> = emptyMap(),
         lowStockDaysThreshold: Int = threshold
     ): StockReportAssembly = assembleStockReport(
         medicines = medicines,
         stockX10ByMedicine = stock,
         daysByMedicine = days,
+        dailyX10ByMedicine = daily,
         lowStockDaysThreshold = lowStockDaysThreshold,
         texts = texts,
         today = today
@@ -81,15 +88,56 @@ class StockReportAssemblerTest {
         val result = assemble(
             medicines = listOf(aspirin),
             stock = mapOf(aspirin.id to 240),
-            days = mapOf(aspirin.id to 18.0)
+            days = mapOf(aspirin.id to 18.0),
+            daily = mapOf(aspirin.id to 20)
         )
 
         val row = (result as StockReportAssembly.Ready).data.rows.single()
 
+        // 药名与剂量分开：列表里各占一列，同名不同规格也能区分
         assertEquals("阿司匹林", row.name)
-        assertEquals("剩余 24 片 · 约 18 天 · 充足", row.summaryText)
+        assertEquals("剂量 100 mg", row.doseText)
+        assertEquals("每天 2 片", row.dailyText)
+        assertEquals("剩余 24 片", row.remainingText)
+        assertEquals("约 18 天", row.daysText)
+        assertEquals("充足", row.statusText)
+        assertEquals(
+            "剂量 100 mg · 每天 2 片 · 剩余 24 片 · 约 18 天 · 充足",
+            row.summaryText
+        )
         assertFalse(row.isLow)
         assertEquals(today, result.data.generatedAt)
+    }
+
+    @Test
+    fun `每天多次服药时按日均消耗展示`() {
+        val result = assemble(
+            medicines = listOf(aspirin),
+            stock = mapOf(aspirin.id to 100),
+            days = mapOf(aspirin.id to 2.5),
+            daily = mapOf(aspirin.id to 40)
+        )
+
+        val row = (result as StockReportAssembly.Ready).data.rows.single()
+
+        assertEquals("每天 4 片", row.dailyText)
+        assertEquals("剩余 10 片", row.remainingText)
+    }
+
+    @Test
+    fun `库存不足一天时单独表达`() {
+        val result = assemble(
+            medicines = listOf(aspirin),
+            stock = mapOf(aspirin.id to 10),
+            days = mapOf(aspirin.id to 0.5),
+            daily = mapOf(aspirin.id to 20)
+        )
+
+        val row = (result as StockReportAssembly.Ready).data.rows.single()
+
+        assertEquals("不足 1 天", row.daysText)
+        assertEquals("每天 2 片", row.dailyText)
+        assertTrue(row.isLow)
     }
 
     @Test
@@ -102,7 +150,8 @@ class StockReportAssemblerTest {
 
         val row = (result as StockReportAssembly.Ready).data.rows.single()
 
-        assertEquals("剩余 0 片 · 约 0 天 · 不足", row.summaryText)
+        assertEquals("剩余 0 片", row.remainingText)
+        assertEquals("不足", row.statusText)
         assertTrue(row.isLow)
     }
 
@@ -116,7 +165,8 @@ class StockReportAssemblerTest {
 
         val row = (result as StockReportAssembly.Ready).data.rows.single()
 
-        assertEquals("剩余 0 片 · 约 0 天 · 不足", row.summaryText)
+        assertEquals("剩余 0 片", row.remainingText)
+        assertEquals("不足", row.statusText)
         assertTrue(row.isLow)
     }
 
@@ -130,7 +180,8 @@ class StockReportAssemblerTest {
 
         val row = (result as StockReportAssembly.Ready).data.rows.single()
 
-        assertEquals("剩余 4 片 · 约 5 天 · 偏低", row.summaryText)
+        assertEquals("约 5 天", row.daysText)
+        assertEquals("偏低", row.statusText)
         assertTrue(row.isLow)
     }
 
@@ -144,7 +195,7 @@ class StockReportAssemblerTest {
 
         val row = (result as StockReportAssembly.Ready).data.rows.single()
 
-        assertTrue(row.summaryText, row.summaryText.contains("约 5 天"))
+        assertEquals("约 5 天", row.daysText)
     }
 
     @Test
@@ -159,14 +210,37 @@ class StockReportAssemblerTest {
         )
 
         val rows = (result as StockReportAssembly.Ready).data.rows
-        val byName = rows.associateBy { it.name }
 
-        // 无限大：无消耗，按长期
-        assertEquals("剩余 24 片 · 长期 · 充足", byName.getValue("阿司匹林").summaryText)
-        // 9000 天：超过直观上限，同样按长期
-        assertEquals("剩余 24 片 · 长期 · 充足", byName.getValue("布洛芬").summaryText)
-        // 完全没有天数数据：按长期
-        assertEquals("剩余 24 片 · 长期 · 充足", byName.getValue("二甲双胍").summaryText)
+        // 无限大：无消耗；9000 天：超过直观上限；没有天数数据：都按长期
+        assertTrue(rows.all { it.daysText == "长期" })
+        assertTrue(rows.all { it.statusText == "充足" })
+    }
+
+    @Test
+    fun `没有计划时每天消耗为零`() {
+        val result = assemble(
+            medicines = listOf(aspirin),
+            stock = mapOf(aspirin.id to 240),
+            days = mapOf(aspirin.id to Double.POSITIVE_INFINITY)
+        )
+
+        val row = (result as StockReportAssembly.Ready).data.rows.single()
+
+        assertEquals("每天 0 片", row.dailyText)
+    }
+
+    @Test
+    fun `规格缺失时剂量显示占位文案`() {
+        val noSpec = aspirin.copy(specValue = 0.0, specUnit = "")
+        val result = assemble(
+            medicines = listOf(noSpec),
+            stock = mapOf(noSpec.id to 240),
+            days = mapOf(noSpec.id to 18.0)
+        )
+
+        val row = (result as StockReportAssembly.Ready).data.rows.single()
+
+        assertEquals("剂量 未设置", row.doseText)
     }
 
     @Test

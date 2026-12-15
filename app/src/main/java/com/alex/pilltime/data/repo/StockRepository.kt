@@ -2,6 +2,7 @@ package com.alex.pilltime.data.repo
 
 import com.alex.pilltime.data.db.AppDatabase
 import com.alex.pilltime.data.entity.StockChange
+import com.alex.pilltime.domain.dailyConsumptionX10
 import com.alex.pilltime.domain.daysLeft
 import com.alex.pilltime.domain.model.StockReason
 import java.time.Instant
@@ -70,6 +71,16 @@ class StockRepository(private val db: AppDatabase) {
         val schedules = scheduleDao.getByMedicine(medicineId)
         val steps = schedules.associate { it.id to taperStepDao.getBySchedule(it.id) }
         return daysLeft(stockChangeDao.sumByMedicine(medicineId), schedules, today, 30, steps)
+    }
+
+    /** 日均消耗（x10），与 [remainingDays] 用同一个 30 天窗口，两者口径一致。 */
+    suspend fun dailyDoseX10(
+        medicineId: Long,
+        today: LocalDate = LocalDate.now()
+    ): Int {
+        val schedules = scheduleDao.getByMedicine(medicineId)
+        val steps = schedules.associate { it.id to taperStepDao.getBySchedule(it.id) }
+        return dailyConsumptionX10(schedules, today, 30, steps)
     }
 
 }

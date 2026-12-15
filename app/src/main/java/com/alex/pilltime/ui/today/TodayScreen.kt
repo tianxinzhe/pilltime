@@ -3,12 +3,18 @@ package com.alex.pilltime.ui.today
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.text.format.DateFormat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,18 +26,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -47,18 +56,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.domain.model.DoseStatus
+import com.alex.pilltime.ui.common.SectionCard
+import com.alex.pilltime.ui.common.SectionTitle
+import com.alex.pilltime.ui.profile.ActiveProfileChip
 import com.alex.pilltime.ui.text.appLocale
 import com.alex.pilltime.ui.text.formatDoseText
+import com.alex.pilltime.ui.theme.PillTimeTheme
+import com.alex.pilltime.ui.theme.doseStatusStyle
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -72,6 +94,8 @@ class AndroidTodayTextProvider(private val context: Context) : TodayTextProvider
     private val dateFormatter: DateTimeFormatter
         get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(context.appLocale())
+    private val weekdayFormatter: DateTimeFormatter
+        get() = DateTimeFormatter.ofPattern("EEE", context.appLocale())
     private val timeFormatter: DateTimeFormatter
         get() = DateTimeFormatter.ofPattern(
             if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
@@ -79,6 +103,8 @@ class AndroidTodayTextProvider(private val context: Context) : TodayTextProvider
         )
 
     override fun date(date: LocalDate): String = dateFormatter.format(date)
+
+    override fun weekday(date: LocalDate): String = weekdayFormatter.format(date)
 
     override fun time(time: LocalDateTime): String = timeFormatter.format(time)
 
@@ -93,6 +119,9 @@ class AndroidTodayTextProvider(private val context: Context) : TodayTextProvider
     override fun stockDays(days: Int): String =
         context.getString(R.string.today_stock_days, days)
 
+    override fun stockLessThanOneDay(): String =
+        context.getString(R.string.stock_days_less_than_one)
+
     override fun stockEmpty(): String = context.getString(R.string.today_stock_empty)
 }
 
@@ -100,10 +129,17 @@ private fun statusResId(status: DoseStatus): Int = when (status) {
     DoseStatus.DUE -> R.string.today_status_due
     DoseStatus.MISSED -> R.string.today_status_missed
     DoseStatus.TAKEN -> R.string.today_status_taken
-    DoseStatus.LATE -> R.string.today_status_late
     DoseStatus.SKIPPED -> R.string.today_status_skipped
     DoseStatus.UNCERTAIN -> R.string.today_status_uncertain
     DoseStatus.PENDING -> R.string.today_status_pending
+}
+
+private fun periodLabelRes(period: TodayPeriod): Int = when (period) {
+    TodayPeriod.MORNING -> R.string.today_period_morning
+    TodayPeriod.NOON -> R.string.today_period_noon
+    TodayPeriod.AFTERNOON -> R.string.today_period_afternoon
+    TodayPeriod.EVENING -> R.string.today_period_evening
+    TodayPeriod.BEDTIME -> R.string.today_period_bedtime
 }
 
 /** 首页入口：与 MainActivity 共用同一个 ViewModel 实例（Activity 作用域）。 */
@@ -111,6 +147,8 @@ private fun statusResId(status: DoseStatus): Int = when (status) {
 fun TodayRoute(
     onNavigateToMedicines: () -> Unit,
     onNavigateToSchedules: () -> Unit,
+    onNavigateToProfiles: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     viewModel: TodayViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -120,15 +158,24 @@ fun TodayRoute(
         onMarkTaken = viewModel::markTaken,
         onSkip = viewModel::skip,
         onUncertain = viewModel::uncertain,
-        onUndo = viewModel::undo,
+        onClear = viewModel::clear,
         onPrnTaken = viewModel::markPrnTaken,
         onResume = viewModel::resumeReminders,
         onNavigateToMedicines = onNavigateToMedicines,
-        onNavigateToSchedules = onNavigateToSchedules
+        onNavigateToSchedules = onNavigateToSchedules,
+        onNavigateToProfiles = onNavigateToProfiles,
+        onSelectDate = viewModel::selectDate,
+        onGoToToday = viewModel::goToToday,
+        onNavigateToSettings = onNavigateToSettings
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * 今日服药单。布局参照 Stitch 设计稿：顶部摘要卡（日期 + 进度环 + 图例），
+ * 下面按时段分组的服药卡片；待服用的条目直接在行内给"已服用"按钮，
+ * 点整行仍然弹出完整的操作面板（跳过 / 记不清 / 撤销）。
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TodayScreen(
     state: TodayUiState,
@@ -136,13 +183,16 @@ fun TodayScreen(
     onMarkTaken: (TodaySlotUi) -> Unit,
     onSkip: (TodaySlotUi) -> Unit,
     onUncertain: (TodaySlotUi) -> Unit,
-    onUndo: (Long) -> Unit,
+    onClear: (TodaySlotUi) -> Unit,
     onPrnTaken: (PrnUi) -> Unit,
     onResume: () -> Unit,
     onNavigateToMedicines: () -> Unit,
-    onNavigateToSchedules: () -> Unit
+    onNavigateToSchedules: () -> Unit,
+    onNavigateToProfiles: () -> Unit,
+    onSelectDate: (LocalDate) -> Unit,
+    onGoToToday: () -> Unit,
+    onNavigateToSettings: () -> Unit
 ) {
-    var sheetSlot by remember { mutableStateOf<TodaySlotUi?>(null) }
     var notDueExpanded by remember { mutableStateOf(true) }
 
     if (state.loading) {
@@ -152,21 +202,48 @@ fun TodayScreen(
         return
     }
 
+    val legend = state.legend()
+    // "全部已服用"只对待服用项生效，没有可确认的项时置灰，避免按了没反应
+    val hasDue = state.groups.any { group -> group.slots.any { it.status == DoseStatus.DUE } }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item(key = "header") { TodayHeader(state) }
-
-        if (state.exactAlarmDegraded) {
-            item(key = "banner_exact_alarm") {
-                AlertBanner(text = stringResource(R.string.today_alert_exact_alarm))
+        // 右上角固定一行：当前用药人；不在今天时左侧多一个「今天」返回。
+        // 行高固定，避免「今天」按钮出现/消失时把下面的日期条上下顶动。
+        item(key = "active_profile") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
+            ) {
+                if (!state.isToday) {
+                    TextButton(onClick = onGoToToday) {
+                        Text(text = stringResource(R.string.today_back_to_today))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+                ActiveProfileChip(onClick = onNavigateToProfiles)
             }
         }
-        if (state.notificationsDisabled) {
-            item(key = "banner_notifications") {
-                AlertBanner(text = stringResource(R.string.today_alert_notifications))
+        // 本周日期条：每格「周几 + 日号」，选中的填绿（与 Stitch 设计一致）
+        item(key = "day_strip") {
+            WeekStrip(
+                selected = state.selectedDate,
+                onSelect = onSelectDate
+            )
+        }
+        item(key = "summary") { TodaySummaryCard(state = state, legend = legend) }
+
+        // 权限类问题合并成一条轻量提示行，不再用两块大红底卡片占满屏幕；
+        // 点一下进设置页看具体哪项没授权
+        if (state.exactAlarmDegraded || state.notificationsDisabled) {
+            item(key = "reminder_notice") {
+                ReminderNoticeRow(onClick = onNavigateToSettings)
             }
         }
         if (state.paused) {
@@ -176,24 +253,28 @@ fun TodayScreen(
             item(key = "banner_missed") {
                 AlertBanner(
                     text = stringResource(R.string.today_missed_summary, state.missedSummary),
-                    container = MaterialTheme.colorScheme.surfaceVariant,
-                    content = MaterialTheme.colorScheme.onSurfaceVariant
+                    container = MaterialTheme.colorScheme.errorContainer,
+                    content = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
         }
 
-        item(key = "taken_all") {
-            Button(
-                onClick = onTakenAll,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.today_taken_all),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
+        if (state.groups.isNotEmpty() && !state.isFuture) {
+            item(key = "taken_all") {
+                Button(
+                    onClick = onTakenAll,
+                    enabled = hasDue,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.today_taken_all),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
 
@@ -216,7 +297,14 @@ fun TodayScreen(
             }
 
             else -> items(state.groups, key = { it.groupKey }) { group ->
-                GroupCard(group = group, onSlotClick = { sheetSlot = it })
+                GroupCard(
+                    group = group,
+                    allowActions = !state.isFuture,
+                    onMarkTaken = onMarkTaken,
+                    onSkip = onSkip,
+                    onUncertain = onUncertain,
+                    onClear = onClear
+                )
             }
         }
 
@@ -237,131 +325,380 @@ fun TodayScreen(
         }
     }
 
-    sheetSlot?.let { slot ->
-        SlotActionsSheet(
-            slot = slot,
-            onDismiss = { sheetSlot = null },
-            onMarkTaken = { onMarkTaken(it); sheetSlot = null },
-            onSkip = { onSkip(it); sheetSlot = null },
-            onUncertain = { onUncertain(it); sheetSlot = null },
-            onUndo = { onUndo(it); sheetSlot = null }
-        )
-    }
 }
 
+/**
+ * 本周日期条：每格「周几 + 日号」，选中的填绿、今天描边，点任意一天切到那一天。
+ * 布局与 Stitch 设计一致（水平滚动的 48dp 宽胶囊）；高度固定，不因选中日期变化而抳动版面。
+ */
 @Composable
-private fun TodayHeader(state: TodayUiState) {
-    Column {
-        Text(
-            text = state.dateText,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.today_progress, state.takenCount, state.totalCount),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun AlertBanner(
-    text: String,
-    container: Color = MaterialTheme.colorScheme.errorContainer,
-    content: Color = MaterialTheme.colorScheme.onErrorContainer,
-    action: (@Composable () -> Unit)? = null
+private fun WeekStrip(
+    selected: LocalDate,
+    onSelect: (LocalDate) -> Unit
 ) {
-    Surface(
-        color = container,
-        contentColor = content,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth()
+    val today = LocalDate.now()
+    // 周一为一周的第一天，与中文习惯和系统日历一致
+    val weekStart = selected.minusDays((selected.dayOfWeek.value - 1).toLong())
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        items(count = 7) { index ->
+            val date = weekStart.plusDays(index.toLong())
+            DayChip(
+                date = date,
+                selected = date == selected,
+                isToday = date == today,
+                onClick = { onSelect(date) }
+            )
+        }
+    }
+}
+
+/** 单个日期格：上边周几、下边日号；选中填绿，今天加描边。 */
+@Composable
+private fun DayChip(
+    date: LocalDate,
+    selected: Boolean,
+    isToday: Boolean,
+    onClick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) scheme.primary else scheme.surfaceContainerLow,
+        contentColor = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
+        shadowElevation = 1.dp,
+        border = if (isToday && !selected) BorderStroke(1.dp, scheme.primary) else null,
+        modifier = Modifier
+            .width(48.dp)
+            .height(64.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = stringResource(weekdayRes(date.dayOfWeek.value)),
+                style = MaterialTheme.typography.labelMedium
+            )
+            Text(
+                text = date.dayOfMonth.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+private fun weekdayRes(dayOfWeek: Int): Int = when (dayOfWeek) {
+    1 -> R.string.weekday_mon
+    2 -> R.string.weekday_tue
+    3 -> R.string.weekday_wed
+    4 -> R.string.weekday_thu
+    5 -> R.string.weekday_fri
+    6 -> R.string.weekday_sat
+    else -> R.string.weekday_sun
+}
+
+/** 摘要卡：日期、当天几次、进度环，以及各状态的计数图例。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TodaySummaryCard(state: TodayUiState, legend: TodayLegend) {
+    val scheme = MaterialTheme.colorScheme
+    SectionCard(shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = state.dateText,
+                    style = MaterialTheme.typography.headlineSmall
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = listOf(
+                        state.weekdayText,
+                        stringResource(
+                            if (state.isToday) R.string.today_total_count
+                            else R.string.today_total_count_selected,
+                            state.totalCount
+                        )
+                    ).filter { it.isNotEmpty() }.joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.width(16.dp))
+            ProgressRing(taken = legend.taken, total = state.totalCount)
+        }
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = scheme.surfaceContainerHigh)
+        Spacer(Modifier.height(12.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            LegendItem(color = scheme.primary, text = legendText(R.string.today_status_taken, legend.taken))
+            LegendItem(
+                color = doseStatusStyle(DoseStatus.DUE).accent,
+                text = legendText(R.string.today_status_due, legend.pending)
+            )
+            LegendItem(color = scheme.outline, text = legendText(R.string.today_status_skipped, legend.skipped))
+            // 只有真的出现时才显示，平时保持图例只有三项
+            if (legend.missed > 0) {
+                LegendItem(color = scheme.error, text = legendText(R.string.today_status_missed, legend.missed))
+            }
+            if (legend.uncertain > 0) {
+                LegendItem(color = scheme.tertiary, text = legendText(R.string.today_status_uncertain, legend.uncertain))
+            }
+        }
+    }
+}
+
+@Composable
+private fun legendText(labelRes: Int, count: Int): String = stringResource(labelRes) + " " + count
+
+@Composable
+private fun LegendItem(color: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+/** 圆环进度：已服用 / 总数，数字放在环中间，进度变化时有 600ms 的过渡。 */
+@Composable
+private fun ProgressRing(taken: Int, total: Int) {
+    val scheme = MaterialTheme.colorScheme
+    val trackColor = scheme.surfaceContainerHighest
+    val progressColor = scheme.primary
+    val target = if (total <= 0) 0f else taken.toFloat() / total
+    val progress by animateFloatAsState(
+        targetValue = target,
+        animationSpec = tween(durationMillis = 600),
+        label = "ringProgress"
+    )
+    val description = stringResource(R.string.today_progress, taken, total)
+    Box(
+        modifier = Modifier
+            .size(76.dp)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokeWidth = 8.dp.toPx()
+            val inset = strokeWidth / 2
+            val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+            drawArc(
+                color = trackColor,
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokeWidth)
+            )
+            drawArc(
+                color = progressColor,
+                startAngle = -90f,
+                sweepAngle = 360f * progress,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+        }
+        Text(
+            text = "$taken/$total",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = progressColor
+        )
+    }
+}
+
+/** 分组卡：左上时段、右上时刻，下面是这个时刻的所有药。 */
+@Composable
+private fun GroupCard(
+    group: TodayGroupUi,
+    allowActions: Boolean,
+    onMarkTaken: (TodaySlotUi) -> Unit,
+    onSkip: (TodaySlotUi) -> Unit,
+    onUncertain: (TodaySlotUi) -> Unit,
+    onClear: (TodaySlotUi) -> Unit
+) {
+    SectionCard {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Filled.Warning,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(8.dp))
             Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
+                text = stringResource(periodLabelRes(group.period)),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
             )
-            action?.invoke()
-        }
-    }
-}
-
-@Composable
-private fun PausedBanner(onResume: () -> Unit) {
-    AlertBanner(
-        text = stringResource(R.string.today_alert_paused),
-        container = MaterialTheme.colorScheme.secondaryContainer,
-        content = MaterialTheme.colorScheme.onSecondaryContainer
-    ) {
-        TextButton(onClick = onResume) {
-            Text(stringResource(R.string.today_action_resume))
-        }
-    }
-}
-
-@Composable
-private fun GroupCard(group: TodayGroupUi, onSlotClick: (TodaySlotUi) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
-        ) {
+            Spacer(Modifier.weight(1f))
             Text(
                 text = group.timeText,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
-            for (slot in group.slots) {
-                SlotRow(slot = slot, onClick = { onSlotClick(slot) })
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
+        for ((index, slot) in group.slots.withIndex()) {
+            if (index > 0) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
             }
+            SlotRow(
+                slot = slot,
+                allowActions = allowActions,
+                onMarkTaken = onMarkTaken,
+                onSkip = onSkip,
+                onUncertain = onUncertain,
+                onClear = onClear
+            )
         }
     }
 }
 
+/**
+ * 一条服药记录：上方是药品与当前状态，可操作时下方直接列出四个状态选项。
+ * 选项全部可见，不用再记忆“长按/点开才知道有哪些选择”。
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SlotRow(slot: TodaySlotUi, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        MedicineThumb(slot = slot)
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = slot.medicineName, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = slot.doseText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            slot.stockText?.let { stock ->
+private fun SlotRow(
+    slot: TodaySlotUi,
+    allowActions: Boolean,
+    onMarkTaken: (TodaySlotUi) -> Unit,
+    onSkip: (TodaySlotUi) -> Unit,
+    onUncertain: (TodaySlotUi) -> Unit,
+    onClear: (TodaySlotUi) -> Unit
+) {
+    Column(modifier = Modifier.padding(vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MedicineThumb(slot = slot)
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = slot.medicineName, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = stock,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (slot.lowStock) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    text = slot.doseText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                slot.stockText?.let { stock ->
+                    Text(
+                        text = stock,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (slot.lowStock) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
             }
+            Spacer(Modifier.width(8.dp))
+            // 右上角始终显示当前状态，一眼就能看到这次服了没有
+            StatusChip(slot = slot)
         }
-        Spacer(Modifier.width(8.dp))
-        StatusChip(slot = slot)
+        // 计划已删的记录只剩展示价值，改状态无处可写，就不摆一排点了没反应的按钮
+        if (allowActions && slot.actionable) {
+            Spacer(Modifier.height(10.dp))
+            StatusSelector(
+                slot = slot,
+                onMarkTaken = onMarkTaken,
+                onSkip = onSkip,
+                onUncertain = onUncertain,
+                onClear = onClear
+            )
+        }
+    }
+}
+
+/** 四个可行状态一字排开，当前状态高亮；窄屏或长语言下自动换行。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StatusSelector(
+    slot: TodaySlotUi,
+    onMarkTaken: (TodaySlotUi) -> Unit,
+    onSkip: (TodaySlotUi) -> Unit,
+    onUncertain: (TodaySlotUi) -> Unit,
+    onClear: (TodaySlotUi) -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        StatusOption(
+            label = stringResource(R.string.notification_action_taken),
+            selected = slot.status == DoseStatus.TAKEN,
+            selectedContainer = scheme.primary,
+            selectedContent = scheme.onPrimary,
+            onClick = { onMarkTaken(slot) }
+        )
+        StatusOption(
+            label = stringResource(R.string.notification_action_skip),
+            selected = slot.status == DoseStatus.SKIPPED,
+            selectedContainer = scheme.outline,
+            selectedContent = scheme.surface,
+            onClick = { onSkip(slot) }
+        )
+        StatusOption(
+            label = stringResource(R.string.today_action_uncertain),
+            selected = slot.status == DoseStatus.UNCERTAIN,
+            selectedContainer = scheme.tertiary,
+            selectedContent = scheme.onTertiary,
+            onClick = { onUncertain(slot) }
+        )
+        StatusOption(
+            label = stringResource(R.string.today_status_not_taken),
+            // 没有记录（待服用/未确认）就是“未服药”
+            selected = slot.logId == null,
+            selectedContainer = scheme.surfaceContainerHighest,
+            selectedContent = scheme.onSurfaceVariant,
+            onClick = { if (slot.logId != null) onClear(slot) }
+        )
+    }
+}
+
+/** 单个状态选项：选中填色，未选中描边；视觉上做小，触控区仍由 Surface 自动括到 48dp。 */
+@Composable
+private fun StatusOption(
+    label: String,
+    selected: Boolean,
+    selectedContainer: Color,
+    selectedContent: Color,
+    onClick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        color = if (selected) selectedContainer else scheme.surfaceContainerLowest,
+        contentColor = if (selected) selectedContent else scheme.onSurfaceVariant,
+        border = if (selected) null else BorderStroke(1.dp, scheme.outlineVariant),
+        modifier = Modifier.heightIn(min = 34.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+        )
     }
 }
 
@@ -396,15 +733,16 @@ private fun MedicineThumb(slot: TodaySlotUi) {
     }
 }
 
+/** 状态 chip：配色见 [doseStatusStyle]，已跳过是描边样式。 */
 @Composable
 private fun StatusChip(slot: TodaySlotUi) {
-    val scheme = MaterialTheme.colorScheme
-    val (container, content) = when (slot.status) {
-        DoseStatus.DUE -> scheme.primary to scheme.onPrimary
-        DoseStatus.MISSED -> scheme.errorContainer to scheme.onErrorContainer
-        else -> scheme.surfaceVariant to scheme.onSurfaceVariant
-    }
-    Surface(color = container, contentColor = content, shape = RoundedCornerShape(50)) {
+    val style = doseStatusStyle(slot.status)
+    Surface(
+        color = style.container,
+        contentColor = style.content,
+        shape = RoundedCornerShape(10.dp),
+        border = style.border?.let { BorderStroke(1.dp, it) }
+    ) {
         Text(
             text = slot.statusText,
             style = MaterialTheme.typography.labelMedium,
@@ -415,44 +753,50 @@ private fun StatusChip(slot: TodaySlotUi) {
 
 @Composable
 private fun PrnSection(items: List<PrnUi>, onTake: (PrnUi) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
-            Text(
-                text = stringResource(R.string.today_prn_section),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
-            for (item in items) {
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = item.medicineName, style = MaterialTheme.typography.bodyLarge)
+    SectionCard {
+        SectionTitle(text = stringResource(R.string.today_prn_section))
+        for ((index, item) in items.withIndex()) {
+            if (index > 0) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = item.medicineName, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = item.doseText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    // 每日上限只做提示，按钮始终可点，不拦截确认
+                    val max = item.maxPerDay
+                    if (max != null && item.takenCount >= max) {
                         Text(
-                            text = item.doseText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(
+                                R.string.today_prn_taken_limit,
+                                item.takenCount,
+                                max
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
                         )
-                        // 每日上限只做提示，按钮始终可点，不拦截确认
-                        val max = item.maxPerDay
-                        if (max != null && item.takenCount >= max) {
-                            Text(
-                                text = stringResource(
-                                    R.string.today_prn_taken_limit,
-                                    item.takenCount,
-                                    max
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        onClick = { onTake(item) },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(stringResource(R.string.today_prn_take_now))
-                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = { onTake(item) },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.today_prn_take_now),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
             }
         }
@@ -461,32 +805,20 @@ private fun PrnSection(items: List<PrnUi>, onTake: (PrnUi) -> Unit) {
 
 @Composable
 private fun NotDueSection(items: List<NotDueUi>, expanded: Boolean, onToggle: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onToggle)
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.today_not_due_section),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f)
-                )
-                Icon(
-                    imageVector = if (expanded) {
-                        Icons.Filled.KeyboardArrowUp
-                    } else {
-                        Icons.Filled.KeyboardArrowDown
-                    },
-                    contentDescription = stringResource(R.string.cd_not_due_toggle)
-                )
-            }
-            if (expanded) {
-                for (item in items) {
-                    Spacer(Modifier.height(8.dp))
+    SectionCard {
+        SectionTitle(text = stringResource(R.string.today_not_due_section), onClick = onToggle) {
+            Icon(
+                imageVector = if (expanded) {
+                    Icons.Filled.KeyboardArrowUp
+                } else {
+                    Icons.Filled.KeyboardArrowDown
+                },
+                contentDescription = stringResource(R.string.cd_not_due_toggle)
+            )
+        }
+        if (expanded) {
+            for (item in items) {
+                Column(modifier = Modifier.padding(top = 8.dp)) {
                     Text(text = item.medicineName, style = MaterialTheme.typography.bodyLarge)
                     Text(
                         text = item.nextDateText,
@@ -499,90 +831,231 @@ private fun NotDueSection(items: List<NotDueUi>, expanded: Boolean, onToggle: ()
     }
 }
 
+/** 提醒权限提示：一行轻量条目，点一下去设置页看具体缺哪项。 */
+@Composable
+private fun ReminderNoticeRow(onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = scheme.surfaceContainerLow,
+        contentColor = scheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Warning,
+                contentDescription = null,
+                tint = Color(0xFFD97706),
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.today_notice_check_reminders),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AlertBanner(
+    text: String,
+    container: Color = MaterialTheme.colorScheme.errorContainer,
+    content: Color = MaterialTheme.colorScheme.onErrorContainer,
+    action: (@Composable () -> Unit)? = null
+) {
+    Surface(
+        color = container,
+        contentColor = content,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Warning,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f)
+            )
+            action?.invoke()
+        }
+    }
+}
+
+@Composable
+private fun PausedBanner(onResume: () -> Unit) {
+    AlertBanner(
+        text = stringResource(R.string.today_alert_paused),
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        content = MaterialTheme.colorScheme.onSecondaryContainer
+    ) {
+        TextButton(onClick = onResume) {
+            Text(stringResource(R.string.today_action_resume))
+        }
+    }
+}
+
 /** 通用空态：一行标题 + 一个引导按钮，标题与按钮文案由调用方决定。 */
 @Composable
 private fun EmptyState(title: Int, action: Int, onAction: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = stringResource(title),
-            style = MaterialTheme.typography.titleMedium
-        )
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = onAction,
-            modifier = Modifier.heightIn(min = 48.dp)
-        ) {
-            Text(text = stringResource(action))
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SlotActionsSheet(
-    slot: TodaySlotUi,
-    onDismiss: () -> Unit,
-    onMarkTaken: (TodaySlotUi) -> Unit,
-    onSkip: (TodaySlotUi) -> Unit,
-    onUncertain: (TodaySlotUi) -> Unit,
-    onUndo: (Long) -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState()
-    ) {
+    SectionCard(contentPadding = PaddingValues(vertical = 32.dp)) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = stringResource(
-                    R.string.today_sheet_title,
-                    slot.medicineName,
-                    slot.doseText
-                ),
-                style = MaterialTheme.typography.titleMedium
+                text = stringResource(title),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(8.dp))
-            SheetAction(stringResource(R.string.notification_action_taken)) { onMarkTaken(slot) }
-            SheetAction(stringResource(R.string.notification_action_skip)) { onSkip(slot) }
-            SheetAction(stringResource(R.string.today_action_uncertain)) { onUncertain(slot) }
-            val logId = slot.logId
-            if (slot.canUndo && logId != null) {
-                SheetAction(stringResource(R.string.today_action_undo)) { onUndo(logId) }
-            }
-            Spacer(Modifier.height(4.dp))
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = onAction,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(text = stringResource(R.string.common_cancel))
+                Text(
+                    text = stringResource(action),
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
     }
 }
 
+private fun previewSlot(name: String, dose: String, status: DoseStatus, statusText: String) =
+    TodaySlotUi(
+        scheduleId = 1,
+        medicineId = 1,
+        medicineName = name,
+        doseText = dose,
+        status = status,
+        statusText = statusText,
+        canUndo = false,
+        logId = null,
+        thumbPath = null,
+        stockText = null,
+        lowStock = false,
+        imagePath = null,
+        plannedAt = Instant.EPOCH
+    )
+
+/** 预览：四种状态各占一个时段，检查卡片、chip 与行内按钮的布局。 */
+@Preview(showBackground = true, heightDp = 1000, locale = "zh-rCN")
 @Composable
-private fun SheetAction(text: String, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.fillMaxWidth()
+private fun TodayScreenPreview() {
+    PillTimeTheme {
+        TodayScreen(
+            state = TodayUiState(
+                loading = false,
+                dateText = "2026年12月8日",
+                weekdayText = "周二",
+                totalCount = 5,
+                takenCount = 1,
+                groups = listOf(
+                    TodayGroupUi(
+                        "morning", "08:00", TodayPeriod.MORNING,
+                        listOf(previewSlot("二甲双胍缓释片", "0.5g × 1 片", DoseStatus.TAKEN, "已服用"))
+                    ),
+                    TodayGroupUi(
+                        "noon", "12:00", TodayPeriod.NOON,
+                        listOf(
+                            previewSlot("二甲双胍缓释片", "0.5g × 1 片", DoseStatus.DUE, "待服用"),
+                            previewSlot("氨氯地平片", "5mg × 1 片", DoseStatus.DUE, "待服用")
+                        )
+                    ),
+                    TodayGroupUi(
+                        "evening", "18:00", TodayPeriod.EVENING,
+                        listOf(previewSlot("阿托伐他汀钙片", "20mg × 1 片", DoseStatus.PENDING, "待确认"))
+                    ),
+                    TodayGroupUi(
+                        "bedtime", "21:30", TodayPeriod.BEDTIME,
+                        listOf(previewSlot("二甲双胍缓释片", "0.5g × 1 片", DoseStatus.SKIPPED, "已跳过"))
+                    )
+                ),
+                hasAnyMedicine = true,
+                hasAnyPlan = true
+            ),
+            onTakenAll = {},
+            onMarkTaken = {},
+            onSkip = {},
+            onUncertain = {},
+            onClear = {},
+            onPrnTaken = {},
+            onResume = {},
+            onNavigateToMedicines = {},
+            onNavigateToSchedules = {},
+            onNavigateToProfiles = {},
+            onSelectDate = {},
+            onGoToToday = {},
+            onNavigateToSettings = {}
+        )
+    }
+}
+
+/** 深色模式预览：重点看琥珀色待服用 chip 与描边 chip 在深色底上是否清楚。 */
+@Preview(showBackground = true, heightDp = 1000, locale = "zh-rCN")
+@Composable
+private fun TodayScreenDarkPreview() {
+    PillTimeTheme(darkTheme = true) {
+        TodayScreen(
+            state = TodayUiState(
+                loading = false,
+                dateText = "2026年12月8日",
+                weekdayText = "周二",
+                totalCount = 3,
+                takenCount = 2,
+                groups = listOf(
+                    TodayGroupUi(
+                        "morning", "08:00", TodayPeriod.MORNING,
+                        listOf(previewSlot("二甲双胍缓释片", "0.5g × 1 片", DoseStatus.TAKEN, "已服用"))
+                    ),
+                    TodayGroupUi(
+                        "noon", "12:00", TodayPeriod.NOON,
+                        listOf(
+                            previewSlot("氨氯地平片", "5mg × 1 片", DoseStatus.DUE, "待服用"),
+                            previewSlot("阿托伐他汀钙片", "20mg × 1 片", DoseStatus.MISSED, "未确认")
+                        )
+                    ),
+                    TodayGroupUi(
+                        "bedtime", "21:30", TodayPeriod.BEDTIME,
+                        listOf(previewSlot("二甲双胍缓释片", "0.5g × 1 片", DoseStatus.SKIPPED, "已跳过"))
+                    )
+                ),
+                hasAnyMedicine = true,
+                hasAnyPlan = true
+            ),
+            onTakenAll = {},
+            onMarkTaken = {},
+            onSkip = {},
+            onUncertain = {},
+            onClear = {},
+            onPrnTaken = {},
+            onResume = {},
+            onNavigateToMedicines = {},
+            onNavigateToSchedules = {},
+            onNavigateToProfiles = {},
+            onSelectDate = {},
+            onGoToToday = {},
+            onNavigateToSettings = {}
         )
     }
 }

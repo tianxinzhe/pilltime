@@ -17,7 +17,7 @@ fun windowEnd(plannedAt: Instant, lateMinutes: Int): Instant =
 
 /**
  * 判定一次服药状态。
- * 有 actedAt：不晚于窗口终点 → TAKEN（含提前与两端边界），晚于终点 → LATE。
+ * 有 actedAt：晚于窗口终点也算 TAKEN（不再单列「延迟服用」），延迟分钟数仍记录。
  * 无 actedAt：now 未到窗口终点 → DUE，否则 MISSED。
  */
 fun judgeDose(
@@ -35,12 +35,7 @@ fun judgeDose(
         )
     }
     val delayMinutes = Duration.between(plannedAt, actedAt).toMinutes().toInt()
-    val status = if (actedAt.isAfter(windowEnd(plannedAt, lateMinutes))) {
-        DoseStatus.LATE
-    } else {
-        DoseStatus.TAKEN
-    }
-    return DoseDecision(status, delayMinutes)
+    return DoseDecision(DoseStatus.TAKEN, delayMinutes)
 }
 
 /** 撤销窗口：默认 5 分钟内（含边界）。 */

@@ -76,4 +76,42 @@ class StockCalcTest {
         assertFalse(isLowStock(Double.POSITIVE_INFINITY, thresholdDays = 7))
         assertFalse(isLowStock(7.0, thresholdDays = 7))
     }
+
+    @Test
+    fun `每天三次每次一片时按三次计入日消耗`() {
+        val schedules = listOf(
+            schedule(doseQtyX10 = 10, id = 1),
+            schedule(doseQtyX10 = 10, id = 2),
+            schedule(doseQtyX10 = 10, id = 3)
+        )
+
+        // 30 天 × 3 次 × 1 片 = 90 片
+        assertEquals(900, futureConsumptionX10(schedules, today, days = 30))
+        // 库存 30 片 ÷ 每天 3 片 = 10 天
+        assertEquals(10.0, daysLeft(300, schedules, today), 1e-9)
+        // 库存 1 片 ÷ 每天 3 片 ≈ 0.33 天
+        assertEquals(1.0 / 3.0, daysLeft(10, schedules, today), 1e-9)
+    }
+
+    @Test
+    fun `每天两次每次半片时按半片计入日消耗`() {
+        val schedules = listOf(
+            schedule(doseQtyX10 = 5, id = 1),
+            schedule(doseQtyX10 = 5, id = 2)
+        )
+
+        // 每天 1 片，库存 3 片 = 3 天
+        assertEquals(3.0, daysLeft(30, schedules, today), 1e-9)
+        // 库存半片：0.5 天
+        assertEquals(0.5, daysLeft(5, schedules, today), 1e-9)
+    }
+
+    @Test
+    fun `停用的计划不计入消耗`() {
+        val active = schedule(doseQtyX10 = 10, id = 1)
+        val disabled = schedule(doseQtyX10 = 10, id = 2).copy(enabled = false)
+
+        assertEquals(300, futureConsumptionX10(listOf(active, disabled), today, days = 30))
+        assertEquals(30.0, daysLeft(300, listOf(active, disabled), today), 1e-9)
+    }
 }

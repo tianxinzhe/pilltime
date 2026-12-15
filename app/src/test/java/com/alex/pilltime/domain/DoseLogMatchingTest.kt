@@ -75,7 +75,7 @@ class DoseLogMatchingTest {
     @Test
     fun `同一天有多条记录时 精确时刻优先`() {
         val slot = schedule(8).toSlot(date, MealTimes.DEFAULT, zone = zone)!!
-        val old = log(7, 30, DoseStatus.LATE, id = 1)
+        val old = log(7, 30, DoseStatus.TAKEN, id = 1)
         val exact = log(8, 0, DoseStatus.TAKEN, id = 2)
 
         val matched = DoseLogMatcher(listOf(old, exact), zone).find(slot)

@@ -110,7 +110,6 @@ fun pendingGroups(
 ): List<SlotGroup> {
     val settledStatuses = setOf(
         DoseStatus.TAKEN,
-        DoseStatus.LATE,
         DoseStatus.SKIPPED,
         DoseStatus.UNCERTAIN
     )

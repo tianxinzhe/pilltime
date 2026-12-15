@@ -32,10 +32,8 @@ class ScheduleDraftMapperTest {
         prnMaxPerDayText: String = ""
     ) = ScheduleForm(
         anchorType = anchorType,
-        clockHour = 8,
-        clockMinute = 0,
-        mealType = mealType,
-        offsetMinText = offsetMinText,
+        mealPlans = rowsOf(mealType to offsetMinText),
+        timePlans = listOf(TimePlanDraft(clockHour = 8, clockMinute = 0)),
         recurrence = recurrence,
         everyNDaysText = everyNDaysText,
         weekdays = weekdays,
@@ -49,6 +47,13 @@ class ScheduleDraftMapperTest {
         isPrn = isPrn,
         prnMaxPerDayText = prnMaxPerDayText
     )
+
+    /** 只有 pairs 里列出的餐次被勾选，其余关闭。 */
+    private fun rowsOf(vararg pairs: Pair<MealType, String>): List<MealPlanDraft> =
+        defaultMealRows().map { row ->
+            val match = pairs.firstOrNull { it.first == row.meal }
+            if (match == null) row.copy(enabled = false) else row.copy(enabled = true, offsetMinText = match.second)
+        }
 
     @Test
     fun `剂量文本转 x10 整数 保留一位小数`() {
@@ -239,5 +244,115 @@ class ScheduleDraftMapperTest {
         )
         assertNull(result.schedule)
         assertTrue(result.errors.contains(ScheduleFormError.END_DATE_INVALID))
+    }
+
+    @Test
+    fun `勾选多个餐次时生成多条计划且偏移各自独立`() {
+        val result = draftToSchedules(
+            form = form(anchorType = AnchorType.MEAL).copy(
+                mealPlans = rowsOf(MealType.BREAKFAST to "-30", MealType.LUNCH to "20")
+            ),
+            medicineId = 7L,
+            splittable = true
+        )
+        assertTrue(result.errors.isEmpty())
+        assertEquals(2, result.schedules.size)
+
+        val breakfast = result.schedules[0]
+        val lunch = result.schedules[1]
+        assertEquals(MealType.BREAKFAST, breakfast.mealType)
+        assertEquals(-30, breakfast.offsetMin)
+        assertEquals(MealType.LUNCH, lunch.mealType)
+        assertEquals(20, lunch.offsetMin)
+
+        // 其余字段完全共享
+        result.schedules.forEach { schedule ->
+            assertEquals(7L, schedule.medicineId)
+            assertEquals(10, schedule.doseQtyX10)
+            assertEquals(startDate, schedule.startDate)
+            assertEquals(30, schedule.earlyMinutes)
+            assertEquals(60, schedule.lateMinutes)
+            assertEquals(0L, schedule.id)
+        }
+    }
+
+    @Test
+    fun `多条计划的产出顺序按餐次顺序`() {
+        val result = draftToSchedules(
+            form = form(anchorType = AnchorType.MEAL).copy(
+                mealPlans = rowsOf(
+                    MealType.BEDTIME to "-30",
+                    MealType.BREAKFAST to "0",
+                    MealType.DINNER to "15"
+                )
+            ),
+            medicineId = 1L,
+            splittable = true
+        )
+        assertEquals(
+            listOf(MealType.BREAKFAST, MealType.DINNER, MealType.BEDTIME),
+            result.schedules.map { it.mealType }
+        )
+    }
+
+    @Test
+    fun `固定时刻多行生成多条计划 重复时刻自动去重`() {
+        val twoRows = form(anchorType = AnchorType.CLOCK).copy(
+            timePlans = listOf(TimePlanDraft(8, 0), TimePlanDraft(20, 30))
+        )
+        val result = draftToSchedules(twoRows, medicineId = 1L, splittable = true)
+        assertEquals(2, result.schedules.size)
+        assertEquals(listOf(8, 20), result.schedules.map { it.clockHour })
+        assertEquals(listOf(0, 30), result.schedules.map { it.clockMinute })
+        assertTrue(result.schedules.all { it.mealType == null && it.offsetMin == 0 })
+
+        val duplicated = twoRows.copy(
+            timePlans = listOf(TimePlanDraft(8, 0), TimePlanDraft(8, 0))
+        )
+        assertEquals(1, draftToSchedules(duplicated, 1L, true).schedules.size)
+    }
+
+    @Test
+    fun `勾选集合为空时兜底早饭`() {
+        val empty = form(anchorType = AnchorType.MEAL).copy(
+            mealPlans = defaultMealRows().map { it.copy(enabled = false) }
+        )
+        val result = draftToSchedules(empty, medicineId = 1L, splittable = true)
+        assertEquals(1, result.schedules.size)
+        assertEquals(MealType.BREAKFAST, result.schedules.single().mealType)
+    }
+
+    @Test
+    fun `某行偏移非法时整体失败`() {
+        val result = draftToSchedules(
+            form = form(anchorType = AnchorType.MEAL).copy(
+                mealPlans = rowsOf(MealType.BREAKFAST to "0", MealType.LUNCH to "abc")
+            ),
+            medicineId = 1L,
+            splittable = true
+        )
+        assertTrue(result.schedules.isEmpty())
+        assertTrue(result.errors.contains(ScheduleFormError.OFFSET_INVALID))
+    }
+
+    @Test
+    fun `编辑态往返不丢餐次与偏移`() {
+        val schedule = draftToSchedule(
+            form = form(anchorType = AnchorType.MEAL).copy(
+                mealPlans = rowsOf(MealType.DINNER to "-45")
+            ),
+            medicineId = 1L,
+            splittable = true
+        ).schedule!!
+
+        val draft = scheduleToDraft(schedule)
+        assertEquals(1, draft.enabledMealPlans.size)
+        assertEquals(MealType.DINNER, draft.enabledMealPlans.single().meal)
+        assertEquals("-45", draft.enabledMealPlans.single().offsetMinText)
+        assertFalse(draft.hasMultipleSlots)
+
+        val roundTrip = draftToSchedule(draft, 1L, true).schedule!!
+        assertEquals(schedule.mealType, roundTrip.mealType)
+        assertEquals(schedule.offsetMin, roundTrip.offsetMin)
     }
 }

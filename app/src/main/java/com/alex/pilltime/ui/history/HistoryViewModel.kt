@@ -8,6 +8,8 @@ import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.buildDaySlots
+import com.alex.pilltime.domain.displayName
+import com.alex.pilltime.domain.model.DoseStatus
 import com.alex.pilltime.ui.history.HistoryStatus.UNCONFIRMED
 import java.time.Instant
 import java.time.LocalDate
@@ -84,7 +86,8 @@ class HistoryViewModel : ViewModel() {
             // 近 N 天含今天，因此回看 N - 1 天
             val from = today.minusDays(days.toLong() - 1)
             combine(
-                medicineRepository.observeMedicines(settings.activeProfileId),
+                // 含已软删除的药品：删掉的药在历史里依旧要能显示药名与剂量单位
+                medicineRepository.observeMedicinesIncludingDeleted(settings.activeProfileId),
                 scheduleRepository.observeSchedules(settings.activeProfileId),
                 doseRepository.observeRange(from, today, zone),
                 // 饭点按当前档案取，切换档案后自动跟随
@@ -120,7 +123,8 @@ class HistoryViewModel : ViewModel() {
         if (row.status != UNCONFIRMED) return
         viewModelScope.launch {
             val schedule = scheduleRepository.getById(row.scheduleId) ?: return@launch
-            doseRepository.markTaken(schedule, row.plannedAt, certain = false)
+            // 补记可覆盖已有状态（例如原本跳过、事后确认吃过了）
+            doseRepository.setStatus(schedule, row.plannedAt, DoseStatus.TAKEN, certain = false)
         }
     }
 
@@ -129,7 +133,7 @@ class HistoryViewModel : ViewModel() {
         if (row.status != UNCONFIRMED) return
         viewModelScope.launch {
             val schedule = scheduleRepository.getById(row.scheduleId) ?: return@launch
-            doseRepository.markUncertain(schedule, row.plannedAt)
+            doseRepository.setStatus(schedule, row.plannedAt, DoseStatus.UNCERTAIN)
         }
     }
 
@@ -148,7 +152,7 @@ class HistoryViewModel : ViewModel() {
         var date = from
         while (!date.isAfter(today)) {
             val slots = buildDaySlots(date, enabledSchedules, taperSteps, source.meals, zone)
-            items += mergeDayRecords(date, slots, source.logs, now)
+            items += mergeDayRecords(date, slots, source.logs, now, zone)
             date = date.plusDays(1)
         }
 
@@ -177,8 +181,13 @@ class HistoryViewModel : ViewModel() {
             scheduleId = scheduleId,
             plannedAt = plannedAt,
             timeText = texts.time(plannedAt),
-            medicineName = medicine?.name.orEmpty(),
-            doseText = texts.dose(doseQtyX10, medicine?.doseUnit.orEmpty()),
+            medicineName = medicine?.displayName().orEmpty(),
+            // 老记录没有剂量快照时显示占位，不能画成「0 片」
+            doseText = if (doseQtyX10 > 0) {
+                texts.dose(doseQtyX10, medicine?.doseUnit.orEmpty())
+            } else {
+                DOSE_UNKNOWN_TEXT
+            },
             status = status,
             statusText = texts.status(status),
             delayText = delayMinutes?.let { texts.late(it) },

@@ -6,6 +6,8 @@ import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
 import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.buildDaySlots
+import com.alex.pilltime.domain.displayName
+import com.alex.pilltime.ui.history.DOSE_UNKNOWN_TEXT
 import com.alex.pilltime.ui.history.HistoryDayItem
 import com.alex.pilltime.ui.history.HistoryStatus
 import com.alex.pilltime.ui.history.mergeDayRecords
@@ -55,7 +57,9 @@ data class ReportData(
     val medicines: List<ReportMedicine>,
     val counts: ReportCounts,
     val days: List<ReportDay>,
-    val anomalies: List<String>
+    val anomalies: List<String>,
+    /** 用药人档案名；空串表示不画这一行。 */
+    val profileName: String = ""
 )
 
 /** 时段划分，仅用于生成事实性的未确认提示。 */
@@ -96,18 +100,21 @@ fun assembleReport(
     logs: List<DoseLog>,
     stockX10ByMedicine: Map<Long, Int>,
     texts: ReportTextProvider,
-    now: Instant
+    now: Instant,
+    /** 解析药名的药品全集（含已软删除），默认与 [medicines] 相同。 */
+    medicinesForNameLookup: List<Medicine> = medicines
 ): ReportAssembly {
     val days = if (rangeDays > 0) rangeDays else 1
     val from = today.minusDays(days.toLong() - 1)
     val enabledSchedules = schedules.filter { it.enabled }
-    val medicinesById = medicines.associateBy { it.id }
+    // 药品列表只列在用的药；历史行的药名则要含已删除的，否则旧记录会变成空白
+    val medicinesById = medicinesForNameLookup.associateBy { it.id }
 
     val items = mutableListOf<HistoryDayItem>()
     var date = from
     while (!date.isAfter(today)) {
         val slots = buildDaySlots(date, enabledSchedules, taperSteps, meals, zone)
-        items += mergeDayRecords(date, slots, logs, now)
+        items += mergeDayRecords(date, slots, logs, now, zone)
         date = date.plusDays(1)
     }
 
@@ -126,8 +133,13 @@ fun assembleReport(
                         timeText = texts.timeText(
                             item.plannedAt.atZone(zone).toLocalTime()
                         ),
-                        medicineName = medicine?.name.orEmpty(),
-                        doseText = texts.doseText(item.doseQtyX10, medicine?.doseUnit.orEmpty()),
+                        medicineName = medicine?.displayName().orEmpty(),
+                        // 老记录没有剂量快照时显示占位，不能画成「0 片」
+                        doseText = if (item.doseQtyX10 > 0) {
+                            texts.doseText(item.doseQtyX10, medicine?.doseUnit.orEmpty())
+                        } else {
+                            DOSE_UNKNOWN_TEXT
+                        },
                         statusText = texts.statusText(item.status)
                     )
                 }
@@ -175,7 +187,7 @@ private fun buildReportMedicines(
         ?.let { texts.remaining(texts.doseText(it, medicine.doseUnit)) }
 
     ReportMedicine(
-        name = medicine.name,
+        name = medicine.displayName(),
         ruleText = rules.joinToString(texts.ruleSeparator()),
         remainingText = remainingText
     )

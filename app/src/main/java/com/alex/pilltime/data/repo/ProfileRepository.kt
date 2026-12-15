@@ -62,6 +62,7 @@ class ProfileRepository(private val db: AppDatabase) {
     /**
      * 删除档案及其全部数据，返回是否真的删除。
      * 计划与递减步骤由外键级联删除；库存流水与服药记录没有外键，需按药品显式清理。
+     * 这里是整档硬删，所以软删除的药品也要一并清掉，不留下无主行。
      */
     suspend fun delete(id: Long): Boolean {
         val images = db.withTransaction<List<Pair<String?, String?>>?> {
@@ -72,7 +73,7 @@ class ProfileRepository(private val db: AppDatabase) {
                 return@withTransaction null
             }
 
-            val medicines = medicineDao.getAllOnce(id)
+            val medicines = medicineDao.getAllOnceIncludingDeleted(id)
             for (medicine in medicines) {
                 stockChangeDao.deleteByMedicine(medicine.id)
                 doseLogDao.deleteByMedicine(medicine.id)

@@ -14,6 +14,7 @@ import com.alex.pilltime.domain.judgeDose
 import com.alex.pilltime.domain.model.DoseStatus
 import com.alex.pilltime.domain.model.StockReason
 import com.alex.pilltime.domain.windowEnd
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -61,6 +62,7 @@ class DoseRepository(
                 earlyMinutes = schedule.earlyMinutes,
                 lateMinutes = schedule.lateMinutes
             )
+            val qtyX10 = doseQtyFor(schedule, plannedAt)
             val log = DoseLog(
                 scheduleId = schedule.id,
                 medicineId = schedule.medicineId,
@@ -69,10 +71,11 @@ class DoseRepository(
                 actedAt = actedAt,
                 status = decision.status,
                 delayMinutes = decision.delayMinutes,
-                certain = certain
+                certain = certain,
+                doseQtyX10 = qtyX10
             )
             val saved = log.copy(id = doseLogDao.insert(log))
-            deductStock(saved, schedule, doseQtyFor(schedule, plannedAt), actedAt)
+            deductStock(saved, schedule, qtyX10, actedAt)
             saved
         }
     }
@@ -93,7 +96,8 @@ class DoseRepository(
             plannedAt = plannedAt,
             actedAt = actedAt,
             status = DoseStatus.SKIPPED,
-            reason = reason
+            reason = reason,
+            doseQtyX10 = doseQtyFor(schedule, plannedAt)
         )
         log.copy(id = doseLogDao.insert(log))
     }
@@ -113,7 +117,8 @@ class DoseRepository(
             plannedAt = plannedAt,
             actedAt = actedAt,
             status = DoseStatus.UNCERTAIN,
-            certain = false
+            certain = false,
+            doseQtyX10 = doseQtyFor(schedule, plannedAt)
         )
         log.copy(id = doseLogDao.insert(log))
     }
@@ -128,25 +133,69 @@ class DoseRepository(
             profileId = profileIdOf(schedule.medicineId),
             plannedAt = plannedAt,
             status = DoseStatus.MISSED,
-            certain = true
+            certain = true,
+            doseQtyX10 = doseQtyFor(schedule, plannedAt)
         )
         log.copy(id = doseLogDao.insert(log))
     }
 
     /**
-     * 撤销：仅 TAKEN/LATE 且 5 分钟内允许。
-     * 保留原记录，只写 voidedAt；若原记录扣过库存，则补一条 UNDO 正向流水。
+     * 把这一次服药改成指定状态：随时可以改，不限制时间窗口。
+     * 已有记录先作废（扣过库存则回补），再按新状态写一条，避免同一 slot 出现两条有效记录。
      */
-    suspend fun undo(doseLogId: Long, now: Instant = Instant.now()): Boolean = db.withTransaction {
-        val log = doseLogDao.getById(doseLogId) ?: return@withTransaction false
-        if (log.voidedAt != null) return@withTransaction false
-        if (log.status != DoseStatus.TAKEN && log.status != DoseStatus.LATE) return@withTransaction false
-        val actedAt = log.actedAt ?: return@withTransaction false
-        if (!canUndo(actedAt, now, 5)) return@withTransaction false
+    suspend fun setStatus(
+        schedule: Schedule,
+        plannedAt: Instant,
+        status: DoseStatus,
+        at: Instant = Instant.now(),
+        certain: Boolean = status != DoseStatus.UNCERTAIN
+    ): DoseLog? = db.withTransaction {
+        voidActiveLog(schedule.id, plannedAt, at)
+
+        // 快照与扣减用同一个剂量，避免递减计划两头对不上
+        val qtyX10 = doseQtyFor(schedule, plannedAt)
+        val log = DoseLog(
+            scheduleId = schedule.id,
+            medicineId = schedule.medicineId,
+            profileId = profileIdOf(schedule.medicineId),
+            plannedAt = plannedAt,
+            actedAt = if (status == DoseStatus.TAKEN) at else null,
+            status = status,
+            delayMinutes = if (status == DoseStatus.TAKEN) {
+                Duration.between(plannedAt, at).toMinutes().toInt()
+            } else {
+                null
+            },
+            certain = certain,
+            doseQtyX10 = qtyX10
+        )
+        val saved = log.copy(id = doseLogDao.insert(log))
+        if (status == DoseStatus.TAKEN) {
+            deductStock(saved, schedule, qtyX10, at)
+        }
+        saved
+    }
+
+    /** 清除记录：变回未服药，状态重新由窗口判定（待服用 / 未确认）。 */
+    suspend fun clearLog(
+        schedule: Schedule,
+        plannedAt: Instant,
+        now: Instant = Instant.now()
+    ): Boolean = db.withTransaction {
+        voidActiveLog(schedule.id, plannedAt, now)
+    }
+
+    /** 作废该 slot 的有效记录；确实扣过库存时补一条 UNDO 正向流水。 */
+    private suspend fun voidActiveLog(
+        scheduleId: Long,
+        plannedAt: Instant,
+        now: Instant
+    ): Boolean {
+        val log = findActiveLog(scheduleId, plannedAt) ?: return false
+        if (log.voidedAt != null) return false
 
         doseLogDao.update(log.copy(voidedAt = now))
 
-        // 仅当原记录确实扣过库存时回补
         if (stockChangeDao.countTakenByRef(log.id) > 0) {
             val schedule = scheduleDao.getById(log.scheduleId)
             if (schedule != null) {
@@ -162,7 +211,7 @@ class DoseRepository(
                 )
             }
         }
-        true
+        return true
     }
 
     suspend fun getActive(scheduleId: Long, plannedAt: Instant): DoseLog? =
@@ -246,7 +295,9 @@ class DoseRepository(
                         profileId = profileIdOf(slot.medicineId),
                         plannedAt = slot.plannedAt,
                         status = DoseStatus.MISSED,
-                        certain = true
+                        certain = true,
+                        // 漏服也记下当时应服的剂量，之后计划被改也还能显示
+                        doseQtyX10 = slot.doseQtyX10
                     )
                 )
                 missed++
@@ -271,7 +322,8 @@ class DoseRepository(
                 actedAt = at,
                 status = DoseStatus.TAKEN,
                 delayMinutes = 0,
-                certain = true
+                certain = true,
+                doseQtyX10 = schedule.doseQtyX10
             )
             val saved = log.copy(id = doseLogDao.insert(log))
             deductStock(saved, schedule, schedule.doseQtyX10, at)

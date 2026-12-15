@@ -27,6 +27,23 @@ fun futureConsumptionX10(
 }
 
 /**
+ * 日均消耗（x10）：统计窗口内的总消耗平均值。
+ * 每天多次服药的计划会自动累加；有消耗但不足 0.1 时按 0.1 计，避免显示「每天 0 片」。
+ */
+fun dailyConsumptionX10(
+    schedules: List<Schedule>,
+    today: LocalDate,
+    horizonDays: Int = 30,
+    taperStepsBySchedule: Map<Long, List<TaperStep>> = emptyMap()
+): Int {
+    if (horizonDays <= 0) return 0
+    val consumption = futureConsumptionX10(schedules, today, horizonDays, taperStepsBySchedule)
+    if (consumption <= 0) return 0
+    val perDay = consumption.toDouble() / horizonDays
+    return Math.round(perDay).toInt().coerceAtLeast(1)
+}
+
+/**
  * 剩余可用天数 = 库存 / 日均消耗；日均消耗 = 未来 [horizonDays] 天总消耗 / horizonDays。
  * 库存为 0 返回 0.0，未来无消耗返回正无穷。
  */

@@ -88,7 +88,7 @@ class ReportAssemblerTest {
         medicineId = medicine.id,
         plannedAt = at(schedule.clockHour ?: 0),
         actedAt = when (status) {
-            DoseStatus.TAKEN, DoseStatus.LATE -> at((schedule.clockHour ?: 0) + 1)
+            DoseStatus.TAKEN -> at((schedule.clockHour ?: 0) + 1)
             else -> null
         },
         status = status,
@@ -124,7 +124,7 @@ class ReportAssemblerTest {
             schedules = listOf(morning, noon, evening),
             logs = listOf(
                 log(morning, DoseStatus.TAKEN),
-                log(noon, DoseStatus.LATE)
+                log(noon, DoseStatus.SKIPPED)
             )
         )
 
@@ -132,10 +132,10 @@ class ReportAssemblerTest {
         val counts = data.counts
 
         assertEquals(1, counts.onTime)
-        assertEquals(1, counts.late)
+        assertEquals(0, counts.late)
         assertEquals(1, counts.unconfirmed)
         assertEquals(0, counts.uncertain)
-        assertEquals(0, counts.skipped)
+        assertEquals(1, counts.skipped)
         assertEquals(3, counts.total)
         assertEquals(
             counts.total,
@@ -174,6 +174,42 @@ class ReportAssemblerTest {
                 assertFalse("异常提示不应包含结论性用语：$word → $text", text.contains(word))
             }
         }
+    }
+
+    @Test
+    fun `软删除的药品不再列入当前用药但仍能解析出药名`() {
+        // 药品已软删除：计划也一并没了，只剩下一条指向它的历史记录
+        val deleted = medicine.copy(deletedAt = Instant.ofEpochMilli(1_733_950_000_000))
+        val orphanLog = DoseLog(
+            scheduleId = 9,
+            medicineId = deleted.id,
+            plannedAt = at(8),
+            actedAt = at(9),
+            status = DoseStatus.TAKEN,
+            doseQtyX10 = 10
+        )
+
+        val result = assembleReport(
+            rangeDays = 1,
+            today = day,
+            zone = zone,
+            meals = meals,
+            // 界面上的药品列表已经看不到它
+            medicines = emptyList(),
+            schedules = emptyList(),
+            taperSteps = emptyMap(),
+            logs = listOf(orphanLog),
+            stockX10ByMedicine = emptyMap(),
+            texts = texts,
+            now = at(23, 59),
+            medicinesForNameLookup = listOf(deleted)
+        )
+
+        val data = (result as ReportAssembly.Ready).data
+        val row = data.days.single().rows.single()
+        assertEquals("阿司匹林 (100 mg)", row.medicineName)
+        assertEquals("1 片", row.doseText)
+        assertTrue(data.medicines.isEmpty())
     }
 
     @Test

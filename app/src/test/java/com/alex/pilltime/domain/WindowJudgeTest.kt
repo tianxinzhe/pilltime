@@ -53,9 +53,9 @@ class WindowJudgeTest {
     }
 
     @Test
-    fun `TC-STAT-05 09点01分算迟服`() {
+    fun `TC-STAT-05 超过窗口终点仍算已服用 延迟分钟数照旧保留`() {
         val result = judge(at(9, 1), at(9, 1))
-        assertEquals(DoseStatus.LATE, result.status)
+        assertEquals(DoseStatus.TAKEN, result.status)
         assertEquals(61, result.delayMinutes)
     }
 
