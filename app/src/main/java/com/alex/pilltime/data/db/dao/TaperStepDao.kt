@@ -20,4 +20,11 @@ interface TaperStepDao {
 
     @Query("DELETE FROM taper_step WHERE scheduleId = :scheduleId")
     suspend fun deleteBySchedule(scheduleId: Long)
+
+    /** 备份：导出全部减量步骤。 */
+    @Query("SELECT * FROM taper_step")
+    suspend fun getAll(): List<TaperStep>
+
+    @Query("DELETE FROM taper_step")
+    suspend fun deleteAll()
 }

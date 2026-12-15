@@ -26,4 +26,15 @@ interface StockChangeDao {
 
     @Query("DELETE FROM stock_change WHERE medicineId = :medicineId")
     suspend fun deleteByMedicine(medicineId: Long)
+
+    /** 备份：全部库存流水。 */
+    @Query("SELECT * FROM stock_change")
+    suspend fun getAll(): List<StockChange>
+
+    @Query("DELETE FROM stock_change")
+    suspend fun deleteAll()
+
+    /** 恢复时按备份里的原 id 批量写回，Room 会保留非零 id。 */
+    @Insert
+    suspend fun insertAll(changes: List<StockChange>)
 }

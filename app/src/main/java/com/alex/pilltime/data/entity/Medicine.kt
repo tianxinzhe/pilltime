@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.alex.pilltime.domain.model.MedicineForm
+import java.time.Instant
 
 /**
  * 药品。
@@ -24,5 +25,10 @@ data class Medicine(
     val imagePath: String? = null,
     val thumbPath: String? = null,
     val autoDeductStock: Boolean = true,
-    val note: String? = null
+    val note: String? = null,
+    /**
+     * 软删除标记：null 表示在用，非 null 表示用户已经「删除」了它。
+     * 药品行留在表里，历史记录与库存流水才查得到药名与剂量单位。
+     */
+    val deletedAt: Instant? = null
 )

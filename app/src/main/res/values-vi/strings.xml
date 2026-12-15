@@ -2,6 +2,12 @@
 <!-- Machine-translated draft, needs human review before release. -->
 <resources>
     <string name="app_name">PillTime</string>
+    <string name="cd_active_profile">Hồ sơ hiện tại: %1$s. Nhấn để chuyển</string>
+    <string name="medicine_duplicate_title">Đã có thuốc cùng tên này</string>
+    <string name="medicine_duplicate_same_spec">“%1$s” đã có cùng hàm lượng. Nên chỉnh sửa thuốc đó thay vì tạo mới. Vẫn thêm?</string>
+    <string name="medicine_duplicate_diff_spec">“%1$s” đã tồn tại với hàm lượng khác. Vẫn thêm thuốc này?</string>
+    <string name="medicine_duplicate_continue">Vẫn thêm</string>
+    <string name="medicine_duplicate_open">Mở thuốc đã có</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">Nhắc nhở dùng thuốc</string>
@@ -91,6 +97,7 @@
     <string name="today_status_taken">Đã uống</string>
     <string name="today_status_late">Uống muộn</string>
     <string name="today_status_skipped">Đã bỏ qua</string>
+    <string name="today_status_not_taken">Chưa uống</string>
     <string name="today_status_uncertain">Không chắc</string>
     <string name="today_status_pending">Đang chờ</string>
     <string name="today_not_due">Hôm nay không cần · Lần tới %1$s</string>
@@ -99,6 +106,7 @@
     <string name="today_stock_empty">Sắp hết thuốc, vui lòng nhập thêm</string>
     <string name="today_alert_exact_alarm">Nhắc nhở có thể không đến. Vui lòng kiểm tra quyền báo thức chính xác.</string>
     <string name="today_alert_notifications">Thông báo đang tắt. Vui lòng bật trong cài đặt hệ thống.</string>
+    <string name="today_notice_check_reminders">Nhắc nhở có thể không đến đúng giờ. Nhấn để kiểm tra cài đặt</string>
     <string name="today_alert_paused">Nhắc nhở đang tạm dừng</string>
     <string name="today_action_resume">Tiếp tục</string>
     <string name="today_missed_summary">%1$d chưa xác nhận</string>
@@ -109,9 +117,20 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">Không chắc</string>
     <string name="today_action_undo">Hoàn tác</string>
+    <string name="today_action_revert">Đổi thành chưa uống</string>
+    <string name="today_back_to_today">Hôm nay</string>
     <string name="today_loading">Đang tải</string>
+    <string name="today_total_count">Hôm nay %1$d liều</string>
+    <string name="today_total_count_selected">Ngày đó %1$d liều</string>
+    <string name="today_period_morning">Sáng</string>
+    <string name="today_period_noon">Trưa</string>
+    <string name="today_period_afternoon">Chiều</string>
+    <string name="today_period_evening">Tối</string>
+    <string name="today_period_bedtime">Trước khi ngủ</string>
     <string name="cd_medicine_photo">Ảnh của %1$s</string>
     <string name="cd_not_due_toggle">Hiện hoặc ẩn các thuốc không cần dùng hôm nay</string>
+    <string name="cd_prev_day">Ngày trước</string>
+    <string name="cd_next_day">Ngày sau</string>
     <string name="common_cancel">Hủy</string>
 
     <!-- 提醒页 -->
@@ -141,11 +160,16 @@
     <string name="medicine_list_empty_title">Chưa có thuốc</string>
     <string name="medicine_list_stock_button">Tồn kho</string>
     <string name="medicine_list_export_stock">Xuất</string>
+    <string name="medicine_list_export_stock_full">Xuất danh sách tồn kho</string>
+    <string name="medicine_list_count">Số lượng thuốc: %1$d</string>
     <string name="medicine_stock_qty">Còn %1$s</string>
     <string name="medicine_list_more_rules">Thêm %1$d quy tắc</string>
     <string name="medicine_no_rule">Chưa có kế hoạch</string>
     <string name="medicine_stock_days">Còn khoảng %1$d ngày</string>
+    <string name="stock_days_less_than_one">Dưới 1 ngày</string>
     <string name="medicine_stock_low">Sắp hết thuốc, vui lòng nhập thêm</string>
+    <string name="medicine_stock_low_warning">Sắp hết thuốc, vui lòng nhập thêm</string>
+    <string name="medicine_stock_empty">Đã hết thuốc, vui lòng nhập thêm</string>
     <string name="medicine_delete_title">Xóa thuốc?</string>
     <string name="medicine_delete_message">Xóa %1$s cũng sẽ xóa các kế hoạch và bản ghi liều.</string>
     <string name="medicine_delete_action">Xóa thuốc</string>
@@ -254,6 +278,17 @@
     <string name="schedule_prn_hint">Liều được ghi khi cần. Giới hạn hằng ngày chỉ là gợi ý.</string>
     <string name="schedule_prn_max_label">Giới hạn hằng ngày (chỉ gợi ý)</string>
     <string name="schedule_preview">Xem trước quy tắc: %1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">", "</string>
+    <string name="schedule_meal_rows_hint">Chọn các bữa cần dùng; đặt trước, cùng hoặc sau mỗi bữa.</string>
+    <string name="schedule_clock_rows_hint">Mỗi dòng một thời điểm — thêm dòng cho thời điểm khác.</string>
+    <string name="schedule_time_add">Thêm thời điểm</string>
+    <string name="schedule_time_remove">Xóa thời điểm này</string>
+    <string name="schedule_taper_multi_disabled">Chỉ dùng được phác đồ giảm liều khi có một thời điểm uống.</string>
+    <string name="schedule_edit_single_row_hint">Chỉ sửa được mục này; thêm thời điểm khác bằng kế hoạch mới.</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="other">%d lần mỗi ngày</item>
+    </plurals>
     <string name="schedule_error_offset">Nhập số phút lệch</string>
     <string name="schedule_error_interval">Khoảng cách tối thiểu 2 ngày</string>
     <string name="schedule_error_weekdays">Chọn ít nhất một thứ</string>
@@ -327,6 +362,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">Đã uống</string>
     <string name="history_backfill_hint">Nhấn để thêm bản ghi</string>
+    <string name="history_day_summary">Cần uống %1$d · đã uống %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">Tồn kho</string>
@@ -363,6 +399,11 @@
     <string name="export_generate">Tạo bản xem trước</string>
     <string name="export_generating">Đang tạo…</string>
     <string name="export_share">Chia sẻ</string>
+    <string name="export_action_open">Mở</string>
+    <string name="export_action_save">Lưu</string>
+    <string name="export_save_success">Đã lưu vào vị trí đã chọn</string>
+    <string name="export_save_failed">Không lưu được tệp. Hãy thử vị trí khác</string>
+    <string name="export_open_failed">Không có ứng dụng nào mở được PDF này</string>
     <string name="export_empty_message">Không có bản ghi liều trong khoảng thời gian đã chọn</string>
     <string name="export_error_generate">Không tạo được PDF. Vui lòng thử lại.</string>
     <string name="export_preview_title">Xem trước</string>
@@ -404,9 +445,18 @@
     <string name="export_pdf_footer">Do bệnh nhân ghi lại, chưa được xác minh y khoa. Ứng dụng này không cung cấp lời khuyên y khoa.</string>
     <string name="export_pdf_title_stock">Danh sách tồn kho thuốc</string>
     <string name="export_pdf_section_stock">Chi tiết tồn kho</string>
+    <string name="export_pdf_col_name">Thuốc</string>
+    <string name="export_pdf_col_dose">Hàm lượng</string>
+    <string name="export_pdf_col_daily">Mỗi ngày</string>
+    <string name="export_pdf_col_remaining">Còn lại</string>
+    <string name="export_pdf_col_days">Số ngày</string>
+    <string name="export_pdf_col_status">Trạng thái</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">Còn lại %1$s</string>
     <string name="export_pdf_stock_days">khoảng %1$d ngày</string>
+    <string name="export_pdf_stock_less_than_one_day">Dưới 1 ngày</string>
+    <string name="export_pdf_stock_dose">Hàm lượng %1$s</string>
+    <string name="export_pdf_stock_daily">%1$s mỗi ngày</string>
     <string name="export_pdf_stock_long_term">Dài hạn</string>
     <string name="export_pdf_stock_status_ok">Đủ</string>
     <string name="export_pdf_stock_status_low">Thấp</string>
@@ -418,6 +468,16 @@
     <string name="export_stock_empty_message">Chưa có thuốc nào để liệt kê</string>
     <string name="export_preview_medicines">Số thuốc</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">Người dùng: %1$s</string>
+    <string name="export_pdf_plans_hidden_note">Kế hoạch đã tắt không được liệt kê</string>
+<string name="export_pdf_title_plans">Danh sách kế hoạch dùng thuốc</string>
+<string name="export_pdf_section_plans">Kế hoạch đang áp dụng</string>
+<string name="export_pdf_col_plan_medicine">Thuốc</string>
+<string name="export_pdf_col_plan_rule">Kế hoạch</string>
+<string name="export_pdf_plans_none">Chưa có kế hoạch đang áp dụng</string>
+<string name="export_plans_empty_message">Không có kế hoạch đang áp dụng để xuất</string>
+<string name="export_preview_plans">Kế hoạch</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Cài đặt</string>
@@ -453,6 +513,7 @@
     <string name="settings_section_tools">Kiểm thử</string>
     <string name="settings_test_reminder">Nhắc thử sau 1 phút</string>
     <string name="settings_test_reminder_toast">Nhắc thử sẽ hiện sau 1 phút.</string>
+    <string name="settings_action_test">Thử</string>
     <string name="settings_section_pause">Tạm dừng mọi nhắc nhở</string>
     <string name="settings_pause_status">Nhắc nhở tạm dừng đến %1$s</string>
     <string name="settings_pause_status_indefinite">Nhắc nhở đang tạm dừng</string>
@@ -477,6 +538,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">Dữ liệu</string>
     <string name="settings_export_report">Xuất báo cáo</string>
+    <!-- Sao lưu và khôi phục -->
+    <string name="settings_backup_data">Sao lưu dữ liệu</string>
+    <string name="settings_restore_data">Khôi phục dữ liệu</string>
+    <string name="settings_backup_done">Đã tạo bản sao lưu. Chọn nơi lưu.</string>
+    <string name="settings_backup_share_chooser">Lưu tệp sao lưu</string>
+    <string name="settings_backup_failed">Sao lưu thất bại. Vui lòng thử lại.</string>
+    <string name="settings_restore_confirm_title">Khôi phục dữ liệu?</string>
+    <string name="settings_restore_confirm_message">Toàn bộ thuốc, lịch, bản ghi và cài đặt trên thiết bị này sẽ bị thay bằng bản sao lưu. Không thể hoàn tác.</string>
+    <string name="settings_restore_confirm_action">Khôi phục</string>
+    <string name="settings_restore_done">Đã khôi phục dữ liệu.</string>
+    <string name="settings_restore_corrupt">Tệp này không phải bản sao lưu hợp lệ. Dữ liệu của bạn không bị thay đổi.</string>
+    <string name="settings_restore_schema">Bản sao lưu này từ phiên bản ứng dụng không tương thích nên không thể khôi phục.</string>
+    <string name="settings_restore_failed">Không đọc được tệp sao lưu. Dữ liệu của bạn không bị thay đổi.</string>
     <string name="settings_section_about">Giới thiệu và tuân thủ</string>
     <string name="settings_version">Phiên bản %1$s</string>
     <string name="settings_medical_disclaimer">Ứng dụng này chỉ cung cấp nhắc nhở và bản ghi, không phải lời khuyên y khoa.</string>
@@ -508,4 +582,11 @@
     <string name="widget_done_today">Đã xong hôm nay</string>
     <string name="widget_no_schedule">Hôm nay không có liều nào được lên lịch</string>
     <string name="widget_paused">Nhắc nhở đang tạm dừng</string>
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">Tìm theo tên</string>
+    <string name="medicine_list_search_clear">Xóa tìm kiếm</string>
+    <string name="medicine_list_sort_urgency">Sắp hết trước</string>
+    <string name="medicine_list_sort_name">Tên</string>
+    <string name="medicine_list_sort_label">Sắp xếp: %1$s</string>
+    <string name="medicine_list_no_match">Không có thuốc nào khớp với “%1$s”</string>
 </resources>

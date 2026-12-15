@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PillTime</string>
+    <!-- 当前用药人胶囊（每个页面顶部） -->
+    <string name="cd_active_profile">Current profile: %1$s. Tap to switch</string>
+    <!-- 保存药品时的同名确认 -->
+    <string name="medicine_duplicate_title">A medicine with this name already exists</string>
+    <string name="medicine_duplicate_same_spec">“%1$s” has the same strength. Consider editing it instead. Add anyway?</string>
+    <string name="medicine_duplicate_diff_spec">“%1$s” exists with a different strength. Add this one anyway?</string>
+    <string name="medicine_duplicate_continue">Add anyway</string>
+    <string name="medicine_duplicate_open">Open existing medicine</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">Medication reminders</string>
@@ -90,6 +98,7 @@
     <string name="today_status_taken">Taken</string>
     <string name="today_status_late">Taken late</string>
     <string name="today_status_skipped">Skipped</string>
+    <string name="today_status_not_taken">Not taken</string>
     <string name="today_status_uncertain">Unsure</string>
     <string name="today_status_pending">Pending</string>
     <string name="today_not_due">Not needed today · Next %1$s</string>
@@ -98,6 +107,7 @@
     <string name="today_stock_empty">Low stock, please restock</string>
     <string name="today_alert_exact_alarm">Reminders may not arrive. Please check the exact alarm permission.</string>
     <string name="today_alert_notifications">Notifications are turned off. Please enable them in system settings.</string>
+    <string name="today_notice_check_reminders">Reminders may not arrive on time. Tap to check settings</string>
     <string name="today_alert_paused">Reminders are paused</string>
     <string name="today_action_resume">Resume</string>
     <string name="today_missed_summary">%1$d unconfirmed</string>
@@ -108,9 +118,21 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">Unsure</string>
     <string name="today_action_undo">Undo</string>
+    <string name="today_action_revert">Mark as not taken</string>
+    <string name="today_back_to_today">Today</string>
     <string name="today_loading">Loading</string>
+    <!-- Today: summary card and time-of-day labels -->
+    <string name="today_total_count">%1$d doses today</string>
+    <string name="today_total_count_selected">%1$d doses that day</string>
+    <string name="today_period_morning">Morning</string>
+    <string name="today_period_noon">Noon</string>
+    <string name="today_period_afternoon">Afternoon</string>
+    <string name="today_period_evening">Evening</string>
+    <string name="today_period_bedtime">Bedtime</string>
     <string name="cd_medicine_photo">Photo of %1$s</string>
     <string name="cd_not_due_toggle">Show or hide medicines not needed today</string>
+    <string name="cd_prev_day">Previous day</string>
+    <string name="cd_next_day">Next day</string>
     <string name="common_cancel">Cancel</string>
 
     <!-- 提醒页 -->
@@ -140,11 +162,16 @@
     <string name="medicine_list_empty_title">No medicines yet</string>
     <string name="medicine_list_stock_button">Stock</string>
     <string name="medicine_list_export_stock">Export</string>
+    <string name="medicine_list_export_stock_full">Export stock list</string>
+    <string name="medicine_list_count">Medicines: %1$d</string>
     <string name="medicine_stock_qty">%1$s left</string>
     <string name="medicine_list_more_rules">Plus %1$d more rules</string>
     <string name="medicine_no_rule">No plan yet</string>
     <string name="medicine_stock_days">About %1$d days left</string>
+    <string name="stock_days_less_than_one">Less than 1 day left</string>
     <string name="medicine_stock_low">Low stock, please restock</string>
+    <string name="medicine_stock_low_warning">Low stock, please restock</string>
+    <string name="medicine_stock_empty">Out of stock, please restock</string>
     <string name="medicine_delete_title">Delete medicine?</string>
     <string name="medicine_delete_message">Deleting %1$s also deletes its plans and dose records.</string>
     <string name="medicine_delete_action">Delete medicine</string>
@@ -253,6 +280,18 @@
     <string name="schedule_prn_hint">Doses are recorded when needed. The daily limit is only a hint.</string>
     <string name="schedule_prn_max_label">Daily limit (hint only)</string>
     <string name="schedule_preview">Rule preview: %1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">", "</string>
+    <string name="schedule_meal_rows_hint">Tick the meals you need; set before, with or after each one.</string>
+    <string name="schedule_clock_rows_hint">One time per row — add a row for each extra time.</string>
+    <string name="schedule_time_add">Add time</string>
+    <string name="schedule_time_remove">Remove this time</string>
+    <string name="schedule_taper_multi_disabled">A taper plan is only available for a single dose time.</string>
+    <string name="schedule_edit_single_row_hint">Only this entry can be edited — add more from a new plan.</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="one">%d time a day</item>
+        <item quantity="other">%d times a day</item>
+    </plurals>
     <string name="schedule_error_offset">Enter the offset in minutes</string>
     <string name="schedule_error_interval">Interval must be at least 2 days</string>
     <string name="schedule_error_weekdays">Select at least one weekday</string>
@@ -326,6 +365,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">Taken</string>
     <string name="history_backfill_hint">Tap to add a record</string>
+    <string name="history_day_summary">Scheduled %1$d · taken %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">Stock</string>
@@ -351,6 +391,14 @@
     <string name="stock_delta_minus">-%1$s</string>
     <string name="stock_not_found">Medicine not found</string>
 
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">Search by name</string>
+    <string name="medicine_list_search_clear">Clear search</string>
+    <string name="medicine_list_sort_urgency">Almost out first</string>
+    <string name="medicine_list_sort_name">Name</string>
+    <string name="medicine_list_sort_label">Sort: %1$s</string>
+    <string name="medicine_list_no_match">No medicine matches “%1$s”</string>
+
     <!-- 导出报告 -->
     <string name="export_file_prefix">MedicationLog</string>
     <string name="export_title">Export report</string>
@@ -362,6 +410,11 @@
     <string name="export_generate">Generate preview</string>
     <string name="export_generating">Generating…</string>
     <string name="export_share">Share</string>
+    <string name="export_action_open">Open</string>
+    <string name="export_action_save">Save</string>
+    <string name="export_save_success">Saved to the selected location</string>
+    <string name="export_save_failed">Could not save the file. Try another location</string>
+    <string name="export_open_failed">No app can open this PDF</string>
     <string name="export_empty_message">No dose records in the selected period</string>
     <string name="export_error_generate">Could not generate the PDF. Please try again.</string>
     <string name="export_preview_title">Preview</string>
@@ -403,9 +456,18 @@
     <string name="export_pdf_footer">Recorded by the patient, not medically verified. This app does not provide medical advice.</string>
     <string name="export_pdf_title_stock">Medicine stock list</string>
     <string name="export_pdf_section_stock">Stock details</string>
+    <string name="export_pdf_col_name">Medicine</string>
+    <string name="export_pdf_col_dose">Dose</string>
+    <string name="export_pdf_col_daily">Per day</string>
+    <string name="export_pdf_col_remaining">Remaining</string>
+    <string name="export_pdf_col_days">Days left</string>
+    <string name="export_pdf_col_status">Status</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">Remaining %1$s</string>
     <string name="export_pdf_stock_days">about %1$d days</string>
+    <string name="export_pdf_stock_less_than_one_day">Less than 1 day</string>
+    <string name="export_pdf_stock_dose">Dose %1$s</string>
+    <string name="export_pdf_stock_daily">%1$s per day</string>
     <string name="export_pdf_stock_long_term">Long term</string>
     <string name="export_pdf_stock_status_ok">Enough</string>
     <string name="export_pdf_stock_status_low">Low</string>
@@ -417,6 +479,16 @@
     <string name="export_stock_empty_message">No medicines to list yet</string>
     <string name="export_preview_medicines">Medicines</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">Medication profile: %1$s</string>
+    <string name="export_pdf_plans_hidden_note">Disabled plans are not listed</string>
+<string name="export_pdf_title_plans">Medication plan list</string>
+<string name="export_pdf_section_plans">Active plans</string>
+<string name="export_pdf_col_plan_medicine">Medicine</string>
+<string name="export_pdf_col_plan_rule">Plan</string>
+<string name="export_pdf_plans_none">No active plans</string>
+<string name="export_plans_empty_message">No active plans to export</string>
+<string name="export_preview_plans">Plans</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Settings</string>
@@ -452,6 +524,7 @@
     <string name="settings_section_tools">Testing</string>
     <string name="settings_test_reminder">Test reminder in 1 minute</string>
     <string name="settings_test_reminder_toast">A test reminder will appear in 1 minute.</string>
+    <string name="settings_action_test">Test</string>
     <string name="settings_section_pause">Pause all reminders</string>
     <string name="settings_pause_status">Reminders paused until %1$s</string>
     <string name="settings_pause_status_indefinite">Reminders are paused</string>
@@ -476,6 +549,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_export_report">Export report</string>
+    <!-- 备份与恢复 -->
+    <string name="settings_backup_data">Back up data</string>
+    <string name="settings_restore_data">Restore data</string>
+    <string name="settings_backup_done">Backup created. Choose where to save it.</string>
+    <string name="settings_backup_share_chooser">Save backup file</string>
+    <string name="settings_backup_failed">Backup failed. Please try again.</string>
+    <string name="settings_restore_confirm_title">Restore data?</string>
+    <string name="settings_restore_confirm_message">All medicines, schedules, records and settings on this device will be replaced by the backup. This cannot be undone.</string>
+    <string name="settings_restore_confirm_action">Restore</string>
+    <string name="settings_restore_done">Data restored.</string>
+    <string name="settings_restore_corrupt">This file is not a valid backup. Your data was not changed.</string>
+    <string name="settings_restore_schema">This backup comes from an incompatible app version and cannot be restored.</string>
+    <string name="settings_restore_failed">Could not read the backup file. Your data was not changed.</string>
     <string name="settings_section_about">About and compliance</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_medical_disclaimer">This app only provides reminders and records and does not constitute medical advice.</string>

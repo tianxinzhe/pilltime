@@ -2,6 +2,12 @@
 <!-- Traditional Chinese conversion, needs review. -->
 <resources>
     <string name="app_name">PillTime</string>
+    <string name="cd_active_profile">目前用藥人：%1$s，點擊切換</string>
+    <string name="medicine_duplicate_title">已有同名藥品</string>
+    <string name="medicine_duplicate_same_spec">已有規格相同的「%1$s」，建議直接編輯那一條。仍要新建嗎？</string>
+    <string name="medicine_duplicate_diff_spec">已有同名但規格不同的「%1$s」。仍要新增這一條嗎？</string>
+    <string name="medicine_duplicate_continue">仍要新建</string>
+    <string name="medicine_duplicate_open">開啟已有藥品</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">服藥提醒</string>
@@ -84,6 +90,7 @@
     <string name="today_status_taken">已服用</string>
     <string name="today_status_late">延遲服用</string>
     <string name="today_status_skipped">已略過</string>
+    <string name="today_status_not_taken">未服藥</string>
     <string name="today_status_uncertain">記不清</string>
     <string name="today_status_pending">待確認</string>
     <string name="today_not_due">今天不用服用 · 下次 %1$s</string>
@@ -92,6 +99,7 @@
     <string name="today_stock_empty">庫存不足，請儘速補藥</string>
     <string name="today_alert_exact_alarm">提醒可能無法送達，請檢查精確鬧鐘權限</string>
     <string name="today_alert_notifications">通知已關閉，請在系統設定中開啟通知</string>
+    <string name="today_notice_check_reminders">提醒可能無法準時送達，點此檢查設定</string>
     <string name="today_alert_paused">提醒已暫停</string>
     <string name="today_action_resume">恢復</string>
     <string name="today_missed_summary">有 %1$d 次未確認</string>
@@ -102,9 +110,20 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">記不清</string>
     <string name="today_action_undo">復原</string>
+    <string name="today_action_revert">改為未服藥</string>
+    <string name="today_back_to_today">今天</string>
     <string name="today_loading">載入中</string>
+    <string name="today_total_count">今天共 %1$d 次服藥</string>
+    <string name="today_total_count_selected">當天共 %1$d 次服藥</string>
+    <string name="today_period_morning">早晨</string>
+    <string name="today_period_noon">中午</string>
+    <string name="today_period_afternoon">下午</string>
+    <string name="today_period_evening">晚上</string>
+    <string name="today_period_bedtime">睡前</string>
     <string name="cd_medicine_photo">%1$s 的藥盒照片</string>
     <string name="cd_not_due_toggle">展開或收合今天不用服用的藥品</string>
+    <string name="cd_prev_day">前一天</string>
+    <string name="cd_next_day">後一天</string>
     <string name="common_cancel">取消</string>
 
     <!-- 提醒页 -->
@@ -134,11 +153,16 @@
     <string name="medicine_list_empty_title">尚未新增藥品</string>
     <string name="medicine_list_stock_button">庫存</string>
     <string name="medicine_list_export_stock">匯出</string>
+    <string name="medicine_list_export_stock_full">匯出庫存清單</string>
+    <string name="medicine_list_count">共 %1$d 種藥品</string>
     <string name="medicine_stock_qty">剩餘 %1$s</string>
     <string name="medicine_list_more_rules">另有 %1$d 條規則</string>
     <string name="medicine_no_rule">尚無用藥計畫</string>
     <string name="medicine_stock_days">約剩 %1$d 天</string>
+    <string name="stock_days_less_than_one">不足 1 天</string>
     <string name="medicine_stock_low">庫存不足，請儘速補藥</string>
+    <string name="medicine_stock_low_warning">庫存偏低，請及時補藥</string>
+    <string name="medicine_stock_empty">庫存不足，請及時補藥</string>
     <string name="medicine_delete_title">刪除藥品？</string>
     <string name="medicine_delete_message">刪除「%1$s」後，該藥品的計畫與服藥紀錄也會一併刪除。</string>
     <string name="medicine_delete_action">刪除藥品</string>
@@ -247,6 +271,17 @@
     <string name="schedule_prn_hint">需要時再記錄劑量，每日上限僅供提示，不會阻止記錄。</string>
     <string name="schedule_prn_max_label">每日上限（僅提示）</string>
     <string name="schedule_preview">規則預覽：%1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">、</string>
+    <string name="schedule_meal_rows_hint">勾選需要的餐次，每個餐次單獨設定餐前、隨餐或餐後。</string>
+    <string name="schedule_clock_rows_hint">一行一個時間，需要多個時間就再加一行。</string>
+    <string name="schedule_time_add">新增時間</string>
+    <string name="schedule_time_remove">刪除這個時間</string>
+    <string name="schedule_taper_multi_disabled">有多個服藥時間時不能使用遞減方案。</string>
+    <string name="schedule_edit_single_row_hint">已有計畫只能改這一條；要加其它時間，請在新增計畫裡新增。</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="other">每天 %d 次</item>
+    </plurals>
     <string name="schedule_error_offset">請填寫偏移分鐘數</string>
     <string name="schedule_error_interval">間隔天數至少為 2 天</string>
     <string name="schedule_error_weekdays">請至少選擇一週中的一天</string>
@@ -320,6 +355,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">吃過了</string>
     <string name="history_backfill_hint">點擊補記</string>
+    <string name="history_day_summary">應服 %1$d · 已服 %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">庫存</string>
@@ -356,6 +392,11 @@
     <string name="export_generate">產生預覽</string>
     <string name="export_generating">產生中…</string>
     <string name="export_share">分享</string>
+    <string name="export_action_open">開啟</string>
+    <string name="export_action_save">儲存</string>
+    <string name="export_save_success">已儲存到所選位置</string>
+    <string name="export_save_failed">儲存失敗，請換個位置重試</string>
+    <string name="export_open_failed">沒有可以開啟 PDF 的應用程式</string>
     <string name="export_empty_message">所選期間沒有服藥紀錄</string>
     <string name="export_error_generate">產生 PDF 失敗，請重試</string>
     <string name="export_preview_title">預覽</string>
@@ -397,9 +438,18 @@
     <string name="export_pdf_footer">由病人自行紀錄，未經醫療核實；本應用程式不提供醫療建議。</string>
     <string name="export_pdf_title_stock">藥品庫存清單</string>
     <string name="export_pdf_section_stock">庫存明細</string>
+    <string name="export_pdf_col_name">藥品</string>
+    <string name="export_pdf_col_dose">劑量</string>
+    <string name="export_pdf_col_daily">每天</string>
+    <string name="export_pdf_col_remaining">剩餘</string>
+    <string name="export_pdf_col_days">可用天數</string>
+    <string name="export_pdf_col_status">狀態</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">剩餘 %1$s</string>
     <string name="export_pdf_stock_days">約 %1$d 天</string>
+    <string name="export_pdf_stock_less_than_one_day">不足 1 天</string>
+    <string name="export_pdf_stock_dose">劑量 %1$s</string>
+    <string name="export_pdf_stock_daily">每天 %1$s</string>
     <string name="export_pdf_stock_long_term">長期</string>
     <string name="export_pdf_stock_status_ok">充足</string>
     <string name="export_pdf_stock_status_low">偏低</string>
@@ -411,6 +461,16 @@
     <string name="export_stock_empty_message">目前沒有藥品，無法產生清單</string>
     <string name="export_preview_medicines">藥品數</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">用藥人：%1$s</string>
+    <string name="export_pdf_plans_hidden_note">已停用的計畫未列出</string>
+<string name="export_pdf_title_plans">用藥計畫清單</string>
+<string name="export_pdf_section_plans">啟用中的計畫</string>
+<string name="export_pdf_col_plan_medicine">藥品</string>
+<string name="export_pdf_col_plan_rule">計畫</string>
+<string name="export_pdf_plans_none">目前沒有啟用的計畫</string>
+<string name="export_plans_empty_message">沒有可匯出的啟用計畫</string>
+<string name="export_preview_plans">計畫數</string>
 
     <!-- 设置页 -->
     <string name="settings_title">設定</string>
@@ -446,6 +506,7 @@
     <string name="settings_section_tools">測試</string>
     <string name="settings_test_reminder">1 分鐘後測試提醒</string>
     <string name="settings_test_reminder_toast">將在 1 分鐘後提醒</string>
+    <string name="settings_action_test">測試</string>
     <string name="settings_section_pause">暫停全部提醒</string>
     <string name="settings_pause_status">提醒已暫停至 %1$s</string>
     <string name="settings_pause_status_indefinite">提醒已暫停</string>
@@ -470,6 +531,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">資料</string>
     <string name="settings_export_report">匯出報告</string>
+    <!-- 備份與還原 -->
+    <string name="settings_backup_data">備份資料</string>
+    <string name="settings_restore_data">還原資料</string>
+    <string name="settings_backup_done">備份已建立，請選擇儲存位置。</string>
+    <string name="settings_backup_share_chooser">儲存備份檔案</string>
+    <string name="settings_backup_failed">備份失敗，請稍後再試。</string>
+    <string name="settings_restore_confirm_title">還原資料？</string>
+    <string name="settings_restore_confirm_message">目前裝置上的所有藥品、計畫、紀錄與設定都會被備份檔案取代，且無法復原。</string>
+    <string name="settings_restore_confirm_action">還原</string>
+    <string name="settings_restore_done">資料已還原。</string>
+    <string name="settings_restore_corrupt">此檔案不是有效的備份檔，現有資料未變動。</string>
+    <string name="settings_restore_schema">備份來自不相容的應用程式版本，無法還原。</string>
+    <string name="settings_restore_failed">無法讀取備份檔，現有資料未變動。</string>
     <string name="settings_section_about">關於與合規</string>
     <string name="settings_version">版本 %1$s</string>
     <string name="settings_medical_disclaimer">本應用程式僅提供提醒與紀錄，不構成醫療建議。</string>
@@ -501,4 +575,11 @@
     <string name="widget_done_today">今天已完成</string>
     <string name="widget_no_schedule">今天沒有安排</string>
     <string name="widget_paused">提醒已暫停</string>
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">依名稱搜尋</string>
+    <string name="medicine_list_search_clear">清除搜尋</string>
+    <string name="medicine_list_sort_urgency">快用完的優先</string>
+    <string name="medicine_list_sort_name">依名稱</string>
+    <string name="medicine_list_sort_label">排序：%1$s</string>
+    <string name="medicine_list_no_match">沒有符合「%1$s」的藥品</string>
 </resources>

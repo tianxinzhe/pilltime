@@ -48,4 +48,15 @@ interface DoseLogDao {
 
     @Query("DELETE FROM dose_log WHERE medicineId = :medicineId")
     suspend fun deleteByMedicine(medicineId: Long)
+
+    /** 备份：全部记录（含已作废的，撤销痕迹要保留）。 */
+    @Query("SELECT * FROM dose_log")
+    suspend fun getAll(): List<DoseLog>
+
+    @Query("DELETE FROM dose_log")
+    suspend fun deleteAll()
+
+    /** 恢复时按备份里的原 id 批量写回，Room 会保留非零 id。 */
+    @Insert
+    suspend fun insertAll(logs: List<DoseLog>)
 }

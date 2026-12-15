@@ -21,4 +21,11 @@ interface ProfileSettingsDao {
 
     @Query("DELETE FROM profile_settings WHERE profileId = :profileId")
     suspend fun deleteByProfile(profileId: Long)
+
+    /** 备份：一次导出全部档案的设置。 */
+    @Query("SELECT * FROM profile_settings")
+    suspend fun getAll(): List<ProfileSettings>
+
+    @Query("DELETE FROM profile_settings")
+    suspend fun deleteAll()
 }

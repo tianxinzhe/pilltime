@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PillTime</string>
+    <string name="cd_active_profile">वर्तमान प्रोफ़ाइल: %1$s। बदलने के लिए टैप करें</string>
+    <string name="medicine_duplicate_title">इस नाम की दवा पहले से मौजूद है</string>
+    <string name="medicine_duplicate_same_spec">“%1$s” की खुराक वही है। नया जोड़ने के बजाय उसे संपादित करने पर विचार करें। फिर भी जोड़ें?</string>
+    <string name="medicine_duplicate_diff_spec">“%1$s” नाम की दवा अलग खुराक के साथ पहले से है। फिर भी यह दवा जोड़ें?</string>
+    <string name="medicine_duplicate_continue">फिर भी जोड़ें</string>
+    <string name="medicine_duplicate_open">मौजूदा दवा खोलें</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">दवा की याद</string>
@@ -90,6 +96,7 @@
     <string name="today_status_taken">ली गई</string>
     <string name="today_status_late">देर से ली गई</string>
     <string name="today_status_skipped">छोड़ी गई</string>
+    <string name="today_status_not_taken">नहीं ली गई</string>
     <string name="today_status_uncertain">अनिश्चित</string>
     <string name="today_status_pending">लंबित</string>
     <string name="today_not_due">आज आवश्यक नहीं · अगली %1$s</string>
@@ -98,6 +105,7 @@
     <string name="today_stock_empty">स्टॉक कम है, कृपया भरें</string>
     <string name="today_alert_exact_alarm">यादें न आ सकें। कृपया सटीक अलार्म अनुमति जाँचें।</string>
     <string name="today_alert_notifications">सूचनाएँ बंद हैं। कृपया सिस्टम सेटिंग्स में चालू करें।</string>
+    <string name="today_notice_check_reminders">रिमाइंडर समय पर नहीं आ सकते। सेटिंग जाँचने के लिए टैप करें</string>
     <string name="today_alert_paused">यादें रोकी गई हैं</string>
     <string name="today_action_resume">फिर शुरू करें</string>
     <string name="today_missed_summary">%1$d अपुष्ट</string>
@@ -108,9 +116,20 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">अनिश्चित</string>
     <string name="today_action_undo">पूर्ववत करें</string>
+    <string name="today_action_revert">न ली गई के रूप में चिह्नित करें</string>
+    <string name="today_back_to_today">आज</string>
     <string name="today_loading">लोड हो रहा है</string>
+    <string name="today_total_count">आज %1$d खुराकें</string>
+    <string name="today_total_count_selected">उस दिन %1$d खुराकें</string>
+    <string name="today_period_morning">सुबह</string>
+    <string name="today_period_noon">दोपहर</string>
+    <string name="today_period_afternoon">दोपहर बाद</string>
+    <string name="today_period_evening">शाम</string>
+    <string name="today_period_bedtime">सोने से पहले</string>
     <string name="cd_medicine_photo">%1$s की फ़ोटो</string>
     <string name="cd_not_due_toggle">आज आवश्यक न होने वाली दवाइयाँ दिखाएँ या छिपाएँ</string>
+    <string name="cd_prev_day">पिछला दिन</string>
+    <string name="cd_next_day">अगला दिन</string>
     <string name="common_cancel">रद्द करें</string>
 
     <!-- 提醒页 -->
@@ -140,11 +159,16 @@
     <string name="medicine_list_empty_title">अभी कोई दवा नहीं</string>
     <string name="medicine_list_stock_button">स्टॉक</string>
     <string name="medicine_list_export_stock">निर्यात</string>
+    <string name="medicine_list_export_stock_full">स्टॉक सूची निर्यात करें</string>
+    <string name="medicine_list_count">दवाओं की संख्या: %1$d</string>
     <string name="medicine_stock_qty">%1$s शेष</string>
     <string name="medicine_list_more_rules">और %1$d नियम</string>
     <string name="medicine_no_rule">अभी कोई योजना नहीं</string>
     <string name="medicine_stock_days">लगभग %1$d दिन शेष</string>
+    <string name="stock_days_less_than_one">1 दिन से कम</string>
     <string name="medicine_stock_low">स्टॉक कम है, कृपया भरें</string>
+    <string name="medicine_stock_low_warning">स्टॉक कम है, कृपया भरें</string>
+    <string name="medicine_stock_empty">स्टॉक खत्म हो गया है, कृपया भरें</string>
     <string name="medicine_delete_title">दवा हटाएँ?</string>
     <string name="medicine_delete_message">%1$s हटाने से उसकी योजनाएँ और खुराक रिकॉर्ड भी हट जाएंगे।</string>
     <string name="medicine_delete_action">दवा हटाएँ</string>
@@ -253,6 +277,18 @@
     <string name="schedule_prn_hint">खुराक आवश्यकता पर दर्ज होती है। दैनिक सीमा केवल संकेत है।</string>
     <string name="schedule_prn_max_label">दैनिक सीमा (केवल संकेत)</string>
     <string name="schedule_preview">नियम पूर्वावलोकन: %1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">", "</string>
+    <string name="schedule_meal_rows_hint">आवश्यक भोजन चुनें; हर एक के लिए भोजन से पहले, साथ या बाद सेट करें।</string>
+    <string name="schedule_clock_rows_hint">एक पंक्ति में एक समय — हर अतिरिक्त समय के लिए पंक्ति जोड़ें।</string>
+    <string name="schedule_time_add">समय जोड़ें</string>
+    <string name="schedule_time_remove">यह समय हटाएँ</string>
+    <string name="schedule_taper_multi_disabled">घटती खुराक योजना केवल एक ही समय के साथ उपलब्ध है।</string>
+    <string name="schedule_edit_single_row_hint">केवल यह प्रविष्टि बदली जा सकती है; अन्य समय नई योजना से जोड़ें।</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="one">दिन में %d बार</item>
+        <item quantity="other">दिन में %d बार</item>
+    </plurals>
     <string name="schedule_error_offset">मिनट में ऑफ़सेट दर्ज करें</string>
     <string name="schedule_error_interval">अंतराल कम से कम 2 दिन होना चाहिए</string>
     <string name="schedule_error_weekdays">कम से कम एक दिन चुनें</string>
@@ -326,6 +362,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">ली गई</string>
     <string name="history_backfill_hint">रिकॉर्ड जोड़ने के लिए टैप करें</string>
+    <string name="history_day_summary">निर्धारित %1$d · ली गईं %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">स्टॉक</string>
@@ -362,6 +399,11 @@
     <string name="export_generate">पूर्वावलोकन बनाएँ</string>
     <string name="export_generating">बन रहा है…</string>
     <string name="export_share">साझा करें</string>
+    <string name="export_action_open">खोलें</string>
+    <string name="export_action_save">सहेजें</string>
+    <string name="export_save_success">चुनी गई जगह पर सहेजा गया</string>
+    <string name="export_save_failed">फ़ाइल सहेजी नहीं जा सकी। दूसरी जगह आज़माएँ</string>
+    <string name="export_open_failed">इस PDF को खोलने वाला कोई ऐप नहीं है</string>
     <string name="export_empty_message">चुनी गई अवधि में कोई खुराक रिकॉर्ड नहीं</string>
     <string name="export_error_generate">PDF नहीं बन सकी। कृपया फिर प्रयास करें।</string>
     <string name="export_preview_title">पूर्वावलोकन</string>
@@ -403,9 +445,18 @@
     <string name="export_pdf_footer">मरीज़ द्वारा दर्ज, चिकित्सकीय रूप से सत्यापित नहीं। यह ऐप चिकित्सा सलाह नहीं देता।</string>
     <string name="export_pdf_title_stock">दवा स्टॉक सूची</string>
     <string name="export_pdf_section_stock">स्टॉक विवरण</string>
+    <string name="export_pdf_col_name">दवा</string>
+    <string name="export_pdf_col_dose">खुराक</string>
+    <string name="export_pdf_col_daily">प्रतिदिन</string>
+    <string name="export_pdf_col_remaining">शेष</string>
+    <string name="export_pdf_col_days">दिन</string>
+    <string name="export_pdf_col_status">स्थिति</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">शेष %1$s</string>
     <string name="export_pdf_stock_days">लगभग %1$d दिन</string>
+    <string name="export_pdf_stock_less_than_one_day">1 दिन से कम</string>
+    <string name="export_pdf_stock_dose">खुराक %1$s</string>
+    <string name="export_pdf_stock_daily">प्रतिदिन %1$s</string>
     <string name="export_pdf_stock_long_term">दीर्घकालिक</string>
     <string name="export_pdf_stock_status_ok">पर्याप्त</string>
     <string name="export_pdf_stock_status_low">कम</string>
@@ -417,6 +468,16 @@
     <string name="export_stock_empty_message">सूची के लिए अभी कोई दवा नहीं</string>
     <string name="export_preview_medicines">दवाएँ</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">उपयोगकर्ता: %1$s</string>
+    <string name="export_pdf_plans_hidden_note">बंद किए गए प्लान सूचीबद्ध नहीं हैं</string>
+<string name="export_pdf_title_plans">दवा योजना सूची</string>
+<string name="export_pdf_section_plans">सक्रिय योजनाएँ</string>
+<string name="export_pdf_col_plan_medicine">दवा</string>
+<string name="export_pdf_col_plan_rule">योजना</string>
+<string name="export_pdf_plans_none">कोई सक्रिय योजना नहीं</string>
+<string name="export_plans_empty_message">निर्यात करने के लिए कोई सक्रिय योजना नहीं</string>
+<string name="export_preview_plans">योजनाएँ</string>
 
     <!-- 设置页 -->
     <string name="settings_title">सेटिंग्स</string>
@@ -452,6 +513,7 @@
     <string name="settings_section_tools">परीक्षण</string>
     <string name="settings_test_reminder">1 मिनट में परीक्षण याद</string>
     <string name="settings_test_reminder_toast">1 मिनट में परीक्षण याद दिखेगी।</string>
+    <string name="settings_action_test">जांचें</string>
     <string name="settings_section_pause">सभी यादें रोकें</string>
     <string name="settings_pause_status">यादें %1$s तक रोकी गईं</string>
     <string name="settings_pause_status_indefinite">यादें रोकी गई हैं</string>
@@ -476,6 +538,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">डेटा</string>
     <string name="settings_export_report">रिपोर्ट निर्यात करें</string>
+    <!-- बैकअप और पुनर्स्थापना -->
+    <string name="settings_backup_data">डेटा का बैकअप लें</string>
+    <string name="settings_restore_data">डेटा पुनर्स्थापित करें</string>
+    <string name="settings_backup_done">बैकअप बन गया। सहेजने की जगह चुनें।</string>
+    <string name="settings_backup_share_chooser">बैकअप फ़ाइल सहेजें</string>
+    <string name="settings_backup_failed">बैकअप विफल रहा। कृपया पुनः प्रयास करें।</string>
+    <string name="settings_restore_confirm_title">डेटा पुनर्स्थापित करें?</string>
+    <string name="settings_restore_confirm_message">इस डिवाइस की सभी दवाएँ, शेड्यूल, रिकॉर्ड और सेटिंग्स बैकअप से बदल दी जाएँगी। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="settings_restore_confirm_action">पुनर्स्थापित करें</string>
+    <string name="settings_restore_done">डेटा पुनर्स्थापित हो गया।</string>
+    <string name="settings_restore_corrupt">यह फ़ाइल मान्य बैकअप नहीं है। आपका डेटा नहीं बदला गया।</string>
+    <string name="settings_restore_schema">यह बैकअप असंगत ऐप संस्करण से है और पुनर्स्थापित नहीं किया जा सकता।</string>
+    <string name="settings_restore_failed">बैकअप फ़ाइल पढ़ी नहीं जा सकी। आपका डेटा नहीं बदला गया।</string>
     <string name="settings_section_about">ऐप के बारे में और अनुपालन</string>
     <string name="settings_version">संस्करण %1$s</string>
     <string name="settings_medical_disclaimer">यह ऐप केवल याद और रिकॉर्ड प्रदान करता है और चिकित्सा सलाह नहीं है।</string>
@@ -507,4 +582,11 @@
     <string name="widget_done_today">आज का सब पूरा</string>
     <string name="widget_no_schedule">आज कोई खुराक निर्धारित नहीं</string>
     <string name="widget_paused">यादें रोकी गई हैं</string>
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">नाम से खोजें</string>
+    <string name="medicine_list_search_clear">खोज साफ़ करें</string>
+    <string name="medicine_list_sort_urgency">खत्म होने वाली पहले</string>
+    <string name="medicine_list_sort_name">नाम</string>
+    <string name="medicine_list_sort_label">क्रम: %1$s</string>
+    <string name="medicine_list_no_match">«%1$s» से मेल खाती कोई दवा नहीं</string>
 </resources>

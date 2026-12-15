@@ -2,6 +2,12 @@
 <!-- Machine-translated draft, needs human review before release. -->
 <resources>
     <string name="app_name">PillTime</string>
+    <string name="cd_active_profile">โปรไฟล์ปัจจุบัน: %1$s แตะเพื่อสลับ</string>
+    <string name="medicine_duplicate_title">มียาชื่อนี้อยู่แล้ว</string>
+    <string name="medicine_duplicate_same_spec">“%1$s” มีความเข้มข้นเดียวกัน แนะนำให้แก้ไขรายการเดิมแทนการเพิ่มใหม่ จะเพิ่มต่อหรือไม่?</string>
+    <string name="medicine_duplicate_diff_spec">มี “%1$s” อยู่แล้วแต่ความเข้มข้นต่างกัน จะเพิ่มรายการนี้ต่อหรือไม่?</string>
+    <string name="medicine_duplicate_continue">เพิ่มต่อ</string>
+    <string name="medicine_duplicate_open">เปิดรายการที่มีอยู่</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">การแจ้งเตือนยา</string>
@@ -91,6 +97,7 @@
     <string name="today_status_taken">รับประทานแล้ว</string>
     <string name="today_status_late">รับประทานช้า</string>
     <string name="today_status_skipped">ข้ามแล้ว</string>
+    <string name="today_status_not_taken">ยังไม่รับประทาน</string>
     <string name="today_status_uncertain">ไม่แน่ใจ</string>
     <string name="today_status_pending">รอดำเนินการ</string>
     <string name="today_not_due">วันนี้ไม่ต้องใช้ · ครั้งถัดไป %1$s</string>
@@ -99,6 +106,7 @@
     <string name="today_stock_empty">ยาใกล้หมด กรุณาเติมยา</string>
     <string name="today_alert_exact_alarm">การแจ้งเตือนอาจมาไม่ถึง กรุณาตรวจสอบสิทธิ์การตั้งเตือนแบบแม่นยำ</string>
     <string name="today_alert_notifications">การแจ้งเตือนถูกปิด กรุณาเปิดในการตั้งค่าระบบ</string>
+    <string name="today_notice_check_reminders">การแจ้งเตือนอาจมาไม่ตรงเวลา แตะเพื่อตรวจสอบการตั้งค่า</string>
     <string name="today_alert_paused">การแจ้งเตือนหยุดชั่วคราว</string>
     <string name="today_action_resume">ดำเนินการต่อ</string>
     <string name="today_missed_summary">ยังไม่ยืนยัน %1$d รายการ</string>
@@ -109,9 +117,20 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">ไม่แน่ใจ</string>
     <string name="today_action_undo">เลิกทำ</string>
+    <string name="today_action_revert">เปลี่ยนเป็นยังไม่รับประทาน</string>
+    <string name="today_back_to_today">วันนี้</string>
     <string name="today_loading">กำลังโหลด</string>
+    <string name="today_total_count">วันนี้ %1$d ครั้ง</string>
+    <string name="today_total_count_selected">วันนั้น %1$d ครั้ง</string>
+    <string name="today_period_morning">เช้า</string>
+    <string name="today_period_noon">เที่ยง</string>
+    <string name="today_period_afternoon">บ่าย</string>
+    <string name="today_period_evening">เย็น</string>
+    <string name="today_period_bedtime">ก่อนนอน</string>
     <string name="cd_medicine_photo">รูปของ %1$s</string>
     <string name="cd_not_due_toggle">แสดงหรือซ่อนยาที่ไม่ต้องใช้วันนี้</string>
+    <string name="cd_prev_day">วันก่อนหน้า</string>
+    <string name="cd_next_day">วันถัดไป</string>
     <string name="common_cancel">ยกเลิก</string>
 
     <!-- 提醒页 -->
@@ -141,11 +160,16 @@
     <string name="medicine_list_empty_title">ยังไม่มีรายการยา</string>
     <string name="medicine_list_stock_button">คลังยา</string>
     <string name="medicine_list_export_stock">ส่งออก</string>
+    <string name="medicine_list_export_stock_full">ส่งออกรายการคลังยา</string>
+    <string name="medicine_list_count">จำนวนยา: %1$d รายการ</string>
     <string name="medicine_stock_qty">เหลือ %1$s</string>
     <string name="medicine_list_more_rules">เพิ่มอีก %1$d กฎ</string>
     <string name="medicine_no_rule">ยังไม่มีแผน</string>
     <string name="medicine_stock_days">เหลือประมาณ %1$d วัน</string>
+    <string name="stock_days_less_than_one">น้อยกว่า 1 วัน</string>
     <string name="medicine_stock_low">ยาใกล้หมด กรุณาเติมยา</string>
+    <string name="medicine_stock_low_warning">ยาใกล้หมด กรุณาเติมยา</string>
+    <string name="medicine_stock_empty">ยาหมด กรุณาเติมยา</string>
     <string name="medicine_delete_title">ลบยาหรือไม่</string>
     <string name="medicine_delete_message">การลบ %1$s จะลบแผนและบันทึกมื้อด้วย</string>
     <string name="medicine_delete_action">ลบยา</string>
@@ -254,6 +278,17 @@
     <string name="schedule_prn_hint">บันทึกมื้อเมื่อจำเป็น ขีดจำกัดต่อวันเป็นเพียงคำแนะนำ</string>
     <string name="schedule_prn_max_label">ขีดจำกัดต่อวัน (คำแนะนำเท่านั้น)</string>
     <string name="schedule_preview">ตัวอย่างกฎ: %1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">", "</string>
+    <string name="schedule_meal_rows_hint">เลือกมื้อที่ต้องการ แล้วตั้งค่าก่อน พร้อม หรือหลังอาหารแต่ละมื้อ</string>
+    <string name="schedule_clock_rows_hint">หนึ่งแถวต่อหนึ่งเวลา เพิ่มแถวสำหรับเวลาเพิ่มเติม</string>
+    <string name="schedule_time_add">เพิ่มเวลา</string>
+    <string name="schedule_time_remove">ลบเวลานี้</string>
+    <string name="schedule_taper_multi_disabled">ใช้แผนลดขนาดยาได้เมื่อมีเวลาใช้ยาครั้งเดียวเท่านั้น</string>
+    <string name="schedule_edit_single_row_hint">แก้ไขได้ทีละรายการเท่านั้น เพิ่มเวลาใหม่ได้จากแผนใหม่</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="other">วันละ %d ครั้ง</item>
+    </plurals>
     <string name="schedule_error_offset">กรุณากรอกชดเชยเป็นนาที</string>
     <string name="schedule_error_interval">ระยะห่างต้องอย่างน้อย 2 วัน</string>
     <string name="schedule_error_weekdays">เลือกอย่างน้อยหนึ่งวัน</string>
@@ -327,6 +362,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">รับประทานแล้ว</string>
     <string name="history_backfill_hint">แตะเพื่อเพิ่มบันทึก</string>
+    <string name="history_day_summary">ตั้งไว้ %1$d · รับประทานแล้ว %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">คลังยา</string>
@@ -363,6 +399,11 @@
     <string name="export_generate">สร้างตัวอย่าง</string>
     <string name="export_generating">กำลังสร้าง…</string>
     <string name="export_share">แชร์</string>
+    <string name="export_action_open">เปิด</string>
+    <string name="export_action_save">บันทึก</string>
+    <string name="export_save_success">บันทึกไปยังตำแหน่งที่เลือกแล้ว</string>
+    <string name="export_save_failed">บันทึกไม่สำเร็จ ลองเลือกตำแหน่งอื่น</string>
+    <string name="export_open_failed">ไม่มีแอปที่เปิด PDF นี้ได้</string>
     <string name="export_empty_message">ไม่มีบันทึกมื้อในช่วงที่เลือก</string>
     <string name="export_error_generate">สร้าง PDF ไม่สำเร็จ กรุณาลองอีกครั้ง</string>
     <string name="export_preview_title">ตัวอย่าง</string>
@@ -404,9 +445,18 @@
     <string name="export_pdf_footer">ผู้ป่วยบันทึกเอง ยังไม่ผ่านการตรวจสอบทางการแพทย์ แอปนี้ไม่ได้ให้คำแนะนำทางการแพทย์</string>
     <string name="export_pdf_title_stock">รายการสต็อกยา</string>
     <string name="export_pdf_section_stock">รายละเอียดสต็อก</string>
+    <string name="export_pdf_col_name">ยา</string>
+    <string name="export_pdf_col_dose">ขนาด</string>
+    <string name="export_pdf_col_daily">ต่อวัน</string>
+    <string name="export_pdf_col_remaining">คงเหลือ</string>
+    <string name="export_pdf_col_days">วัน</string>
+    <string name="export_pdf_col_status">สถานะ</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">เหลือ %1$s</string>
     <string name="export_pdf_stock_days">ประมาณ %1$d วัน</string>
+    <string name="export_pdf_stock_less_than_one_day">น้อยกว่า 1 วัน</string>
+    <string name="export_pdf_stock_dose">ขนาด %1$s</string>
+    <string name="export_pdf_stock_daily">วันละ %1$s</string>
     <string name="export_pdf_stock_long_term">ระยะยาว</string>
     <string name="export_pdf_stock_status_ok">เพียงพอ</string>
     <string name="export_pdf_stock_status_low">ต่ำ</string>
@@ -418,6 +468,16 @@
     <string name="export_stock_empty_message">ยังไม่มียาที่จะแสดงในรายการ</string>
     <string name="export_preview_medicines">จำนวนยา</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">ผู้ใช้ยา: %1$s</string>
+    <string name="export_pdf_plans_hidden_note">แผนที่ปิดใช้งานจะไม่แสดง</string>
+<string name="export_pdf_title_plans">รายการแผนการใช้ยา</string>
+<string name="export_pdf_section_plans">แผนที่เปิดใช้งาน</string>
+<string name="export_pdf_col_plan_medicine">ยา</string>
+<string name="export_pdf_col_plan_rule">แผน</string>
+<string name="export_pdf_plans_none">ยังไม่มีแผนที่เปิดใช้งาน</string>
+<string name="export_plans_empty_message">ไม่มีแผนที่เปิดใช้งานให้ส่งออก</string>
+<string name="export_preview_plans">จำนวนแผน</string>
 
     <!-- 设置页 -->
     <string name="settings_title">การตั้งค่า</string>
@@ -453,6 +513,7 @@
     <string name="settings_section_tools">ทดสอบ</string>
     <string name="settings_test_reminder">แจ้งเตือนทดสอบใน 1 นาที</string>
     <string name="settings_test_reminder_toast">การแจ้งเตือนทดสอบจะแสดงใน 1 นาที</string>
+    <string name="settings_action_test">ทดสอบ</string>
     <string name="settings_section_pause">หยุดการแจ้งเตือนทั้งหมด</string>
     <string name="settings_pause_status">หยุดการแจ้งเตือนถึง %1$s</string>
     <string name="settings_pause_status_indefinite">การแจ้งเตือนหยุดชั่วคราว</string>
@@ -477,6 +538,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">ข้อมูล</string>
     <string name="settings_export_report">ส่งออกรายงาน</string>
+    <!-- สำรองและกู้คืนข้อมูล -->
+    <string name="settings_backup_data">สำรองข้อมูล</string>
+    <string name="settings_restore_data">กู้คืนข้อมูล</string>
+    <string name="settings_backup_done">สร้างข้อมูลสำรองแล้ว เลือกตำแหน่งที่จะบันทึก</string>
+    <string name="settings_backup_share_chooser">บันทึกไฟล์สำรองข้อมูล</string>
+    <string name="settings_backup_failed">สำรองข้อมูลไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <string name="settings_restore_confirm_title">กู้คืนข้อมูลหรือไม่</string>
+    <string name="settings_restore_confirm_message">ยา ตาราง บันทึก และการตั้งค่าทั้งหมดในเครื่องนี้จะถูกแทนที่ด้วยไฟล์สำรอง และไม่สามารถย้อนกลับได้</string>
+    <string name="settings_restore_confirm_action">กู้คืน</string>
+    <string name="settings_restore_done">กู้คืนข้อมูลแล้ว</string>
+    <string name="settings_restore_corrupt">ไฟล์นี้ไม่ใช่ไฟล์สำรองที่ถูกต้อง ข้อมูลของคุณยังไม่ถูกเปลี่ยน</string>
+    <string name="settings_restore_schema">ไฟล์สำรองนี้มาจากแอปเวอร์ชันที่ไม่รองรับ จึงกู้คืนไม่ได้</string>
+    <string name="settings_restore_failed">อ่านไฟล์สำรองไม่ได้ ข้อมูลของคุณยังไม่ถูกเปลี่ยน</string>
     <string name="settings_section_about">เกี่ยวกับและข้อกำหนด</string>
     <string name="settings_version">เวอร์ชัน %1$s</string>
     <string name="settings_medical_disclaimer">แอปนี้ให้เฉพาะการแจ้งเตือนและบันทึก ไม่ใช่คำแนะนำทางการแพทย์</string>
@@ -508,4 +582,11 @@
     <string name="widget_done_today">เสร็จครบวันนี้</string>
     <string name="widget_no_schedule">วันนี้ไม่มีมื้อที่ตั้งไว้</string>
     <string name="widget_paused">การแจ้งเตือนหยุดชั่วคราว</string>
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">ค้นหาตามชื่อ</string>
+    <string name="medicine_list_search_clear">ล้างการค้นหา</string>
+    <string name="medicine_list_sort_urgency">ใกล้หมดก่อน</string>
+    <string name="medicine_list_sort_name">ชื่อ</string>
+    <string name="medicine_list_sort_label">เรียง: %1$s</string>
+    <string name="medicine_list_no_match">ไม่พบยาที่ตรงกับ “%1$s”</string>
 </resources>

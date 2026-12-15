@@ -23,4 +23,8 @@ interface ProfileDao {
 
     @Query("DELETE FROM profile WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    /** 备份恢复要整表替换，先清空再按原 id 重新写入。 */
+    @Query("DELETE FROM profile")
+    suspend fun deleteAll()
 }

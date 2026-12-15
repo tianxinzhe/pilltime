@@ -2,6 +2,12 @@
 <!-- Machine-translated draft, needs human review before release. -->
 <resources>
     <string name="app_name">PillTime</string>
+    <string name="cd_active_profile">Perfil actual: %1$s. Toca para cambiar</string>
+    <string name="medicine_duplicate_title">Ya existe un medicamento con este nombre</string>
+    <string name="medicine_duplicate_same_spec">«%1$s» tiene la misma concentración. Considera editarlo en lugar de crear otro. ¿Añadir de todos modos?</string>
+    <string name="medicine_duplicate_diff_spec">«%1$s» existe con una concentración diferente. ¿Añadir este de todos modos?</string>
+    <string name="medicine_duplicate_continue">Añadir de todos modos</string>
+    <string name="medicine_duplicate_open">Abrir el existente</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">Recordatorios de medicación</string>
@@ -91,6 +97,7 @@
     <string name="today_status_taken">Tomado</string>
     <string name="today_status_late">Tomado con retraso</string>
     <string name="today_status_skipped">Omitido</string>
+    <string name="today_status_not_taken">No tomada</string>
     <string name="today_status_uncertain">No estoy seguro</string>
     <string name="today_status_pending">Por confirmar</string>
     <string name="today_not_due">No hace falta hoy · Próxima %1$s</string>
@@ -99,6 +106,7 @@
     <string name="today_stock_empty">Stock bajo, repón el medicamento</string>
     <string name="today_alert_exact_alarm">Puede que los recordatorios no lleguen. Revisa el permiso de alarmas exactas.</string>
     <string name="today_alert_notifications">Las notificaciones están desactivadas. Actívalas en los ajustes del sistema.</string>
+    <string name="today_notice_check_reminders">Los recordatorios pueden no llegar a tiempo. Toca para revisar los ajustes</string>
     <string name="today_alert_paused">Los recordatorios están en pausa</string>
     <string name="today_action_resume">Reanudar</string>
     <string name="today_missed_summary">%1$d sin confirmar</string>
@@ -109,9 +117,20 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">No estoy seguro</string>
     <string name="today_action_undo">Deshacer</string>
+    <string name="today_action_revert">Marcar como no tomada</string>
+    <string name="today_back_to_today">Hoy</string>
     <string name="today_loading">Cargando</string>
+    <string name="today_total_count">%1$d tomas hoy</string>
+    <string name="today_total_count_selected">%1$d tomas ese día</string>
+    <string name="today_period_morning">Mañana</string>
+    <string name="today_period_noon">Mediodía</string>
+    <string name="today_period_afternoon">Tarde</string>
+    <string name="today_period_evening">Noche</string>
+    <string name="today_period_bedtime">Antes de dormir</string>
     <string name="cd_medicine_photo">Foto de %1$s</string>
     <string name="cd_not_due_toggle">Mostrar u ocultar los medicamentos que hoy no hacen falta</string>
+    <string name="cd_prev_day">Día anterior</string>
+    <string name="cd_next_day">Día siguiente</string>
     <string name="common_cancel">Cancelar</string>
 
     <!-- 提醒页 -->
@@ -141,11 +160,16 @@
     <string name="medicine_list_empty_title">Aún no hay medicamentos</string>
     <string name="medicine_list_stock_button">Stock</string>
     <string name="medicine_list_export_stock">Exportar</string>
+    <string name="medicine_list_export_stock_full">Exportar lista de stock</string>
+    <string name="medicine_list_count">Medicamentos: %1$d</string>
     <string name="medicine_stock_qty">Quedan %1$s</string>
     <string name="medicine_list_more_rules">Y %1$d reglas más</string>
     <string name="medicine_no_rule">Aún no hay pauta</string>
     <string name="medicine_stock_days">Quedan unos %1$d días</string>
+    <string name="stock_days_less_than_one">Menos de 1 día</string>
     <string name="medicine_stock_low">Stock bajo, repón el medicamento</string>
+    <string name="medicine_stock_low_warning">Stock bajo, repón el medicamento</string>
+    <string name="medicine_stock_empty">Sin stock, repón el medicamento</string>
     <string name="medicine_delete_title">¿Eliminar medicamento?</string>
     <string name="medicine_delete_message">Al eliminar %1$s también se eliminan sus pautas y registros de dosis.</string>
     <string name="medicine_delete_action">Eliminar medicamento</string>
@@ -254,6 +278,18 @@
     <string name="schedule_prn_hint">Las dosis se registran según necesidad. El límite diario solo es orientativo.</string>
     <string name="schedule_prn_max_label">Límite diario (solo orientativo)</string>
     <string name="schedule_preview">Vista previa de la regla: %1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">", "</string>
+    <string name="schedule_meal_rows_hint">Marque las comidas necesarias; ajuste antes, con o después de cada una.</string>
+    <string name="schedule_clock_rows_hint">Una hora por fila: añada una fila por cada hora extra.</string>
+    <string name="schedule_time_add">Añadir hora</string>
+    <string name="schedule_time_remove">Eliminar esta hora</string>
+    <string name="schedule_taper_multi_disabled">La pauta descendente solo está disponible con una única hora de toma.</string>
+    <string name="schedule_edit_single_row_hint">Solo se puede editar esta entrada; añada más desde un plan nuevo.</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="one">%d vez al día</item>
+        <item quantity="other">%d veces al día</item>
+    </plurals>
     <string name="schedule_error_offset">Introduce el desfase en minutos</string>
     <string name="schedule_error_interval">El intervalo debe ser de al menos 2 días</string>
     <string name="schedule_error_weekdays">Selecciona al menos un día de la semana</string>
@@ -327,6 +363,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">Tomado</string>
     <string name="history_backfill_hint">Toca para añadir un registro</string>
+    <string name="history_day_summary">Programadas %1$d · tomadas %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">Stock</string>
@@ -363,6 +400,11 @@
     <string name="export_generate">Generar vista previa</string>
     <string name="export_generating">Generando…</string>
     <string name="export_share">Compartir</string>
+    <string name="export_action_open">Abrir</string>
+    <string name="export_action_save">Guardar</string>
+    <string name="export_save_success">Guardado en la ubicación elegida</string>
+    <string name="export_save_failed">No se pudo guardar. Prueba otra ubicación</string>
+    <string name="export_open_failed">Ninguna app puede abrir este PDF</string>
     <string name="export_empty_message">No hay registros de dosis en el periodo seleccionado</string>
     <string name="export_error_generate">No se pudo generar el PDF. Inténtalo de nuevo.</string>
     <string name="export_preview_title">Vista previa</string>
@@ -404,9 +446,18 @@
     <string name="export_pdf_footer">Registrado por el paciente, sin verificación médica. Esta aplicación no ofrece consejo médico.</string>
     <string name="export_pdf_title_stock">Inventario de medicamentos</string>
     <string name="export_pdf_section_stock">Detalle del inventario</string>
+    <string name="export_pdf_col_name">Medicamento</string>
+    <string name="export_pdf_col_dose">Dosis</string>
+    <string name="export_pdf_col_daily">Al día</string>
+    <string name="export_pdf_col_remaining">Queda</string>
+    <string name="export_pdf_col_days">Días</string>
+    <string name="export_pdf_col_status">Estado</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">Quedan %1$s</string>
     <string name="export_pdf_stock_days">unos %1$d días</string>
+    <string name="export_pdf_stock_less_than_one_day">Menos de 1 día</string>
+    <string name="export_pdf_stock_dose">Dosis %1$s</string>
+    <string name="export_pdf_stock_daily">%1$s al día</string>
     <string name="export_pdf_stock_long_term">Largo plazo</string>
     <string name="export_pdf_stock_status_ok">Suficiente</string>
     <string name="export_pdf_stock_status_low">Bajo</string>
@@ -418,6 +469,16 @@
     <string name="export_stock_empty_message">Aún no hay medicamentos para la lista</string>
     <string name="export_preview_medicines">Medicamentos</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">Perfil: %1$s</string>
+    <string name="export_pdf_plans_hidden_note">Los planes desactivados no se incluyen</string>
+<string name="export_pdf_title_plans">Lista de planes de medicación</string>
+<string name="export_pdf_section_plans">Planes activos</string>
+<string name="export_pdf_col_plan_medicine">Medicamento</string>
+<string name="export_pdf_col_plan_rule">Plan</string>
+<string name="export_pdf_plans_none">No hay planes activos</string>
+<string name="export_plans_empty_message">No hay planes activos para exportar</string>
+<string name="export_preview_plans">Planes</string>
 
     <!-- 设置页 -->
     <string name="settings_title">Ajustes</string>
@@ -453,6 +514,7 @@
     <string name="settings_section_tools">Pruebas</string>
     <string name="settings_test_reminder">Recordatorio de prueba en 1 minuto</string>
     <string name="settings_test_reminder_toast">El recordatorio de prueba aparecerá en 1 minuto.</string>
+    <string name="settings_action_test">Probar</string>
     <string name="settings_section_pause">Pausar todos los recordatorios</string>
     <string name="settings_pause_status">Recordatorios en pausa hasta %1$s</string>
     <string name="settings_pause_status_indefinite">Los recordatorios están en pausa</string>
@@ -477,6 +539,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">Datos</string>
     <string name="settings_export_report">Exportar informe</string>
+    <!-- Copia de seguridad y restauración -->
+    <string name="settings_backup_data">Copia de seguridad</string>
+    <string name="settings_restore_data">Restaurar datos</string>
+    <string name="settings_backup_done">Copia creada. Elige dónde guardarla.</string>
+    <string name="settings_backup_share_chooser">Guardar archivo de copia</string>
+    <string name="settings_backup_failed">No se pudo crear la copia. Inténtalo de nuevo.</string>
+    <string name="settings_restore_confirm_title">¿Restaurar datos?</string>
+    <string name="settings_restore_confirm_message">Todos los medicamentos, pautas, registros y ajustes de este dispositivo se sustituirán por la copia. Esta acción no se puede deshacer.</string>
+    <string name="settings_restore_confirm_action">Restaurar</string>
+    <string name="settings_restore_done">Datos restaurados.</string>
+    <string name="settings_restore_corrupt">Este archivo no es una copia válida. Tus datos no se han modificado.</string>
+    <string name="settings_restore_schema">Esta copia proviene de una versión incompatible de la aplicación y no se puede restaurar.</string>
+    <string name="settings_restore_failed">No se pudo leer el archivo de copia. Tus datos no se han modificado.</string>
     <string name="settings_section_about">Acerca de y cumplimiento</string>
     <string name="settings_version">Versión %1$s</string>
     <string name="settings_medical_disclaimer">Esta aplicación solo ofrece recordatorios y registros y no constituye consejo médico.</string>
@@ -508,4 +583,11 @@
     <string name="widget_done_today">Todo hecho por hoy</string>
     <string name="widget_no_schedule">Sin dosis programadas hoy</string>
     <string name="widget_paused">Recordatorios en pausa</string>
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">Buscar por nombre</string>
+    <string name="medicine_list_search_clear">Borrar búsqueda</string>
+    <string name="medicine_list_sort_urgency">Casi agotados primero</string>
+    <string name="medicine_list_sort_name">Nombre</string>
+    <string name="medicine_list_sort_label">Ordenar: %1$s</string>
+    <string name="medicine_list_no_match">Ningún medicamento coincide con «%1$s»</string>
 </resources>

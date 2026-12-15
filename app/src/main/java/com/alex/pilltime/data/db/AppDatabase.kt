@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.alex.pilltime.data.db.dao.DoseLogDao
 import com.alex.pilltime.data.db.dao.MedicineDao
 import com.alex.pilltime.data.db.dao.ProfileDao
@@ -23,6 +25,12 @@ import com.alex.pilltime.data.entity.StockChange
 import com.alex.pilltime.data.entity.TaperStep
 import kotlinx.coroutines.flow.first
 
+/**
+ * 数据库版本：备份文件要在 meta.txt 里写入它，恢复时据此判断结构是否兼容。
+ * 改表结构时这里与 [Database] 的版本号必须一起改。
+ */
+const val APP_DATABASE_VERSION = 6
+
 @Database(
     entities = [
         Medicine::class,
@@ -34,7 +42,7 @@ import kotlinx.coroutines.flow.first
         TaperStep::class,
         ProfileSettings::class
     ],
-    version = 3,
+    version = APP_DATABASE_VERSION,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -60,10 +68,43 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "pilltime.db"
                 )
-                    // 开发期未发布：字段删减直接重建，正式发布后必须改为增量迁移
+                    // 未发布前字段删减直接重建；已发布的版本号必须配增量迁移
+                    // 这里少了迁移就会走下面的破坏式重建，等于清空用户全部数据
+                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build().also { INSTANCE = it }
             }
+    }
+}
+
+/**
+ * v3 → v4：去掉了「延迟服用」状态，旧的 LATE 记录统一归为已服用。
+ * 不做这一步的话 Room 读枚举时会抛异常。
+ */
+private val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE dose_log SET status = 'TAKEN' WHERE status = 'LATE'")
+    }
+}
+
+/**
+ * v4 → v5：服药记录增加剂量快照列。
+ * 旧行没有这个值，默认 0 表示「未记录」，读取时回退到计划剂量；
+ * 之后新写入的记录都会带上当时实际服用的剂量。
+ */
+private val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE dose_log ADD COLUMN doseQtyX10 INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/**
+ * v5 → v6：药品改为软删除，增加删除时间列。
+ * 存量行一律为 NULL（未删除），与改造前的行为一致。
+ */
+private val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE medicine ADD COLUMN deletedAt INTEGER")
     }
 }
 

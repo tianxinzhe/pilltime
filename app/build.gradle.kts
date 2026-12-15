@@ -54,6 +54,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    testOptions {
+        unitTests {
+            // 软删除涉及真实 SQL 过滤，这部分单测跑在 Robolectric 提供的 Android 运行时里
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -89,6 +96,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

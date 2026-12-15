@@ -17,4 +17,8 @@ interface SettingsDao {
 
     @Upsert
     suspend fun upsert(settings: AppSettings)
+
+    /** 备份恢复要整表替换，先清空再写入。 */
+    @Query("DELETE FROM app_settings")
+    suspend fun deleteAll()
 }

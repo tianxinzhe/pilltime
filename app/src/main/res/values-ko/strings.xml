@@ -2,6 +2,12 @@
 <!-- Machine-translated draft, needs human review before release. -->
 <resources>
     <string name="app_name">PillTime</string>
+    <string name="cd_active_profile">현재 복용자: %1$s. 탭하여 전환</string>
+    <string name="medicine_duplicate_title">같은 이름의 약이 이미 있습니다</string>
+    <string name="medicine_duplicate_same_spec">“%1$s”과(와) 같은 규격의 약이 있습니다. 새로 추가하는 대신 기존 약을 편집하는 것이 좋습니다. 그래도 추가할까요?</string>
+    <string name="medicine_duplicate_diff_spec">같은 이름의 “%1$s”이(가) 다른 규격으로 있습니다. 그래도 이 약을 추가할까요?</string>
+    <string name="medicine_duplicate_continue">그래도 추가</string>
+    <string name="medicine_duplicate_open">기존 약 열기</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">복약 알림</string>
@@ -91,6 +97,7 @@
     <string name="today_status_taken">복용함</string>
     <string name="today_status_late">늦게 복용함</string>
     <string name="today_status_skipped">건너뜀</string>
+    <string name="today_status_not_taken">복용 안 함</string>
     <string name="today_status_uncertain">불확실</string>
     <string name="today_status_pending">대기 중</string>
     <string name="today_not_due">오늘은 필요하지 않음 · 다음 %1$s</string>
@@ -99,6 +106,7 @@
     <string name="today_stock_empty">재고가 부족합니다. 보충해 주세요.</string>
     <string name="today_alert_exact_alarm">알림이 도착하지 않을 수 있습니다. 정확한 알람 권한을 확인해 주세요.</string>
     <string name="today_alert_notifications">알림이 꺼져 있습니다. 시스템 설정에서 알림을 켜 주세요.</string>
+    <string name="today_notice_check_reminders">알림이 제때 오지 않을 수 있습니다. 탭하여 설정 확인</string>
     <string name="today_alert_paused">알림이 일시중지되었습니다</string>
     <string name="today_action_resume">재개</string>
     <string name="today_missed_summary">%1$d건 확인되지 않음</string>
@@ -109,9 +117,20 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">불확실</string>
     <string name="today_action_undo">실행 취소</string>
+    <string name="today_action_revert">복용 안 함으로 변경</string>
+    <string name="today_back_to_today">오늘</string>
     <string name="today_loading">불러오는 중</string>
+    <string name="today_total_count">오늘 %1$d회 복용</string>
+    <string name="today_total_count_selected">그날 %1$d회 복용</string>
+    <string name="today_period_morning">아침</string>
+    <string name="today_period_noon">점심</string>
+    <string name="today_period_afternoon">오후</string>
+    <string name="today_period_evening">저녁</string>
+    <string name="today_period_bedtime">취침 전</string>
     <string name="cd_medicine_photo">%1$s 사진</string>
     <string name="cd_not_due_toggle">오늘 필요하지 않은 약 표시 또는 숨기기</string>
+    <string name="cd_prev_day">이전 날</string>
+    <string name="cd_next_day">다음 날</string>
     <string name="common_cancel">취소</string>
 
     <!-- 提醒页 -->
@@ -141,11 +160,16 @@
     <string name="medicine_list_empty_title">아직 등록된 약이 없습니다</string>
     <string name="medicine_list_stock_button">재고</string>
     <string name="medicine_list_export_stock">내보내기</string>
+    <string name="medicine_list_export_stock_full">재고 목록 내보내기</string>
+    <string name="medicine_list_count">약: %1$d개</string>
     <string name="medicine_stock_qty">%1$s 남음</string>
     <string name="medicine_list_more_rules">규칙 %1$d개 더</string>
     <string name="medicine_no_rule">계획 없음</string>
     <string name="medicine_stock_days">약 %1$d일분 남음</string>
+    <string name="stock_days_less_than_one">1일 미만</string>
     <string name="medicine_stock_low">재고가 부족합니다. 보충해 주세요.</string>
+    <string name="medicine_stock_low_warning">재고가 부족합니다. 보충해 주세요.</string>
+    <string name="medicine_stock_empty">재고가 없습니다. 보충해 주세요.</string>
     <string name="medicine_delete_title">약을 삭제할까요?</string>
     <string name="medicine_delete_message">%1$s을(를) 삭제하면 계획과 복용 기록도 함께 삭제됩니다.</string>
     <string name="medicine_delete_action">약 삭제</string>
@@ -254,6 +278,17 @@
     <string name="schedule_prn_hint">필요할 때 복용이 기록됩니다. 일일 한도는 참고용입니다.</string>
     <string name="schedule_prn_max_label">일일 한도(참고용)</string>
     <string name="schedule_preview">규칙 미리보기: %1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">", "</string>
+    <string name="schedule_meal_rows_hint">필요한 식사를 선택하고 각각 식전·식후·식간을 설정하세요.</string>
+    <string name="schedule_clock_rows_hint">한 줄에 한 시간입니다. 시간이 더 있으면 줄을 추가하세요.</string>
+    <string name="schedule_time_add">시간 추가</string>
+    <string name="schedule_time_remove">이 시간 삭제</string>
+    <string name="schedule_taper_multi_disabled">감량 계획은 복용 시간이 하나일 때만 사용할 수 있습니다.</string>
+    <string name="schedule_edit_single_row_hint">기존 계획은 하나씩만 수정할 수 있습니다. 다른 시간은 새 계획에서 추가하세요.</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="other">하루 %d회</item>
+    </plurals>
     <string name="schedule_error_offset">오프셋을 분 단위로 입력해 주세요</string>
     <string name="schedule_error_interval">간격은 최소 2일이어야 합니다</string>
     <string name="schedule_error_weekdays">요일을 하나 이상 선택해 주세요</string>
@@ -327,6 +362,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">복용함</string>
     <string name="history_backfill_hint">탭하여 기록 추가</string>
+    <string name="history_day_summary">예정 %1$d · 복용 %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">재고</string>
@@ -363,6 +399,11 @@
     <string name="export_generate">미리보기 생성</string>
     <string name="export_generating">생성 중…</string>
     <string name="export_share">공유</string>
+    <string name="export_action_open">열기</string>
+    <string name="export_action_save">저장</string>
+    <string name="export_save_success">선택한 위치에 저장했습니다</string>
+    <string name="export_save_failed">저장하지 못했습니다. 다른 위치를 선택하세요</string>
+    <string name="export_open_failed">이 PDF를 열 수 있는 앱이 없습니다</string>
     <string name="export_empty_message">선택한 기간에 복용 기록이 없습니다</string>
     <string name="export_error_generate">PDF를 생성하지 못했습니다. 다시 시도해 주세요.</string>
     <string name="export_preview_title">미리보기</string>
@@ -404,9 +445,18 @@
     <string name="export_pdf_footer">환자가 기록한 내용이며 의학적으로 검증되지 않았습니다. 이 앱은 의학적 조언을 제공하지 않습니다.</string>
     <string name="export_pdf_title_stock">약 재고 목록</string>
     <string name="export_pdf_section_stock">재고 상세</string>
+    <string name="export_pdf_col_name">약</string>
+    <string name="export_pdf_col_dose">용량</string>
+    <string name="export_pdf_col_daily">하루</string>
+    <string name="export_pdf_col_remaining">남음</string>
+    <string name="export_pdf_col_days">일수</string>
+    <string name="export_pdf_col_status">상태</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">남은 양 %1$s</string>
     <string name="export_pdf_stock_days">약 %1$d일</string>
+    <string name="export_pdf_stock_less_than_one_day">1일 미만</string>
+    <string name="export_pdf_stock_dose">용량 %1$s</string>
+    <string name="export_pdf_stock_daily">하루 %1$s</string>
     <string name="export_pdf_stock_long_term">장기</string>
     <string name="export_pdf_stock_status_ok">충분</string>
     <string name="export_pdf_stock_status_low">적음</string>
@@ -418,6 +468,16 @@
     <string name="export_stock_empty_message">나열할 약이 아직 없습니다</string>
     <string name="export_preview_medicines">약 개수</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">복용자: %1$s</string>
+    <string name="export_pdf_plans_hidden_note">중지된 계획은 표시되지 않습니다</string>
+<string name="export_pdf_title_plans">복용 계획 목록</string>
+<string name="export_pdf_section_plans">사용 중인 계획</string>
+<string name="export_pdf_col_plan_medicine">약</string>
+<string name="export_pdf_col_plan_rule">계획</string>
+<string name="export_pdf_plans_none">사용 중인 계획이 없습니다</string>
+<string name="export_plans_empty_message">내보낼 계획이 없습니다</string>
+<string name="export_preview_plans">계획</string>
 
     <!-- 设置页 -->
     <string name="settings_title">설정</string>
@@ -453,6 +513,7 @@
     <string name="settings_section_tools">테스트</string>
     <string name="settings_test_reminder">1분 후 테스트 알림</string>
     <string name="settings_test_reminder_toast">1분 후 테스트 알림이 표시됩니다.</string>
+    <string name="settings_action_test">테스트</string>
     <string name="settings_section_pause">모든 알림 일시중지</string>
     <string name="settings_pause_status">%1$s까지 알림 일시중지됨</string>
     <string name="settings_pause_status_indefinite">알림이 일시중지되었습니다</string>
@@ -477,6 +538,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">데이터</string>
     <string name="settings_export_report">보고서 내보내기</string>
+    <!-- 백업 및 복원 -->
+    <string name="settings_backup_data">데이터 백업</string>
+    <string name="settings_restore_data">데이터 복원</string>
+    <string name="settings_backup_done">백업이 생성되었습니다. 저장할 위치를 선택하세요.</string>
+    <string name="settings_backup_share_chooser">백업 파일 저장</string>
+    <string name="settings_backup_failed">백업에 실패했습니다. 다시 시도하세요.</string>
+    <string name="settings_restore_confirm_title">데이터를 복원할까요?</string>
+    <string name="settings_restore_confirm_message">이 기기의 모든 약, 일정, 기록 및 설정이 백업 내용으로 교체됩니다. 되돌릴 수 없습니다.</string>
+    <string name="settings_restore_confirm_action">복원</string>
+    <string name="settings_restore_done">데이터를 복원했습니다.</string>
+    <string name="settings_restore_corrupt">올바른 백업 파일이 아닙니다. 데이터는 변경되지 않았습니다.</string>
+    <string name="settings_restore_schema">이 백업은 호환되지 않는 앱 버전에서 만들어져 복원할 수 없습니다.</string>
+    <string name="settings_restore_failed">백업 파일을 읽을 수 없습니다. 데이터는 변경되지 않았습니다.</string>
     <string name="settings_section_about">정보 및 규정 준수</string>
     <string name="settings_version">버전 %1$s</string>
     <string name="settings_medical_disclaimer">이 앱은 알림과 기록만 제공하며 의학적 조언이 아닙니다.</string>
@@ -508,4 +582,11 @@
     <string name="widget_done_today">오늘 모두 완료</string>
     <string name="widget_no_schedule">오늘 예정된 복용이 없습니다</string>
     <string name="widget_paused">알림 일시중지됨</string>
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">이름으로 검색</string>
+    <string name="medicine_list_search_clear">검색 지우기</string>
+    <string name="medicine_list_sort_urgency">얼마 안 남은 순</string>
+    <string name="medicine_list_sort_name">이름순</string>
+    <string name="medicine_list_sort_label">정렬: %1$s</string>
+    <string name="medicine_list_no_match">‘%1$s’과 일치하는 약이 없습니다</string>
 </resources>

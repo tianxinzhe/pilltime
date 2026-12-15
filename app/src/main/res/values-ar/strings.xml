@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PillTime</string>
+    <string name="cd_active_profile">الملف الحالي: %1$s. انقر للتبديل</string>
+    <string name="medicine_duplicate_title">يوجد دواء بهذا الاسم بالفعل</string>
+    <string name="medicine_duplicate_same_spec">«%1$s» له نفس التركيز. يُفضّل تعديله بدلًا من إضافة دواء جديد. هل تريد الإضافة على أي حال؟</string>
+    <string name="medicine_duplicate_diff_spec">«%1$s» موجود بتركيز مختلف. هل تريد إضافة هذا الدواء على أي حال؟</string>
+    <string name="medicine_duplicate_continue">الإضافة على أي حال</string>
+    <string name="medicine_duplicate_open">فتح الدواء الموجود</string>
 
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">تذكيرات الأدوية</string>
@@ -118,6 +124,7 @@
     <string name="today_status_taken">تم التناول</string>
     <string name="today_status_late">تم التناول متأخرًا</string>
     <string name="today_status_skipped">تم التخطي</string>
+    <string name="today_status_not_taken">لم يُتناول</string>
     <string name="today_status_uncertain">غير متأكد</string>
     <string name="today_status_pending">قيد الانتظار</string>
     <string name="today_not_due">غير مطلوبة اليوم · التالية %1$s</string>
@@ -126,6 +133,7 @@
     <string name="today_stock_empty">المخزون منخفض، يرجى إعادة التزويد</string>
     <string name="today_alert_exact_alarm">قد لا تصل التذكيرات. يرجى التحقق من إذن المنبه الدقيق.</string>
     <string name="today_alert_notifications">الإشعارات متوقفة. يرجى تفعيلها في إعدادات النظام.</string>
+    <string name="today_notice_check_reminders">قد لا تصل التذكيرات في الوقت المحدد. انقر للتحقق من الإعدادات</string>
     <string name="today_alert_paused">التذكيرات متوقفة مؤقتًا</string>
     <string name="today_action_resume">استئناف</string>
     <string name="today_missed_summary">%1$d غير مؤكدة</string>
@@ -136,9 +144,20 @@
     <string name="today_sheet_title">%1$s · %2$s</string>
     <string name="today_action_uncertain">غير متأكد</string>
     <string name="today_action_undo">تراجع</string>
+    <string name="today_action_revert">تغيير إلى غير مُتناول</string>
+    <string name="today_back_to_today">اليوم</string>
     <string name="today_loading">جارٍ التحميل</string>
+    <string name="today_total_count">%1$d جرعات اليوم</string>
+    <string name="today_total_count_selected">%1$d جرعات في ذلك اليوم</string>
+    <string name="today_period_morning">صباحًا</string>
+    <string name="today_period_noon">ظهرًا</string>
+    <string name="today_period_afternoon">بعد الظهر</string>
+    <string name="today_period_evening">مساءً</string>
+    <string name="today_period_bedtime">قبل النوم</string>
     <string name="cd_medicine_photo">صورة %1$s</string>
     <string name="cd_not_due_toggle">إظهار أو إخفاء الأدوية غير المطلوبة اليوم</string>
+    <string name="cd_prev_day">اليوم السابق</string>
+    <string name="cd_next_day">اليوم التالي</string>
     <string name="common_cancel">إلغاء</string>
 
     <!-- 提醒页 -->
@@ -168,11 +187,16 @@
     <string name="medicine_list_empty_title">لا توجد أدوية بعد</string>
     <string name="medicine_list_stock_button">المخزون</string>
     <string name="medicine_list_export_stock">تصدير</string>
+    <string name="medicine_list_export_stock_full">تصدير قائمة المخزون</string>
+    <string name="medicine_list_count">عدد الأدوية: %1$d</string>
     <string name="medicine_stock_qty">يتبقى %1$s</string>
     <string name="medicine_list_more_rules">بالإضافة إلى %1$d خطة أخرى</string>
     <string name="medicine_no_rule">لا توجد خطة بعد</string>
     <string name="medicine_stock_days">يتبقى نحو %1$d يومًا</string>
+    <string name="stock_days_less_than_one">أقل من يوم واحد</string>
     <string name="medicine_stock_low">المخزون منخفض، يرجى إعادة التزويد</string>
+    <string name="medicine_stock_low_warning">المخزون منخفض، يرجى إعادة التزويد</string>
+    <string name="medicine_stock_empty">نفد المخزون، يرجى إعادة التزويد</string>
     <string name="medicine_delete_title">حذف الدواء؟</string>
     <string name="medicine_delete_message">حذف %1$s يحذف أيضًا خططه وسجلات جرعاته.</string>
     <string name="medicine_delete_action">حذف الدواء</string>
@@ -281,6 +305,22 @@
     <string name="schedule_prn_hint">تُسجل الجرعات عند الحاجة. الحد اليومي إرشادي فقط.</string>
     <string name="schedule_prn_max_label">الحد اليومي (إرشادي فقط)</string>
     <string name="schedule_preview">معاينة القاعدة: %1$s</string>
+    <string name="schedule_preview_multi">%1$s · %2$s</string>
+    <string name="schedule_preview_separator">"، "</string>
+    <string name="schedule_meal_rows_hint">حدد الوجبات المطلوبة، ثم اضبط قبل أو مع أو بعد كل وجبة.</string>
+    <string name="schedule_clock_rows_hint">وقت واحد في كل سطر — أضف سطرًا لكل وقت إضافي.</string>
+    <string name="schedule_time_add">إضافة وقت</string>
+    <string name="schedule_time_remove">حذف هذا الوقت</string>
+    <string name="schedule_taper_multi_disabled">لا يمكن استخدام خطة التدرج مع أكثر من وقت جرعة واحد.</string>
+    <string name="schedule_edit_single_row_hint">يمكن تعديل هذا السطر فقط؛ أضف أوقاتًا أخرى من خطة جديدة.</string>
+    <plurals name="schedule_times_per_day">
+        <item quantity="zero">لا مرات يوميًا</item>
+        <item quantity="one">مرة واحدة يوميًا</item>
+        <item quantity="two">مرتان يوميًا</item>
+        <item quantity="few">%d مرات يوميًا</item>
+        <item quantity="many">%d مرة يوميًا</item>
+        <item quantity="other">%d مرة يوميًا</item>
+    </plurals>
     <string name="schedule_error_offset">أدخل الفارق بالدقائق</string>
     <string name="schedule_error_interval">يجب أن يكون الفاصل يومين على الأقل</string>
     <string name="schedule_error_weekdays">اختر يومًا واحدًا على الأقل</string>
@@ -354,6 +394,7 @@
     <string name="history_backfill_message">%1$s · %2$s</string>
     <string name="history_backfill_taken">تم التناول</string>
     <string name="history_backfill_hint">اضغط لإضافة سجل</string>
+    <string name="history_day_summary">مجدولة %1$d · تم تناول %2$d</string>
 
     <!-- 库存 -->
     <string name="stock_title">المخزون</string>
@@ -390,6 +431,11 @@
     <string name="export_generate">إنشاء معاينة</string>
     <string name="export_generating">جارٍ الإنشاء…</string>
     <string name="export_share">مشاركة</string>
+    <string name="export_action_open">فتح</string>
+    <string name="export_action_save">حفظ</string>
+    <string name="export_save_success">تم الحفظ في الموقع المحدد</string>
+    <string name="export_save_failed">تعذّر حفظ الملف. جرّب موقعًا آخر</string>
+    <string name="export_open_failed">لا يوجد تطبيق يمكنه فتح هذا الملف</string>
     <string name="export_empty_message">لا توجد سجلات جرعات في الفترة المحددة</string>
     <string name="export_error_generate">تعذر إنشاء PDF. يرجى المحاولة مرة أخرى.</string>
     <string name="export_preview_title">معاينة</string>
@@ -431,9 +477,18 @@
     <string name="export_pdf_footer">سجله المريض، ولم يُتحقق منه طبيًا. لا يقدم هذا التطبيق مشورة طبية.</string>
     <string name="export_pdf_title_stock">قائمة مخزون الأدوية</string>
     <string name="export_pdf_section_stock">تفاصيل المخزون</string>
+    <string name="export_pdf_col_name">الدواء</string>
+    <string name="export_pdf_col_dose">التركيز</string>
+    <string name="export_pdf_col_daily">يوميًا</string>
+    <string name="export_pdf_col_remaining">المتبقي</string>
+    <string name="export_pdf_col_days">الأيام</string>
+    <string name="export_pdf_col_status">الحالة</string>
     <string name="export_pdf_stock_line">%1$s · %2$s · %3$s</string>
     <string name="export_pdf_stock_remaining">المتبقي %1$s</string>
     <string name="export_pdf_stock_days">نحو %1$d يومًا</string>
+    <string name="export_pdf_stock_less_than_one_day">أقل من يوم واحد</string>
+    <string name="export_pdf_stock_dose">التركيز %1$s</string>
+    <string name="export_pdf_stock_daily">%1$s يوميًا</string>
     <string name="export_pdf_stock_long_term">طويل الأمد</string>
     <string name="export_pdf_stock_status_ok">كافٍ</string>
     <string name="export_pdf_stock_status_low">منخفض</string>
@@ -445,6 +500,16 @@
     <string name="export_stock_empty_message">لا توجد أدوية لعرضها بعد</string>
     <string name="export_preview_medicines">الأدوية</string>
     <string name="export_file_prefix_stock">StockList</string>
+<string name="export_file_prefix_plans">PlanList</string>
+    <string name="export_pdf_profile">المستخدم: %1$s</string>
+    <string name="export_pdf_plans_hidden_note">لا تُدرج الخطط المعطّلة</string>
+<string name="export_pdf_title_plans">قائمة خطط الدواء</string>
+<string name="export_pdf_section_plans">الخطط النشطة</string>
+<string name="export_pdf_col_plan_medicine">الدواء</string>
+<string name="export_pdf_col_plan_rule">الخطة</string>
+<string name="export_pdf_plans_none">لا توجد خطط نشطة</string>
+<string name="export_plans_empty_message">لا توجد خطط نشطة للتصدير</string>
+<string name="export_preview_plans">الخطط</string>
 
     <!-- 设置页 -->
     <string name="settings_title">الإعدادات</string>
@@ -480,6 +545,7 @@
     <string name="settings_section_tools">الاختبار</string>
     <string name="settings_test_reminder">تذكير تجريبي بعد دقيقة</string>
     <string name="settings_test_reminder_toast">سيظهر تذكير تجريبي بعد دقيقة.</string>
+    <string name="settings_action_test">اختبار</string>
     <string name="settings_section_pause">إيقاف كل التذكيرات مؤقتًا</string>
     <string name="settings_pause_status">التذكيرات متوقفة حتى %1$s</string>
     <string name="settings_pause_status_indefinite">التذكيرات متوقفة مؤقتًا</string>
@@ -504,6 +570,19 @@
     <string name="settings_language_vi">Tiếng Việt</string>
     <string name="settings_section_data">البيانات</string>
     <string name="settings_export_report">تصدير التقرير</string>
+    <!-- النسخ الاحتياطي والاستعادة -->
+    <string name="settings_backup_data">نسخ احتياطي للبيانات</string>
+    <string name="settings_restore_data">استعادة البيانات</string>
+    <string name="settings_backup_done">تم إنشاء النسخة الاحتياطية. اختر مكان الحفظ.</string>
+    <string name="settings_backup_share_chooser">حفظ ملف النسخة الاحتياطية</string>
+    <string name="settings_backup_failed">فشل النسخ الاحتياطي. حاول مرة أخرى.</string>
+    <string name="settings_restore_confirm_title">استعادة البيانات؟</string>
+    <string name="settings_restore_confirm_message">سيتم استبدال جميع الأدوية والجداول والسجلات والإعدادات على هذا الجهاز بالنسخة الاحتياطية، ولا يمكن التراجع عن ذلك.</string>
+    <string name="settings_restore_confirm_action">استعادة</string>
+    <string name="settings_restore_done">تمت استعادة البيانات.</string>
+    <string name="settings_restore_corrupt">هذا الملف ليس نسخة احتياطية صالحة. لم يتم تغيير بياناتك.</string>
+    <string name="settings_restore_schema">هذه النسخة الاحتياطية من إصدار تطبيق غير متوافق ولا يمكن استعادتها.</string>
+    <string name="settings_restore_failed">تعذّر قراءة ملف النسخة الاحتياطية. لم يتم تغيير بياناتك.</string>
     <string name="settings_section_about">حول والامتثال</string>
     <string name="settings_version">الإصدار %1$s</string>
     <string name="settings_medical_disclaimer">يقدم هذا التطبيق التذكيرات والسجلات فقط ولا يُعد مشورة طبية.</string>
@@ -535,4 +614,11 @@
     <string name="widget_done_today">اكتمل كل شيء اليوم</string>
     <string name="widget_no_schedule">لا توجد جرعات مجدولة اليوم</string>
     <string name="widget_paused">التذكيرات متوقفة مؤقتًا</string>
+    <!-- 药品清单的搜索与排序 -->
+    <string name="medicine_list_search_hint">ابحث بالاسم</string>
+    <string name="medicine_list_search_clear">مسح البحث</string>
+    <string name="medicine_list_sort_urgency">الأوشك على النفاد أولاً</string>
+    <string name="medicine_list_sort_name">الاسم</string>
+    <string name="medicine_list_sort_label">الترتيب: %1$s</string>
+    <string name="medicine_list_no_match">لا يوجد دواء يطابق «%1$s»</string>
 </resources>
