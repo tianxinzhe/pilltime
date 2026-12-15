@@ -56,6 +56,7 @@ class PdfReportGenerator(private val context: Context) {
                 titlePaint,
                 6f
             )
+            drawProfile(writer, data.profileName)
             writer.drawParagraph(
                 context.getString(
                     R.string.export_pdf_generated,
@@ -64,7 +65,7 @@ class PdfReportGenerator(private val context: Context) {
                 bodyPaint,
                 14f
             )
-            drawStockRows(writer, data)
+            drawStockTable(writer, data)
             writer.finish()
             return writeOut(document, writer, outputFile)
         } finally {
@@ -72,7 +73,7 @@ class PdfReportGenerator(private val context: Context) {
         }
     }
 
-    private fun drawStockRows(writer: PageWriter, data: StockReportData) {
+    private fun drawStockTable(writer: PageWriter, data: StockReportData) {
         writer.drawParagraph(
             context.getString(R.string.export_pdf_section_stock),
             sectionPaint,
@@ -87,17 +88,129 @@ class PdfReportGenerator(private val context: Context) {
             return
         }
 
-        for (row in data.rows) {
-            // 药名与概要首行保持在同一页，避免药名孤立在页尾
-            val nameHeight = writer.heightOf(row.name, boldBodyPaint)
-            val summaryFirstLine = writer.heightOf(row.summaryText, bodyPaint)
-            writer.ensureSpace(nameHeight + minOf(summaryFirstLine, LINE_HEIGHT) + 4f)
+        val headers = listOf(
+            R.string.export_pdf_col_name,
+            R.string.export_pdf_col_dose,
+            R.string.export_pdf_col_daily,
+            R.string.export_pdf_col_remaining,
+            R.string.export_pdf_col_days,
+            R.string.export_pdf_col_status
+        ).map { context.getString(it) }
 
-            writer.drawParagraph(row.name, boldBodyPaint, 2f)
-            writer.drawParagraph(row.summaryText, bodyPaint, 2f)
-            writer.addGap(8f)
+        drawTableHeader(writer, headers)
+        for (row in data.rows) {
+            val cells = listOf(
+                row.name,
+                row.doseValue,
+                row.dailyValue,
+                row.remainingValue,
+                row.daysText,
+                row.statusText
+            )
+            // 一行放不下就换页，表头跟着重复
+            val height = writer.tableRowHeight(cells, tableRowPaints, STOCK_COLUMN_WIDTHS)
+            if (!writer.fits(height + TABLE_ROW_GAP)) {
+                writer.beginPage()
+                drawTableHeader(writer, headers)
+            }
+            writer.drawTableRow(cells, tableRowPaints, STOCK_COLUMN_WIDTHS, TABLE_ROW_GAP)
+            writer.drawRowDivider()
         }
-        writer.addGap(4f)
+    }
+
+    /** 用药计划清单：标题 → 生成日期 → 启用中的计划表，一行一条计划（药名 + 规则 + 递减）。 */
+    fun generatePlansWithInfo(data: PlanReportData, outputFile: File): PdfReport {
+        val document = PdfDocument()
+        try {
+            val writer = PageWriter(document)
+            writer.beginPage()
+            writer.drawParagraph(
+                context.getString(R.string.export_pdf_title_plans),
+                titlePaint,
+                6f
+            )
+            drawProfile(writer, data.profileName)
+            writer.drawParagraph(
+                context.getString(
+                    R.string.export_pdf_generated,
+                    data.generatedAt.format(ISO_DATE)
+                ),
+                bodyPaint,
+                14f
+            )
+            drawPlansTable(writer, data)
+            writer.finish()
+            return writeOut(document, writer, outputFile)
+        } finally {
+            document.close()
+        }
+    }
+
+    private fun drawPlansTable(writer: PageWriter, data: PlanReportData) {
+        writer.drawParagraph(
+            context.getString(R.string.export_pdf_section_plans),
+            sectionPaint,
+            6f
+        )
+        if (data.groups.isEmpty()) {
+            writer.drawParagraph(
+                context.getString(R.string.export_pdf_plans_none),
+                bodyPaint,
+                6f
+            )
+            return
+        }
+
+        // 只列启用中的计划；确实有停用计划时才补这句，避免无意义的重复
+        if (data.disabledPlanCount > 0) {
+            writer.drawParagraph(
+                context.getString(R.string.export_pdf_plans_hidden_note),
+                bodyPaint,
+                6f
+            )
+        }
+
+        val headers = listOf(
+            R.string.export_pdf_col_plan_medicine,
+            R.string.export_pdf_col_dose,
+            R.string.export_pdf_col_plan_rule
+        ).map { context.getString(it) }
+
+        drawTableHeader(writer, headers, PLAN_COLUMN_WIDTHS, planHeaderPaints)
+        for (group in data.groups) {
+            group.plans.forEachIndexed { index, plan ->
+                // 组内只有首行显示药名与剂量，其余行留空，视觉上像一个合并单元格
+                var cells = listOf(
+                    if (index == 0) group.name else "",
+                    if (index == 0) group.doseValue else "",
+                    plan.summaryText
+                )
+                val rowHeight =
+                    writer.tableRowHeight(cells, planRowPaints, PLAN_COLUMN_WIDTHS)
+                if (!writer.fits(rowHeight + TABLE_ROW_GAP)) {
+                    writer.beginPage()
+                    drawTableHeader(writer, headers, PLAN_COLUMN_WIDTHS, planHeaderPaints)
+                    // 新页首行补回药名与剂量，否则换页后看不出这条计划属于哪味药
+                    cells = listOf(group.name, group.doseValue, plan.summaryText)
+                }
+                writer.drawTableRow(cells, planRowPaints, PLAN_COLUMN_WIDTHS, TABLE_ROW_GAP)
+                writer.drawRowDivider()
+            }
+        }
+    }
+
+    private fun drawTableHeader(writer: PageWriter, headers: List<String>) {
+        drawTableHeader(writer, headers, STOCK_COLUMN_WIDTHS, tableHeaderPaints)
+    }
+
+    private fun drawTableHeader(
+        writer: PageWriter,
+        headers: List<String>,
+        widths: List<Float>,
+        paints: List<TextPaint>
+    ) {
+        writer.drawTableRow(headers, paints, widths, 4f)
+        writer.drawRowDivider(thicker = true)
     }
 
     private fun writeOut(
@@ -115,8 +228,19 @@ class PdfReportGenerator(private val context: Context) {
         return PdfReport(outputFile, writer.pageNumber)
     }
 
+    /** 页眉的用药人行；档案名为空时不画，避免出现空标签。 */
+    private fun drawProfile(writer: PageWriter, profileName: String) {
+        if (profileName.isBlank()) return
+        writer.drawParagraph(
+            context.getString(R.string.export_pdf_profile, profileName),
+            bodyPaint,
+            2f
+        )
+    }
+
     private fun drawHeader(writer: PageWriter, data: ReportData) {
         writer.drawParagraph(context.getString(R.string.export_pdf_title), titlePaint, 6f)
+        drawProfile(writer, data.profileName)
         writer.drawParagraph(
             context.getString(
                 R.string.export_pdf_range,
@@ -259,7 +383,11 @@ class PdfReportGenerator(private val context: Context) {
     )
 
     private fun buildLayout(text: String, paint: TextPaint): StaticLayout =
-        StaticLayout.Builder.obtain(text, 0, text.length, paint, CONTENT_WIDTH)
+        buildLayout(text, paint, CONTENT_WIDTH.toFloat())
+
+    /** 表格单元格用：在固定列宽内换行。 */
+    private fun buildLayout(text: String, paint: TextPaint, width: Float): StaticLayout =
+        StaticLayout.Builder.obtain(text, 0, text.length, paint, width.toInt().coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setLineSpacing(0f, 1.12f)
             .setIncludePad(false)
@@ -299,6 +427,47 @@ class PdfReportGenerator(private val context: Context) {
 
         fun addGap(gap: Float) {
             y += gap
+        }
+
+        /** 当前页是否还放得下这段高度。 */
+        fun fits(height: Float): Boolean = y + height <= CONTENT_BOTTOM
+
+        /** 表格一行的行高：取各列中最高的那个。 */
+        fun tableRowHeight(cells: List<String>, paints: List<TextPaint>, widths: List<Float>): Float =
+            cells.indices.maxOf { i -> buildLayout(cells[i], paints[i], widths[i]).height.toFloat() }
+
+        /** 按列宽依次画出各单元格，整体作为一个整体换页。 */
+        fun drawTableRow(
+            cells: List<String>,
+            paints: List<TextPaint>,
+            widths: List<Float>,
+            gapAfter: Float
+        ) {
+            val height = tableRowHeight(cells, paints, widths)
+            ensureSpace(height)
+            val target = canvas ?: return
+            var x = MARGIN
+            cells.forEachIndexed { index, text ->
+                val layout = buildLayout(text, paints[index], widths[index])
+                target.save()
+                target.translate(x, y)
+                layout.draw(target)
+                target.restore()
+                x += widths[index]
+            }
+            y += height + gapAfter
+        }
+
+        /** 行间细分隔线；表头下用粗一点的。 */
+        fun drawRowDivider(thicker: Boolean = false) {
+            val target = canvas ?: return
+            target.drawLine(
+                MARGIN,
+                y,
+                MARGIN + CONTENT_WIDTH,
+                y,
+                if (thicker) tableHeaderLinePaint else tableLinePaint
+            )
         }
 
         fun heightOf(text: String, paint: TextPaint): Float =
@@ -346,6 +515,13 @@ class PdfReportGenerator(private val context: Context) {
         const val TEXT_COLOR = 0xFF111111.toInt()
         const val FOOTER_COLOR = 0xFF555555.toInt()
 
+        /** 六列列宽，合计等于内容宽度 515pt。 */
+        val STOCK_COLUMN_WIDTHS = listOf(130f, 85f, 80f, 85f, 70f, 65f)
+
+        /** 两列列宽（药名 / 计划），合计同样为 515pt，规则整句有足够宽度换行。 */
+        val PLAN_COLUMN_WIDTHS = listOf(120f, 90f, 305f)
+        const val TABLE_ROW_GAP = 5f
+
         val ISO_DATE: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
 
         val normalTypeface: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -376,5 +552,30 @@ class PdfReportGenerator(private val context: Context) {
     private val footerPaint = TextPaint(bodyPaint).apply {
         textSize = 10f
         color = FOOTER_COLOR
+    }
+
+    /** 表格正文：比段落小一号，才能在六列里装下中文与长语言。 */
+    private val tablePaint = TextPaint(bodyPaint).apply {
+        textSize = 9.5f
+    }
+
+    private val tableBoldPaint = TextPaint(tablePaint).apply {
+        typeface = boldTypeface
+    }
+
+    private val tableRowPaints: List<TextPaint> = List(STOCK_COLUMN_WIDTHS.size) { tablePaint }
+    private val tableHeaderPaints: List<TextPaint> = List(STOCK_COLUMN_WIDTHS.size) { tableBoldPaint }
+
+    private val planRowPaints: List<TextPaint> = List(PLAN_COLUMN_WIDTHS.size) { tablePaint }
+    private val planHeaderPaints: List<TextPaint> = List(PLAN_COLUMN_WIDTHS.size) { tableBoldPaint }
+
+    private val tableLinePaint = Paint().apply {
+        color = 0xFFCCCCCC.toInt()
+        strokeWidth = 0.6f
+    }
+
+    private val tableHeaderLinePaint = Paint().apply {
+        color = 0xFF888888.toInt()
+        strokeWidth = 1f
     }
 }

@@ -4,9 +4,12 @@ import android.content.Context
 import android.text.format.DateFormat
 import com.alex.pilltime.R
 import com.alex.pilltime.data.entity.Schedule
+import com.alex.pilltime.data.entity.TaperStep
+import com.alex.pilltime.domain.taperDisplay
 import com.alex.pilltime.ui.history.HistoryStatus
 import com.alex.pilltime.ui.medicine.MedicineTextFormatter
 import com.alex.pilltime.ui.text.formatDoseText
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -15,7 +18,7 @@ import java.time.format.DateTimeFormatter
  * 其余状态词、提示语全部取自 strings.xml。
  */
 class AndroidReportTextProvider(private val context: Context) :
-    ReportTextProvider, StockReportTextProvider {
+    ReportTextProvider, StockReportTextProvider, PlanReportTextProvider {
 
     private val medicineTexts = MedicineTextFormatter(context)
 
@@ -60,11 +63,19 @@ class AndroidReportTextProvider(private val context: Context) :
     override fun backfilledAnomaly(count: Int): String =
         context.getString(R.string.export_anomaly_backfilled, count)
 
-    override fun stockLine(remaining: String, days: String, status: String): String =
-        context.getString(R.string.export_pdf_stock_line, remaining, days, status)
-
     override fun stockDays(days: Int): String =
         context.getString(R.string.export_pdf_stock_days, days)
+
+    override fun stockLessThanOneDay(): String =
+        context.getString(R.string.export_pdf_stock_less_than_one_day)
+
+    override fun stockDose(spec: String): String =
+        context.getString(R.string.export_pdf_stock_dose, spec)
+
+    override fun stockDaily(qty: String): String =
+        context.getString(R.string.export_pdf_stock_daily, qty)
+
+    override fun stockNotSet(): String = context.getString(R.string.common_not_set)
 
     override fun stockLongTerm(): String =
         context.getString(R.string.export_pdf_stock_long_term)
@@ -83,4 +94,22 @@ class AndroidReportTextProvider(private val context: Context) :
 
     override fun stockQty(qtyX10: Int, doseUnit: String): String =
         formatDoseText(context, qtyX10, doseUnit)
+
+    // 计划清单的递减说明按导出当天取阶段，与计划页显示保持一致
+    override fun planDose(spec: String): String =
+        context.getString(R.string.export_pdf_stock_dose, spec)
+
+    override fun taperText(
+        schedule: Schedule,
+        steps: List<TaperStep>,
+        doseUnit: String,
+        today: LocalDate
+    ): String? {
+        val display = schedule.taperDisplay(today, steps) ?: return null
+        return context.getString(
+            R.string.medicine_taper_summary,
+            formatDoseText(context, display.currentDoseX10, doseUnit),
+            display.stageCount
+        )
+    }
 }

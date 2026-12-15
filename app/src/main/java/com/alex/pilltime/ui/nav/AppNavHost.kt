@@ -48,7 +48,7 @@ object AppRoutes {
         "schedule_edit/$medicineId/$scheduleId" +
             (startDate?.let { "?startDate=${it.toEpochDay()}" } ?: "")
 
-    /** 导出内容由入口决定：records（服药记录）或 stock（库存清单）。 */
+    /** 导出内容由入口决定：records（服药记录）、stock（库存清单）或 plans（用药计划清单）。 */
     fun export(content: String): String = "export/$content"
 }
 
@@ -81,6 +81,17 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                         launchSingleTop = true
                         restoreState = true
                     }
+                },
+                onNavigateToProfiles = { navController.navigate(AppRoutes.PROFILES) },
+                // 首页的提醒权限提示行直接跳到设置页看具体缺哪项
+                onNavigateToSettings = {
+                    navController.navigate(AppRoutes.SETTINGS) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                 }
             )
         }
@@ -93,7 +104,8 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                 onOpenStock = { medicineId ->
                     navController.navigate(AppRoutes.stock(medicineId))
                 },
-                onExportStock = { navController.navigate(AppRoutes.export("stock")) }
+                onExportStock = { navController.navigate(AppRoutes.export("stock")) },
+                onNavigateToProfiles = { navController.navigate(AppRoutes.PROFILES) }
             )
         }
         composable(AppRoutes.SCHEDULES) {
@@ -112,11 +124,16 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                         launchSingleTop = true
                         restoreState = true
                     }
-                }
+                },
+                onNavigateToProfiles = { navController.navigate(AppRoutes.PROFILES) },
+                onExportPlans = { navController.navigate(AppRoutes.export("plans")) }
             )
         }
         composable(AppRoutes.HISTORY) {
-            HistoryRoute(onExport = { navController.navigate(AppRoutes.export("records")) })
+            HistoryRoute(
+                onExport = { navController.navigate(AppRoutes.export("records")) },
+                onNavigateToProfiles = { navController.navigate(AppRoutes.PROFILES) }
+            )
         }
         composable(AppRoutes.SETTINGS) {
             SettingsRoute(
@@ -136,7 +153,13 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             val medicineId = entry.arguments?.getLong(AppRoutes.ARG_MEDICINE_ID) ?: 0L
             MedicineEditRoute(
                 medicineId = medicineId,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                // 从同名提示打开已有药品：用新页面替换当前编辑页，返回时不会回到重复的那张表单
+                onOpenExisting = { existingId ->
+                    navController.navigate(AppRoutes.medicineEdit(existingId)) {
+                        popUpTo(AppRoutes.MEDICINE_EDIT) { inclusive = true }
+                    }
+                }
             )
         }
         composable(

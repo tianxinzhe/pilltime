@@ -21,6 +21,16 @@ class ReportRepository(private val context: Context) {
     private val texts = AndroidReportTextProvider(context)
     private val generator = PdfReportGenerator(context)
 
+    /**
+     * 当前用药人的显示名，供三类报告的页眉使用。
+     * 档案名允许为空（默认档案），此时回退到「默认档案」文案。
+     */
+    private suspend fun activeProfileLabel(): String {
+        val id = ServiceLocator.settingsRepository.get().activeProfileId
+        val raw = ServiceLocator.database.profileDao().getById(id)?.name?.trim().orEmpty()
+        return raw.ifEmpty { context.getString(R.string.profile_default_name) }
+    }
+
     /** 组装所选范围的报告；范围为空时返回 Empty，不产生文件。 */
     suspend fun assemble(
         rangeDays: Int,
@@ -36,6 +46,10 @@ class ReportRepository(private val context: Context) {
         val medicines = ServiceLocator.medicineRepository
             .observeMedicines(settings.activeProfileId)
             .first()
+        // 药名解析要含已软删除的药品，否则删掉的药在往年记录里只剩空白
+        val medicinesIncludingDeleted = ServiceLocator.medicineRepository
+            .observeMedicinesIncludingDeleted(settings.activeProfileId)
+            .first()
         val schedules = ServiceLocator.scheduleRepository
             .observeSchedules(settings.activeProfileId)
             .first()
@@ -47,7 +61,7 @@ class ReportRepository(private val context: Context) {
             medicine.id to ServiceLocator.stockRepository.currentStock(medicine.id)
         }
 
-        assembleReport(
+        val assembly = assembleReport(
             rangeDays = days,
             today = today,
             zone = zone,
@@ -58,8 +72,14 @@ class ReportRepository(private val context: Context) {
             logs = logs,
             stockX10ByMedicine = stockX10ByMedicine,
             texts = texts,
-            now = Instant.now()
+            now = Instant.now(),
+            medicinesForNameLookup = medicinesIncludingDeleted
         )
+        when (assembly) {
+            is ReportAssembly.Empty -> assembly
+            is ReportAssembly.Ready ->
+                ReportAssembly.Ready(assembly.data.copy(profileName = activeProfileLabel()))
+        }
     }
 
     /** 组装当前档案的库存清单；没有药品时返回 Empty，不产生文件。 */
@@ -78,15 +98,56 @@ class ReportRepository(private val context: Context) {
         val daysByMedicine = medicines.associate { medicine ->
             medicine.id to ServiceLocator.stockRepository.remainingDays(medicine.id, today)
         }
+        // 日均消耗与剩余天数用同一个 30 天窗口，两项数字才对得上
+        val dailyX10ByMedicine = medicines.associate { medicine ->
+            medicine.id to ServiceLocator.stockRepository.dailyDoseX10(medicine.id, today)
+        }
 
-        assembleStockReport(
+        val assembly = assembleStockReport(
             medicines = medicines,
             stockX10ByMedicine = stockX10ByMedicine,
             daysByMedicine = daysByMedicine,
+            dailyX10ByMedicine = dailyX10ByMedicine,
             lowStockDaysThreshold = settings.lowStockDaysThreshold,
             texts = texts,
             today = today
         )
+        when (assembly) {
+            is StockReportAssembly.Empty -> assembly
+            is StockReportAssembly.Ready ->
+                StockReportAssembly.Ready(assembly.data.copy(profileName = activeProfileLabel()))
+        }
+    }
+
+    /** 组装当前档案的用药计划清单；没有药品或没有启用计划时返回 Empty。 */
+    suspend fun assemblePlans(
+        today: LocalDate = LocalDate.now()
+    ): PlanReportAssembly = withContext(Dispatchers.IO) {
+        val settings = ServiceLocator.settingsRepository.get()
+        val medicines = ServiceLocator.medicineRepository
+            .observeMedicines(settings.activeProfileId)
+            .first()
+        if (medicines.isEmpty()) return@withContext PlanReportAssembly.Empty
+
+        val schedules = ServiceLocator.scheduleRepository
+            .observeSchedules(settings.activeProfileId)
+            .first()
+        // 只为要列出的启用计划读递减步骤，不为无关计划多做查询
+        val enabledScheduleIds = schedules.filter { it.enabled }.map { it.id }
+        val taperSteps = ServiceLocator.scheduleRepository.getTaperStepsFor(enabledScheduleIds)
+
+        val assembly = assemblePlanReport(
+            medicines = medicines,
+            schedulesByMedicine = schedules.groupBy { it.medicineId },
+            taperStepsBySchedule = taperSteps,
+            texts = texts,
+            today = today
+        )
+        when (assembly) {
+            is PlanReportAssembly.Empty -> assembly
+            is PlanReportAssembly.Ready ->
+                PlanReportAssembly.Ready(assembly.data.copy(profileName = activeProfileLabel()))
+        }
     }
 
     /** 输出到 cache/reports，写入前清空旧文件，避免缓存膨胀。 */
@@ -105,6 +166,15 @@ class ReportRepository(private val context: Context) {
             data.generatedAt
         )
         generator.generateStockWithInfo(data, output)
+    }
+
+    /** 用药计划清单同样独立前缀，三类导出互不覆盖。 */
+    suspend fun exportPlans(data: PlanReportData): PdfReport = withContext(Dispatchers.IO) {
+        val output = prepareOutputFile(
+            context.getString(R.string.export_file_prefix_plans),
+            data.generatedAt
+        )
+        generator.generatePlansWithInfo(data, output)
     }
 
     private fun prepareOutputFile(prefix: String, date: LocalDate): File {

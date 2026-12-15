@@ -6,6 +6,8 @@ import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.data.entity.Medicine
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.domain.isDueOn
+import com.alex.pilltime.domain.displayName
+import com.alex.pilltime.domain.resolveTime
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,8 +55,10 @@ data class ScheduleListUiState(
     val groups: List<ScheduleGroupUi> = emptyList()
 )
 
-/**
- * 计划 tab：日历 + 增加计划 + 按药品分组的全部计划。
+/** 排序只用时刻，取一个固定日期作为参照即可。 */
+private val SORT_REFERENCE_DATE: LocalDate = LocalDate.of(2000, 1, 1)
+
+/** 计划 tab：日历 + 增加计划 + 按药品分组的全部计划。
  * 与药品列表页同源的 Flow，编辑/启停/删除计划后自动刷新。
  */
 class ScheduleListViewModel : ViewModel() {
@@ -117,6 +121,7 @@ class ScheduleListViewModel : ViewModel() {
         visibleMonth: YearMonth
     ): ScheduleListUiState {
         val medicinesById = medicines.associateBy { it.id }
+        val meals = settingsRepository.activeMealTimes()
         val stepsBySchedule = scheduleRepository.getTaperStepsFor(schedules.map { it.id })
         val groups = schedules
             .groupBy { it.medicineId }
@@ -124,10 +129,14 @@ class ScheduleListViewModel : ViewModel() {
                 val medicine = medicinesById[medicineId] ?: return@mapNotNull null
                 ScheduleGroupUi(
                     medicineId = medicineId,
-                    medicineName = medicine.name,
+                    medicineName = medicine.displayName(),
                     doseUnit = medicine.doseUnit,
                     rows = medicineSchedules
-                        .sortedBy { it.id }
+                        // 一天多剂次时必须按真实时刻排，不能按创建顺序
+                        .sortedWith(
+                            compareBy<Schedule> { it.isPrn }
+                                .thenBy { it.resolveTime(SORT_REFERENCE_DATE, meals).toLocalTime() }
+                        )
                         .map { schedule ->
                             ScheduleRowUi(
                                 scheduleId = schedule.id,
@@ -147,7 +156,7 @@ class ScheduleListViewModel : ViewModel() {
         return ScheduleListUiState(
             loading = false,
             medicines = medicines
-                .map { MedicineOptionUi(medicineId = it.id, name = it.name) }
+                .map { MedicineOptionUi(medicineId = it.id, name = it.displayName()) }
                 .sortedBy { it.name },
             selectedDate = selectedDate,
             selectedDateText = formatter.dateText(selectedDate),
