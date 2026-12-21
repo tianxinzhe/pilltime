@@ -130,7 +130,9 @@ class MedicineEditViewModel : ViewModel() {
         if (name.isEmpty()) {
             emptyList()
         } else {
-            medicines.filter { it.name.equals(name, ignoreCase = true) }
+            val matched = medicines.filter { it.name.equals(name, ignoreCase = true) }
+            // 除了自己之外还有同名药才提示；只有这一盒时不报「已有同名药品」
+            if (matched.none { it.id != state.medicineId }) emptyList() else matched
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
