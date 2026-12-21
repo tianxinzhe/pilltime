@@ -11,16 +11,93 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+/**
+ * 整张色板都由绿色种子 #2E7D32 派生（低彩度中性变体）。
+ *
+ * 之前只手动指定了 primary/secondary/tertiary 三个色，剩下的容器色回落到了
+ * Material3 默认的紫/粉基线，页面上就出现了「淡紫 chip + 粉红徽章 + 手挑绿」的混色。
+ * 这里把容器色、表面层、描边一次性填全，绿色只用于主操作与选中态。
+ */
 private val LightColors = lightColorScheme(
     primary = Color(0xFF2E7D32),
-    secondary = Color(0xFF4CAF50),
-    tertiary = Color(0xFF00695C)
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFA8F2A4),
+    onPrimaryContainer = Color(0xFF002204),
+
+    secondary = Color(0xFF52634F),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD5E8CF),
+    onSecondaryContainer = Color(0xFF101F10),
+
+    tertiary = Color(0xFF38656A),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFBCEBF0),
+    onTertiaryContainer = Color(0xFF002023),
+
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+
+    background = Color(0xFFFCF9F7),
+    onBackground = Color(0xFF1B1C1A),
+    surface = Color(0xFFFCF9F7),
+    onSurface = Color(0xFF1B1C1A),
+    surfaceVariant = Color(0xFFDEE5DA),
+    onSurfaceVariant = Color(0xFF43483F),
+
+    outline = Color(0xFF74796D),
+    outlineVariant = Color(0xFFC4C8BE),
+
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF6F3F0),
+    surfaceContainer = Color(0xFFF0EDEA),
+    surfaceContainerHigh = Color(0xFFEAE8E4),
+    surfaceContainerHighest = Color(0xFFE5E2DE),
+
+    inverseSurface = Color(0xFF30312E),
+    inverseOnSurface = Color(0xFFF3F0ED)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF81C784),
-    secondary = Color(0xFFA5D6A7),
-    tertiary = Color(0xFF80CBC4)
+    primary = Color(0xFF7CD97B),
+    onPrimary = Color(0xFF003909),
+    primaryContainer = Color(0xFF115012),
+    onPrimaryContainer = Color(0xFF98F697),
+
+    secondary = Color(0xFFB9CCB4),
+    onSecondary = Color(0xFF243424),
+    secondaryContainer = Color(0xFF3A4B38),
+    onSecondaryContainer = Color(0xFFD5E8CF),
+
+    tertiary = Color(0xFFA0CFD3),
+    onTertiary = Color(0xFF003739),
+    tertiaryContainer = Color(0xFF1F4A4F),
+    onTertiaryContainer = Color(0xFFBCEBF0),
+
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+
+    background = Color(0xFF1A1C19),
+    onBackground = Color(0xFFE2E3DD),
+    surface = Color(0xFF1A1C19),
+    onSurface = Color(0xFFE2E3DD),
+    surfaceVariant = Color(0xFF43483F),
+    onSurfaceVariant = Color(0xFFC4C8BE),
+
+    outline = Color(0xFF8E9286),
+    outlineVariant = Color(0xFF43483F),
+
+    surfaceContainerLowest = Color(0xFF121410),
+    surfaceContainerLow = Color(0xFF1F211E),
+    surfaceContainer = Color(0xFF232522),
+    surfaceContainerHigh = Color(0xFF2D2F2C),
+    surfaceContainerHighest = Color(0xFF383A36),
+
+    inverseSurface = Color(0xFFE2E3DD),
+    inverseOnSurface = Color(0xFF30312E)
 )
 
 /**

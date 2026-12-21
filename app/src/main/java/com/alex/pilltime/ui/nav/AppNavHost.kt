@@ -15,6 +15,7 @@ import com.alex.pilltime.ui.medicine.MedicineListRoute
 import com.alex.pilltime.ui.medicine.ScheduleEditRoute
 import com.alex.pilltime.ui.medicine.ScheduleListRoute
 import com.alex.pilltime.ui.profile.ProfileRoute
+import com.alex.pilltime.ui.settings.LanguageRoute
 import com.alex.pilltime.ui.settings.SettingsRoute
 import com.alex.pilltime.ui.stock.StockRoute
 import com.alex.pilltime.ui.today.TodayRoute
@@ -29,6 +30,7 @@ object AppRoutes {
     const val SCHEDULES = "schedules"
     const val HISTORY = "history"
     const val SETTINGS = "settings"
+    const val SETTINGS_LANGUAGE = "settings/language"
     const val MEDICINE_EDIT = "medicine_edit/{medicineId}"
     const val STOCK = "stock/{medicineId}"
     const val SCHEDULE_EDIT = "schedule_edit/{medicineId}/{scheduleId}?startDate={startDate}"
@@ -137,9 +139,12 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
         }
         composable(AppRoutes.SETTINGS) {
             SettingsRoute(
-                onNavigateToExport = { navController.navigate(AppRoutes.export("records")) },
+                onNavigateToLanguage = { navController.navigate(AppRoutes.SETTINGS_LANGUAGE) },
                 onNavigateToProfiles = { navController.navigate(AppRoutes.PROFILES) }
             )
+        }
+        composable(AppRoutes.SETTINGS_LANGUAGE) {
+            LanguageRoute(onBack = { navController.popBackStack() })
         }
         composable(AppRoutes.PROFILES) {
             ProfileRoute(onBack = { navController.popBackStack() })

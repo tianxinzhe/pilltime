@@ -27,3 +27,10 @@ val appLanguages: List<AppLanguage> = listOf(
     AppLanguage(LANGUAGE_TH, R.string.settings_language_th),
     AppLanguage(LANGUAGE_VI, R.string.settings_language_vi)
 )
+
+/**
+ * 语言标签对应的显示名资源。
+ * 设置页的那行摘要与语言二级页的选中项都靠它，未识别的标签退到「跟随系统」。
+ */
+fun appLanguageLabelRes(tag: String): Int =
+    appLanguages.firstOrNull { it.tag == tag }?.labelRes ?: R.string.settings_language_system

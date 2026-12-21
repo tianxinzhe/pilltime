@@ -13,7 +13,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -41,12 +39,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,6 +67,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -77,7 +75,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.BuildConfig
 import com.alex.pilltime.R
 import com.alex.pilltime.ui.common.SectionCard
-import com.alex.pilltime.ui.common.SectionTitle
 import com.alex.pilltime.ui.profile.ActiveProfileChip
 import com.alex.pilltime.ui.profile.LocalActiveProfileName
 import com.alex.pilltime.ui.theme.PillTimeTheme
@@ -102,7 +99,7 @@ private sealed interface TimeTarget {
 
 @Composable
 fun SettingsRoute(
-    onNavigateToExport: () -> Unit,
+    onNavigateToLanguage: () -> Unit,
     onNavigateToProfiles: () -> Unit,
     viewModel: SettingsViewModel = viewModel()
 ) {
@@ -189,7 +186,7 @@ fun SettingsRoute(
         onQuietEndChange = viewModel::setQuietEnd,
         onPause = viewModel::setPaused,
         onTestReminder = viewModel::sendTestReminder,
-        onLanguageChange = viewModel::setLanguage,
+        onReminderSoundChange = viewModel::setReminderSound,
         onRequestNotificationPermission = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -236,14 +233,14 @@ fun SettingsRoute(
         onBackup = viewModel::createBackup,
         // 优先系统识别为 zip，但部分文件管理器不认扩展名，所以放开 */* 兜底
         onRestore = { restoreLauncher.launch(arrayOf("application/zip", "*/*")) },
-        onNavigateToExport = onNavigateToExport,
+        onNavigateToLanguage = onNavigateToLanguage,
         onNavigateToProfiles = onNavigateToProfiles
     )
 }
 
 /**
- * 设置页。按 Stitch 设计稿：每个分区是「主题色小标题 + 白卡」，
- * 卡内行高至少 56dp，左侧标题、右侧灰色值 + 箭头；权限行右侧是状态 chip + 描边按钮。
+ * 设置页。视觉规则：绿色只用于可操作与选中态；区块标题是灰字小标签（非主题色）；
+ * 卡片 14dp 圆角、无阴影、细边分层；权限行整行可点 + 箭头，正常态只留一句灰字。
  */
 @Composable
 fun SettingsScreen(
@@ -256,7 +253,7 @@ fun SettingsScreen(
     onQuietEndChange: (LocalTime) -> Unit,
     onPause: (PauseOption) -> Unit,
     onTestReminder: () -> Unit,
-    onLanguageChange: (String) -> Unit,
+    onReminderSoundChange: (Boolean) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
@@ -265,7 +262,7 @@ fun SettingsScreen(
     onOpenPrivacyPolicy: () -> Unit,
     onBackup: () -> Unit,
     onRestore: () -> Unit,
-    onNavigateToExport: () -> Unit,
+    onNavigateToLanguage: () -> Unit,
     onNavigateToProfiles: () -> Unit
 ) {
     val context = LocalContext.current
@@ -333,7 +330,8 @@ fun SettingsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        // 分区之间 12dp：比原来的 16dp 紧一档，首屏能多看到两个区块
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "title") {
             Row(
@@ -343,11 +341,25 @@ fun SettingsScreen(
                 Text(
                     text = stringResource(R.string.settings_title),
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 // 当前用药人，点进去可切换档案
                 ActiveProfileChip(onClick = onNavigateToProfiles)
+            }
+        }
+
+        // 用药人档案：放在最上面，切换用药人是高频动作
+        item(key = "profiles") {
+            SettingsSection(stringResource(R.string.settings_profiles)) {
+                SettingsCard {
+                    // 区块标题已经是「用药人档案」，行标题不再重复一遍
+                    SettingRow(
+                        title = stringResource(R.string.settings_current_profile),
+                        value = profileName,
+                        onClick = onNavigateToProfiles
+                    )
+                }
             }
         }
 
@@ -364,33 +376,74 @@ fun SettingsScreen(
             }
         }
 
-        // 用餐时间
-        item(key = "meal") {
-            SettingsSection(stringResource(R.string.settings_section_meal_times)) {
+        // 暂停全部提醒
+        item(key = "pause") {
+            SettingsSection(stringResource(R.string.settings_section_pause)) {
+                PauseCard(paused = state.pauseActive, onPause = onPause)
+            }
+        }
+
+        // 提醒方式：只控制声音，静音仍然会弹出提醒
+        item(key = "reminder_style") {
+            SettingsSection(stringResource(R.string.settings_section_reminder_style)) {
                 SettingsCard {
-                    MealRow(
-                        title = stringResource(R.string.settings_meal_breakfast),
-                        time = profileSettings.breakfast
-                    ) { timeTarget = TimeTarget.Meal(MealSlot.BREAKFAST) }
-                    RowDivider()
-                    MealRow(
-                        title = stringResource(R.string.settings_meal_lunch),
-                        time = profileSettings.lunch
-                    ) { timeTarget = TimeTarget.Meal(MealSlot.LUNCH) }
-                    RowDivider()
-                    MealRow(
-                        title = stringResource(R.string.settings_meal_dinner),
-                        time = profileSettings.dinner
-                    ) { timeTarget = TimeTarget.Meal(MealSlot.DINNER) }
-                    RowDivider()
-                    MealRow(
-                        title = stringResource(R.string.settings_meal_bedtime),
-                        time = profileSettings.bedtime
-                    ) { timeTarget = TimeTarget.Meal(MealSlot.BEDTIME) }
+                    ReminderStyleRow(
+                        soundOn = settings.reminderSound,
+                        onChange = onReminderSoundChange
+                    )
+                    CardParagraph(stringResource(R.string.settings_reminder_style_hint))
                 }
-                // 有改过的饭点才显示，只重置改过的那几餐
-                if (customizedMeals.isNotEmpty()) {
-                    RestoreDefaultButton(onClick = { customizedMeals.forEach(onResetMeal) })
+            }
+        }
+
+        // 提醒权限自检：先看缺哪项，卡片底部当场试一条
+        item(key = "permissions") {
+            SettingsSection(stringResource(R.string.settings_section_permissions)) {
+                SettingsCard {
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_exact_alarm),
+                        state = state.permissions.exactAlarm,
+                        onClick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            onOpenExactAlarmSettings
+                        } else {
+                            null
+                        }
+                    )
+                    RowDivider()
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_notifications),
+                        state = state.permissions.notifications,
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                state.permissions.notifications != PermissionState.OK
+                            ) {
+                                onRequestNotificationPermission()
+                            } else {
+                                onOpenNotificationSettings()
+                            }
+                        }
+                    )
+                    RowDivider()
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_full_screen),
+                        state = state.permissions.fullScreen,
+                        hint = stringResource(R.string.settings_full_screen_hint),
+                        onClick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            onOpenFullScreenSettings
+                        } else {
+                            null
+                        }
+                    )
+                    RowDivider()
+                    PermissionRow(
+                        name = stringResource(R.string.settings_perm_battery),
+                        state = state.permissions.battery,
+                        hint = stringResource(R.string.settings_battery_hint),
+                        onClick = onOpenAppSettings
+                    )
+                    RowDivider()
+                    // 检查完当场试一下，"检查 → 试一下"闭环
+                    TestReminderRow(onTestReminder = onTestReminder)
                 }
             }
         }
@@ -440,116 +493,46 @@ fun SettingsScreen(
             }
         }
 
-        // 提醒权限自检
-        item(key = "permissions") {
-            SettingsSection(stringResource(R.string.settings_section_permissions)) {
+        // 用餐时间
+        item(key = "meal") {
+            SettingsSection(stringResource(R.string.settings_section_meal_times)) {
                 SettingsCard {
-                    PermissionRow(
-                        name = stringResource(R.string.settings_perm_exact_alarm),
-                        state = state.permissions.exactAlarm,
-                        actionText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            stringResource(R.string.settings_action_open)
-                        } else {
-                            null
-                        },
-                        onAction = onOpenExactAlarmSettings
-                    )
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_breakfast),
+                        time = profileSettings.breakfast
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.BREAKFAST) }
                     RowDivider()
-                    PermissionRow(
-                        name = stringResource(R.string.settings_perm_notifications),
-                        state = state.permissions.notifications,
-                        actionText = stringResource(R.string.settings_action_allow),
-                        onAction = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                state.permissions.notifications != PermissionState.OK
-                            ) {
-                                onRequestNotificationPermission()
-                            } else {
-                                onOpenNotificationSettings()
-                            }
-                        }
-                    )
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_lunch),
+                        time = profileSettings.lunch
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.LUNCH) }
                     RowDivider()
-                    PermissionRow(
-                        name = stringResource(R.string.settings_perm_full_screen),
-                        state = state.permissions.fullScreen,
-                        hint = stringResource(R.string.settings_full_screen_hint),
-                        actionText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                            stringResource(R.string.settings_action_open)
-                        } else {
-                            null
-                        },
-                        onAction = onOpenFullScreenSettings
-                    )
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_dinner),
+                        time = profileSettings.dinner
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.DINNER) }
                     RowDivider()
-                    PermissionRow(
-                        name = stringResource(R.string.settings_perm_battery),
-                        state = state.permissions.battery,
-                        hint = stringResource(R.string.settings_battery_hint),
-                        actionText = stringResource(R.string.settings_action_open),
-                        onAction = onOpenAppSettings
-                    )
+                    MealRow(
+                        title = stringResource(R.string.settings_meal_bedtime),
+                        time = profileSettings.bedtime
+                    ) { timeTarget = TimeTarget.Meal(MealSlot.BEDTIME) }
+                }
+                // 有改过的饭点才显示，只重置改过的那几餐
+                if (customizedMeals.isNotEmpty()) {
+                    RestoreDefaultButton(onClick = { customizedMeals.forEach(onResetMeal) })
                 }
             }
         }
 
-        // 测试
-        item(key = "test") {
-            SettingsSection(stringResource(R.string.settings_section_tools)) {
-                SettingsCard {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_test_reminder),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        ActionOutlinedButton(
-                            text = stringResource(R.string.settings_action_test),
-                            onClick = onTestReminder
-                        )
-                    }
-                }
-            }
-        }
-
-        // 暂停全部提醒
-        item(key = "pause") {
-            SettingsSection(stringResource(R.string.settings_section_pause)) {
-                PauseCard(paused = state.pauseActive, onPause = onPause)
-            }
-        }
-
-        // 用药人档案
-        item(key = "profiles") {
-            SettingsSection(stringResource(R.string.settings_profiles)) {
-                SettingsCard {
-                    SettingRow(
-                        title = stringResource(R.string.settings_profiles),
-                        value = profileName,
-                        onClick = onNavigateToProfiles
-                    )
-                }
-            }
-        }
-
-        // 语言
+        // 语言：只留一行摘要，点进去选
         item(key = "language") {
             SettingsSection(stringResource(R.string.settings_section_language)) {
                 SettingsCard {
-                    appLanguages.forEachIndexed { index, language ->
-                        if (index > 0) RowDivider()
-                        LanguageRow(
-                            label = stringResource(language.labelRes),
-                            selected = settings.appLanguage == language.tag
-                        ) { onLanguageChange(language.tag) }
-                    }
+                    SettingRow(
+                        title = stringResource(R.string.settings_section_language),
+                        value = stringResource(appLanguageLabelRes(settings.appLanguage)),
+                        onClick = onNavigateToLanguage
+                    )
                 }
             }
         }
@@ -558,12 +541,6 @@ fun SettingsScreen(
         item(key = "data") {
             SettingsSection(stringResource(R.string.settings_section_data)) {
                 SettingsCard {
-                    SettingRow(
-                        title = stringResource(R.string.settings_export_report),
-                        value = null,
-                        onClick = onNavigateToExport
-                    )
-                    RowDivider()
                     SettingRow(
                         title = stringResource(R.string.settings_backup_data),
                         value = null,
@@ -599,20 +576,51 @@ fun SettingsScreen(
     }
 }
 
-/** 分区：主题色小标题 + 卡片放在同一个 item 里，列表滚动时不会被拆开。 */
+/**
+ * 分区：灰字小标题 + 卡片放在同一个 item 里，列表滚动时不会被拆开。
+ * 标题不用主题色：设置页里的绿色只留给可操作与选中态。
+ */
 @Composable
 private fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        SectionTitle(text = title)
-        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.8.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp)
+        )
+        Spacer(modifier = Modifier.height(6.dp))
         content()
     }
+}
+
+/**
+ * 设置页统一卡面：14dp 圆角、无阴影，靠 surfaceContainerLow 的色差 + 1dp 细边分层。
+ * 内部行自带 16dp 左右内边距，分割线才能跟着缩进。
+ */
+@Composable
+internal fun SettingsCardSurface(
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    SectionCard(
+        shape = RoundedCornerShape(14.dp),
+        contentPadding = contentPadding,
+        shadowElevation = 0.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        ),
+        content = content
+    )
 }
 
 /** 分区卡片：行的 16dp 内边距由各行自己带，分割线才能左右缩进。 */
 @Composable
 private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    SectionCard(contentPadding = PaddingValues(0.dp), content = content)
+    SettingsCardSurface(content = content)
 }
 
 /** 卡片内细分割线，与设计稿一致左右各留 16dp。 */
@@ -667,31 +675,32 @@ private fun Chevron() {
     )
 }
 
-/** 只读信息行（如版本号），没有箭头。 */
+/** 只读信息行（如版本号）：不点也不带箭头，高度降到 44dp，值用灰字。 */
 @Composable
 private fun InfoRow(text: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-/** 卡片内的说明段落：紧贴上一行，底部留 16dp。 */
+/** 卡片内的说明段落：紧贴上一行，底部与卡片竖向留白一致。 */
 @Composable
 private fun CardParagraph(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
     )
 }
 
@@ -713,109 +722,152 @@ private fun MinutesRow(title: String, value: Int, onClick: () -> Unit) {
     )
 }
 
-/** 语言行：语言名在左，单选钮在右，整行可点。 */
+/**
+ * 提醒方式：两个 FilterChip（有声 / 静音），与全站其他页面同一套 chip 样式，点一下立即生效。
+ * 静音只是不出声不震动，提醒本身照旧弹出，因为走的是静音渠道。
+ */
 @Composable
-private fun LanguageRow(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun ReminderStyleRow(soundOn: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ReminderChip(
+            label = stringResource(R.string.settings_reminder_sound_on),
+            selected = soundOn,
+            onClick = { onChange(true) },
+            modifier = Modifier.weight(1f)
+        )
+        ReminderChip(
+            label = stringResource(R.string.settings_reminder_sound_off),
+            selected = !soundOn,
+            onClick = { onChange(false) },
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+/** 与全站一致的 FilterChip，只把圆角对齐设置页的 14dp；选中态用 secondaryContainer。 */
+@Composable
+private fun ReminderChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        label = { Text(text = label) },
+        modifier = modifier
+    )
+}
+
+/** 权限卡底部的一行：安排 1 分钟后的测试提醒，权限检查完当场试一下（文字按钮，不描边）。 */
+@Composable
+private fun TestReminderRow(onTestReminder: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = label,
+            text = stringResource(R.string.settings_test_reminder),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        RadioButton(selected = selected, onClick = null)
+        TextButton(onClick = onTestReminder) {
+            Text(
+                text = stringResource(R.string.settings_action_test),
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
     }
 }
 
 /**
- * 权限行：左侧名称（可带一行说明），右侧状态 chip + 描边操作按钮。
- * 按钮文字为 null 时不显示（系统版本过低没有对应设置页）。
+ * 权限行：整行可点（点哪儿都进对应系统页），右侧是状态文字 + 箭头，不再放描边按钮。
+ * 说明文字只在异常时出现，正常态不占高度；[onClick] 为 null 表示该系统版本没有对应设置页。
  */
 @Composable
 private fun PermissionRow(
     name: String,
     state: PermissionState,
-    actionText: String?,
-    onAction: () -> Unit,
+    onClick: (() -> Unit)?,
     hint: String? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = if (hint != null) 12.dp else 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = name, style = MaterialTheme.typography.bodyLarge)
-            if (hint != null) {
-                Spacer(modifier = Modifier.height(4.dp))
+            if (hint != null && state != PermissionState.OK) {
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = hint,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
         Spacer(modifier = Modifier.width(8.dp))
-        StatusChip(state)
-        if (actionText != null) {
-            Spacer(modifier = Modifier.width(8.dp))
-            ActionOutlinedButton(text = actionText, onClick = onAction)
+        PermissionStatusLabel(state)
+        if (onClick != null) {
+            Spacer(modifier = Modifier.width(2.dp))
+            Chevron()
         }
     }
 }
 
 /**
- * 权限状态 chip：正常绿、已关闭灰、建议调整琥珀、未授权红。
- * 琥珀色主题里没有，与其他页面的「待服用」chip 共用同一组深浅色。
+ * 权限状态：正常态只留一句灰字，异常态才给淡色底片——
+ * 已关闭 / 未授权用 errorContainer，建议调整用 tertiaryContainer。
  */
 @Composable
-private fun StatusChip(state: PermissionState) {
+private fun PermissionStatusLabel(state: PermissionState) {
     val scheme = MaterialTheme.colorScheme
-    val container: Color
-    val content: Color
-    when (state) {
-        PermissionState.OK -> {
-            container = scheme.primary.copy(alpha = 0.14f)
-            content = scheme.primary
-        }
-
-        PermissionState.OFF -> {
-            container = scheme.surfaceContainerHigh
-            content = scheme.onSurfaceVariant
-        }
-
-        PermissionState.RECOMMENDED -> if (isSystemInDarkTheme()) {
-            container = Color(0xFF4A2E00)
-            content = Color(0xFFFFB77D)
-        } else {
-            container = Color(0xFFFFF1C2)
-            content = Color(0xFF8A4B00)
-        }
-
-        PermissionState.DENIED -> {
-            container = scheme.errorContainer
-            content = scheme.onErrorContainer
-        }
+    val container: Color? = when (state) {
+        PermissionState.OK -> null
+        PermissionState.OFF, PermissionState.DENIED -> scheme.errorContainer
+        PermissionState.RECOMMENDED -> scheme.tertiaryContainer
     }
-    Surface(
-        color = container,
-        contentColor = content,
-        shape = RoundedCornerShape(10.dp)
-    ) {
+    val content = when (state) {
+        PermissionState.OK -> scheme.onSurfaceVariant
+        PermissionState.OFF, PermissionState.DENIED -> scheme.onErrorContainer
+        PermissionState.RECOMMENDED -> scheme.onTertiaryContainer
+    }
+    val text = permissionStatusText(state)
+    if (container == null) {
         Text(
-            text = permissionStatusText(state),
+            text = text,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            color = content
         )
+    } else {
+        Surface(
+            color = container,
+            contentColor = content,
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            )
+        }
     }
 }
 
@@ -825,30 +877,6 @@ private fun permissionStatusText(state: PermissionState): String = when (state) 
     PermissionState.DENIED -> stringResource(R.string.settings_status_denied)
     PermissionState.OFF -> stringResource(R.string.settings_status_off)
     PermissionState.RECOMMENDED -> stringResource(R.string.settings_status_recommended)
-}
-
-/** 行内描边按钮（允许 / 打开 / 测试）：主题色描边与文字，8dp 圆角，触控高度 48dp。 */
-@Composable
-private fun ActionOutlinedButton(text: String, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary
-        ),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-        modifier = Modifier
-            .widthIn(min = 76.dp)
-            .heightIn(min = 48.dp)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            textAlign = TextAlign.Center,
-            maxLines = 2
-        )
-    }
 }
 
 /** 卡片下方右对齐的「恢复默认」。 */
@@ -873,19 +901,20 @@ private fun RestoreDefaultButton(onClick: () -> Unit) {
 }
 
 /**
- * 暂停卡：两个并排的描边按钮（暂停 1 小时 / 暂停到今天结束）；
- * 暂停中在最上方加一个实心「恢复提醒」。文字较长时按钮等高、自动换行。
+ * 暂停卡：同一行里两个轻量按钮（暂停 1 小时 / 暂停到今天结束），44dp 高、不描边；
+ * 暂停中在最上方加一个填充「恢复提醒」。整块高度比原来的两行大描边按钮矮一截。
  */
 @Composable
 private fun PauseCard(paused: Boolean, onPause: (PauseOption) -> Unit) {
-    SectionCard(contentPadding = PaddingValues(16.dp)) {
+    SettingsCardSurface(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         if (paused) {
             Button(
                 onClick = { onPause(PauseOption.RESUME) },
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(14.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 44.dp)
             ) {
                 Text(
                     text = stringResource(R.string.settings_pause_resume),
@@ -900,14 +929,14 @@ private fun PauseCard(paused: Boolean, onPause: (PauseOption) -> Unit) {
                 .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            PauseOutlineButton(
+            PauseSoftButton(
                 text = stringResource(R.string.settings_pause_1h),
                 onClick = { onPause(PauseOption.ONE_HOUR) },
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
             )
-            PauseOutlineButton(
+            PauseSoftButton(
                 text = stringResource(R.string.settings_pause_today),
                 onClick = { onPause(PauseOption.END_OF_TODAY) },
                 modifier = Modifier
@@ -918,17 +947,19 @@ private fun PauseCard(paused: Boolean, onPause: (PauseOption) -> Unit) {
     }
 }
 
+/** 轻量按钮：surfaceContainerHigh 底 + onSurface 文字，44dp 高，无描边无阴影。 */
 @Composable
-private fun PauseOutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(
+private fun PauseSoftButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
         onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        modifier = modifier.heightIn(min = 48.dp)
+        elevation = null,
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+        modifier = modifier.heightIn(min = 44.dp)
     ) {
         Text(
             text = text,
@@ -942,7 +973,7 @@ private fun PauseOutlineButton(text: String, onClick: () -> Unit, modifier: Modi
 @Composable
 private fun PauseBanner(text: String) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer
         )
@@ -1087,7 +1118,7 @@ private fun shareBackup(context: Context, file: File) {
 
 /**
  * 预览：早饭改过（07:30，卡片下出现「恢复默认」），权限四种状态各占一行，
- * 检查卡片、状态 chip 与行内按钮的布局。不触碰 ServiceLocator / Room。
+ * 检查整行可点、状态文字与箭头的布局。不触碰 ServiceLocator / Room。
  */
 @Preview(showBackground = true, locale = "zh-rCN", heightDp = 1600)
 @Composable
@@ -1115,7 +1146,7 @@ private fun SettingsScreenPreview() {
                 onQuietEndChange = {},
                 onPause = {},
                 onTestReminder = {},
-                onLanguageChange = {},
+                onReminderSoundChange = {},
                 onRequestNotificationPermission = {},
                 onOpenExactAlarmSettings = {},
                 onOpenNotificationSettings = {},
@@ -1124,7 +1155,7 @@ private fun SettingsScreenPreview() {
                 onOpenPrivacyPolicy = {},
                 onBackup = {},
                 onRestore = {},
-                onNavigateToExport = {},
+                onNavigateToLanguage = {},
                 onNavigateToProfiles = {}
             )
         }

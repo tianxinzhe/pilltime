@@ -1,5 +1,6 @@
 package com.alex.pilltime.ui.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,23 +18,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
  * 与 Stitch 设计稿一致的通用卡片：16dp 圆角、低层表面色、1dp 阴影。
  * 各主页面（今日 / 药品 / 计划 / 历史 / 设置）统一用它承载内容。
+ *
+ * [shadowElevation] 与 [border] 只为「页面内局部覆盖」而开放：默认值保持原有观感，
+ * 需要更柔和层次（如设置页）的页面自行传入 0dp 阴影 + 1dp 细边。
  */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = RoundedCornerShape(16.dp),
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    shadowElevation: Dp = 1.dp,
+    border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shadowElevation = 1.dp,
+        shadowElevation = shadowElevation,
+        border = border,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
