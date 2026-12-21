@@ -901,13 +901,19 @@ internal fun <T> DropdownField(
     }
 }
 
-/** 日期选择：确认回调本地日期，清除回调 null。 */
+/**
+ * 日期选择：确认回调本地日期，清除回调 null。
+ *
+ * [onClear] 不为 null 时，按钮区的“清除”换成更具体的“长期”：对这个字段而言，清空就等于长期。
+ * 其余调用点不传，行为与改造前一致。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MedicineDatePickerDialog(
     initialDate: LocalDate?,
     onConfirm: (LocalDate?) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onClear: (() -> Unit)? = null
 ) {
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialDate?.toEpochDay()?.times(86_400_000L)
@@ -931,11 +937,23 @@ internal fun MedicineDatePickerDialog(
         },
         dismissButton = {
             Row {
-                TextButton(
-                    onClick = { onConfirm(null) },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text(text = stringResource(R.string.common_clear))
+                if (onClear != null) {
+                    TextButton(
+                        onClick = {
+                            onClear()
+                            onDismiss()
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.schedule_long_term))
+                    }
+                } else {
+                    TextButton(
+                        onClick = { onConfirm(null) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.common_clear))
+                    }
                 }
                 TextButton(
                     onClick = onDismiss,

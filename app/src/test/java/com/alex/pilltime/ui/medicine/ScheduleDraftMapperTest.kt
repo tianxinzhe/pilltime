@@ -24,7 +24,6 @@ class ScheduleDraftMapperTest {
         everyNDaysText: String = "2",
         weekdays: Set<Int> = emptySet(),
         monthlyDayText: String = "1",
-        longTerm: Boolean = true,
         endDate: LocalDate? = null,
         earlyText: String = "30",
         lateText: String = "60",
@@ -39,7 +38,6 @@ class ScheduleDraftMapperTest {
         weekdays = weekdays,
         monthlyDayText = monthlyDayText,
         startDate = startDate,
-        longTerm = longTerm,
         endDate = endDate,
         doseText = doseText,
         earlyText = earlyText,
@@ -189,7 +187,6 @@ class ScheduleDraftMapperTest {
             form = form(
                 recurrence = RecurrenceKind.WEEKLY,
                 weekdays = setOf(1, 5),
-                longTerm = false,
                 endDate = endDate,
                 doseText = "1.5"
             ),
@@ -204,7 +201,6 @@ class ScheduleDraftMapperTest {
         assertEquals(RecurrenceKind.WEEKLY, draft.recurrence)
         assertEquals(setOf(1, 5), draft.weekdays)
         assertEquals("1.5", draft.doseText)
-        assertFalse(draft.longTerm)
         assertEquals(endDate, draft.endDate)
         assertEquals("30", draft.earlyText)
         assertEquals("60", draft.lateText)
@@ -236,9 +232,23 @@ class ScheduleDraftMapperTest {
     }
 
     @Test
+    fun `结束日期为空即长期 不参与校验`() {
+        val longTerm = draftToSchedule(
+            form = form(),
+            medicineId = 1L,
+            splittable = true
+        )
+        assertTrue(longTerm.errors.isEmpty())
+        assertNull(longTerm.schedule!!.endDate)
+
+        // 回填后仍然是长期，不会被兜底成某个具体日期
+        assertNull(scheduleToDraft(longTerm.schedule).endDate)
+    }
+
+    @Test
     fun `结束日期早于开始日期校验失败`() {
         val result = draftToSchedule(
-            form = form(longTerm = false, endDate = startDate.minusDays(1)),
+            form = form(endDate = startDate.minusDays(1)),
             medicineId = 1L,
             splittable = true
         )

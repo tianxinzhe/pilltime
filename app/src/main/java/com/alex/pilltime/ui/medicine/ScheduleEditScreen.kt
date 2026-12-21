@@ -1,10 +1,12 @@
 package com.alex.pilltime.ui.medicine
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
@@ -14,11 +16,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -26,11 +31,15 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -52,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -59,6 +69,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.model.MealType
+import com.alex.pilltime.ui.common.SectionCard
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import kotlin.math.abs
@@ -153,9 +164,53 @@ fun ScheduleEditScreen(
             if (state.medicineName.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.schedule_medicine_label, state.medicineName),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+            }
+
+            // 每次服多少是核心字段，紧跟药名，不要让用户滑过时机与重复才找到
+            SectionTitle(stringResource(R.string.schedule_dose_label))
+            LabeledTextField(
+                value = form.doseText,
+                onValueChange = { raw ->
+                    if (DOSE_INPUT.matches(raw)) {
+                        viewModel.updateForm { it.copy(doseText = raw) }
+                    }
+                },
+                label = stringResource(R.string.schedule_dose_label_with_unit, state.doseUnit),
+                keyboardType = KeyboardType.Decimal,
+                isError = integerWarning ||
+                    state.errors.contains(ScheduleFormError.DOSE_INVALID) ||
+                    state.errors.contains(ScheduleFormError.DOSE_NOT_INTEGER)
+            )
+            when {
+                integerWarning || state.errors.contains(ScheduleFormError.DOSE_NOT_INTEGER) ->
+                    FieldError(
+                        text = stringResource(
+                            R.string.schedule_dose_integer_error,
+                            state.doseUnit
+                        )
+                    )
+                state.errors.contains(ScheduleFormError.DOSE_INVALID) ->
+                    FieldError(text = stringResource(R.string.schedule_dose_invalid))
+            }
+
+            if (form.isPrn) {
+                LabeledTextField(
+                    value = form.prnMaxPerDayText,
+                    onValueChange = { raw ->
+                        if (DIGITS.matches(raw)) {
+                            viewModel.updateForm { it.copy(prnMaxPerDayText = raw) }
+                        }
+                    },
+                    label = stringResource(R.string.schedule_prn_max_label),
+                    keyboardType = KeyboardType.Number,
+                    isError = state.errors.contains(ScheduleFormError.PRN_LIMIT_INVALID)
+                )
+                if (state.errors.contains(ScheduleFormError.PRN_LIMIT_INVALID)) {
+                    FieldError(text = stringResource(R.string.schedule_error_prn_limit))
+                }
             }
 
             Row(
@@ -186,24 +241,18 @@ fun ScheduleEditScreen(
 
             if (!form.isPrn) {
                 SectionTitle(stringResource(R.string.schedule_anchor_label))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = form.anchorType == AnchorType.MEAL,
-                        onClick = {
-                            viewModel.updateForm { it.copy(anchorType = AnchorType.MEAL) }
-                        },
-                        label = { Text(stringResource(R.string.schedule_anchor_meal)) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
-                        selected = form.anchorType == AnchorType.CLOCK,
-                        onClick = {
-                            viewModel.updateForm { it.copy(anchorType = AnchorType.CLOCK) }
-                        },
-                        label = { Text(stringResource(R.string.schedule_anchor_clock)) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                // 两档互斥：分段控件等分宽度，选中态整块高亮，不再用宽度不齐的 chip
+                SegmentedChoiceRow(
+                    labels = listOf(
+                        stringResource(R.string.schedule_anchor_meal),
+                        stringResource(R.string.schedule_anchor_clock)
+                    ),
+                    selectedIndex = if (form.anchorType == AnchorType.MEAL) 0 else 1,
+                    onSelect = { index ->
+                        val anchor = if (index == 0) AnchorType.MEAL else AnchorType.CLOCK
+                        viewModel.updateForm { it.copy(anchorType = anchor) }
+                    }
+                )
 
                 if (form.anchorType == AnchorType.CLOCK) {
                     Text(
@@ -265,38 +314,20 @@ fun ScheduleEditScreen(
                 }
 
                 SectionTitle(stringResource(R.string.schedule_recurrence_label))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RecurrenceChip(
-                        kind = RecurrenceKind.DAILY,
-                        selected = form.recurrence == RecurrenceKind.DAILY,
-                        label = stringResource(R.string.schedule_recurrence_daily),
-                        viewModel = viewModel,
-                        modifier = Modifier.weight(1f)
-                    )
-                    RecurrenceChip(
-                        kind = RecurrenceKind.EVERY_N_DAYS,
-                        selected = form.recurrence == RecurrenceKind.EVERY_N_DAYS,
-                        label = stringResource(R.string.schedule_recurrence_every_n),
-                        viewModel = viewModel,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RecurrenceChip(
-                        kind = RecurrenceKind.WEEKLY,
-                        selected = form.recurrence == RecurrenceKind.WEEKLY,
-                        label = stringResource(R.string.schedule_recurrence_weekly),
-                        viewModel = viewModel,
-                        modifier = Modifier.weight(1f)
-                    )
-                    RecurrenceChip(
-                        kind = RecurrenceKind.MONTHLY,
-                        selected = form.recurrence == RecurrenceKind.MONTHLY,
-                        label = stringResource(R.string.schedule_recurrence_monthly),
-                        viewModel = viewModel,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                // 四段等分：宽度不再随文案长短变化，右侧不留空白
+                SegmentedChoiceRow(
+                    labels = listOf(
+                        stringResource(R.string.schedule_recurrence_daily),
+                        stringResource(R.string.schedule_recurrence_every_n),
+                        stringResource(R.string.schedule_recurrence_weekly),
+                        stringResource(R.string.schedule_recurrence_monthly)
+                    ),
+                    selectedIndex = RECURRENCE_OPTIONS.indexOf(form.recurrence),
+                    onSelect = { index ->
+                        val kind = RECURRENCE_OPTIONS[index]
+                        viewModel.updateForm { it.copy(recurrence = kind) }
+                    }
+                )
 
                 when (form.recurrence) {
                     RecurrenceKind.DAILY -> Unit
@@ -327,16 +358,11 @@ fun ScheduleEditScreen(
                             val first = WeekFields.of(locale).firstDayOfWeek.value
                             (0 until 7).map { ((first - 1 + it) % 7) + 1 }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            for (day in orderedDays.take(4)) {
-                                WeekdayChip(day = day, form = form, viewModel = viewModel, modifier = Modifier.weight(1f))
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            for (day in orderedDays.drop(4)) {
-                                WeekdayChip(day = day, form = form, viewModel = viewModel, modifier = Modifier.weight(1f))
-                            }
-                        }
+                        WeekdayChips(
+                            orderedDays = orderedDays,
+                            form = form,
+                            viewModel = viewModel
+                        )
                         if (state.errors.contains(ScheduleFormError.WEEKDAYS_EMPTY)) {
                             FieldError(text = stringResource(R.string.schedule_error_weekdays))
                         }
@@ -359,112 +385,16 @@ fun ScheduleEditScreen(
                     }
                 }
 
-                OutlinedButton(
-                    onClick = { showStartPicker = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.medicine_date_value,
-                            stringResource(R.string.schedule_start_date_label),
-                            formatter.dateText(form.startDate)
-                        ),
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.schedule_long_term),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Switch(
-                        checked = form.longTerm,
-                        onCheckedChange = { checked ->
-                            viewModel.updateForm {
-                                it.copy(
-                                    longTerm = checked,
-                                    endDate = if (checked) {
-                                        null
-                                    } else {
-                                        it.endDate ?: it.startDate.plusMonths(1)
-                                    }
-                                )
-                            }
-                        }
-                    )
-                }
-                if (!form.longTerm) {
-                    OutlinedButton(
-                        onClick = { showEndPicker = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.medicine_date_value,
-                                stringResource(R.string.schedule_end_date_label),
-                                form.endDate?.let { formatter.dateText(it) }
-                                    ?: stringResource(R.string.common_not_set)
-                            ),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
+                // 有效期就是一个区间：开始日期 + 结束日期，结束日期为空即长期
+                DateRangeCard(
+                    startDateText = formatter.dateText(form.startDate),
+                    endDateText = form.endDate?.let { formatter.dateText(it) }
+                        ?: stringResource(R.string.schedule_long_term),
+                    onPickStart = { showStartPicker = true },
+                    onPickEnd = { showEndPicker = true }
+                )
                 if (state.errors.contains(ScheduleFormError.END_DATE_INVALID)) {
                     FieldError(text = stringResource(R.string.schedule_error_end_date))
-                }
-            }
-
-            SectionTitle(stringResource(R.string.schedule_dose_label))
-            LabeledTextField(
-                value = form.doseText,
-                onValueChange = { raw ->
-                    if (DOSE_INPUT.matches(raw)) {
-                        viewModel.updateForm { it.copy(doseText = raw) }
-                    }
-                },
-                label = stringResource(R.string.schedule_dose_label_with_unit, state.doseUnit),
-                keyboardType = KeyboardType.Decimal,
-                isError = integerWarning ||
-                    state.errors.contains(ScheduleFormError.DOSE_INVALID) ||
-                    state.errors.contains(ScheduleFormError.DOSE_NOT_INTEGER)
-            )
-            when {
-                integerWarning || state.errors.contains(ScheduleFormError.DOSE_NOT_INTEGER) ->
-                    FieldError(
-                        text = stringResource(
-                            R.string.schedule_dose_integer_error,
-                            state.doseUnit
-                        )
-                    )
-                state.errors.contains(ScheduleFormError.DOSE_INVALID) ->
-                    FieldError(text = stringResource(R.string.schedule_dose_invalid))
-            }
-
-            if (form.isPrn) {
-                LabeledTextField(
-                    value = form.prnMaxPerDayText,
-                    onValueChange = { raw ->
-                        if (DIGITS.matches(raw)) {
-                            viewModel.updateForm { it.copy(prnMaxPerDayText = raw) }
-                        }
-                    },
-                    label = stringResource(R.string.schedule_prn_max_label),
-                    keyboardType = KeyboardType.Number,
-                    isError = state.errors.contains(ScheduleFormError.PRN_LIMIT_INVALID)
-                )
-                if (state.errors.contains(ScheduleFormError.PRN_LIMIT_INVALID)) {
-                    FieldError(text = stringResource(R.string.schedule_error_prn_limit))
                 }
             }
 
@@ -575,19 +505,7 @@ fun ScheduleEditScreen(
                 }
             }
 
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = state.previewText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                )
-            }
-
+            // 先给保存按钮，再给规则回显：表单长的时候少滚一屏才能保存
             Button(
                 onClick = viewModel::save,
                 modifier = Modifier
@@ -598,6 +516,19 @@ fun ScheduleEditScreen(
                     text = stringResource(R.string.common_save),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center
+                )
+            }
+
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = state.previewText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                 )
             }
 
@@ -647,13 +578,15 @@ fun ScheduleEditScreen(
     }
 
     if (showEndPicker) {
+        // 只有结束日期在“清除”之后是有意义的（= 长期），所以只有这里传 onClear
         MedicineDatePickerDialog(
             initialDate = form.endDate,
             onConfirm = { date ->
                 viewModel.updateForm { it.copy(endDate = date) }
                 showEndPicker = false
             },
-            onDismiss = { showEndPicker = false }
+            onDismiss = { showEndPicker = false },
+            onClear = { viewModel.updateForm { it.copy(endDate = null) } }
         )
     }
 
@@ -704,6 +637,23 @@ private val SIGNED_MINUTES = Regex("^[+-]?\\d{0,4}$")
 /** 关系 chip 写入 offsetMinText 的规范值：餐前 -30、餐后 +30、随餐 0。 */
 private const val OFFSET_BEFORE_MIN = -30
 private const val OFFSET_AFTER_MIN = 30
+
+/** 分段控件段高：M3 规范 40dp，触控目标靠外层 48dp 的行高补足。 */
+private val SEGMENT_HEIGHT = 40.dp
+
+/** 分段控件的 14dp 圆角，只作用在首尾两段。 */
+private val SEGMENT_SHAPE = RoundedCornerShape(14.dp)
+
+/** 星期 chip 每行四列：7 天排不满一行（见 WeekdayChips 注释），按 4 列分两行。 */
+private const val WEEKDAY_COLUMNS = 4
+
+/** 重复规则的分段顺序，与 SegmentedChoiceRow 的 labels 一一对应。 */
+private val RECURRENCE_OPTIONS = listOf(
+    RecurrenceKind.DAILY,
+    RecurrenceKind.EVERY_N_DAYS,
+    RecurrenceKind.WEEKLY,
+    RecurrenceKind.MONTHLY
+)
 
 /** 饭点关系：只用于推导 chip 选中态，不参与持久化。 */
 private enum class MealRelation { BEFORE, WITH, AFTER }
@@ -786,6 +736,75 @@ private fun SectionTitle(text: String) {
     )
 }
 
+/**
+ * 有效期卡片：两行「标题 + 值 + 箭头」，圆角 14dp、行间一条缩进分割线，与设置页同一套观感。
+ * 两行各 56dp，整块 112dp，取代原来「按钮 + 开关 + 条件按钮」最多 160dp 的堆叠。
+ */
+@Composable
+private fun DateRangeCard(
+    startDateText: String,
+    endDateText: String,
+    onPickStart: () -> Unit,
+    onPickEnd: () -> Unit
+) {
+    SectionCard(
+        shape = RoundedCornerShape(14.dp),
+        contentPadding = PaddingValues(0.dp),
+        shadowElevation = 0.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
+    ) {
+        DateSettingRow(
+            title = stringResource(R.string.schedule_start_date_label),
+            value = startDateText,
+            onClick = onPickStart
+        )
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
+        DateSettingRow(
+            title = stringResource(R.string.schedule_end_date_label),
+            value = endDateText,
+            onClick = onPickEnd
+        )
+    }
+}
+
+/** 一行日期设置：左侧标题、右侧灰值，最右箭头；整行可点，最小高度 56dp。 */
+@Composable
+private fun DateSettingRow(title: String, value: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
 @Composable
 private fun MealChipRow(
     meal: MealType,
@@ -832,51 +851,48 @@ private fun MealChipRow(
     if (!enabled) return
 
     if (meal == MealType.BEDTIME) {
-        // 睡前不是饭：只给"睡前"与"提前 N 分钟"两档
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = offsetMin == 0,
-                onClick = { onOffsetChange("0") },
-                label = { Text(stringResource(R.string.schedule_bedtime_at)) },
-                modifier = Modifier.weight(1f)
-            )
-            FilterChip(
-                selected = offsetMin != null && offsetMin != 0,
-                onClick = { onOffsetChange(OFFSET_BEFORE_MIN.toString()) },
-                label = {
-                    Text(
-                        text = stringResource(
-                            R.string.schedule_bedtime_before,
-                            offsetMin?.takeIf { it != 0 }?.let { abs(it) }
-                                ?: -OFFSET_BEFORE_MIN
-                        )
-                    )
-                },
-                modifier = Modifier.weight(1f)
-            )
-        }
+        // 睡前不是饭：只给"睡前"与"提前 N 分钟"两档；偏移分钟解析不出来时两段都不选中
+        SegmentedChoiceRow(
+            labels = listOf(
+                stringResource(R.string.schedule_bedtime_at),
+                stringResource(
+                    R.string.schedule_bedtime_before,
+                    offsetMin?.takeIf { it != 0 }?.let { abs(it) } ?: -OFFSET_BEFORE_MIN
+                )
+            ),
+            selectedIndex = when {
+                offsetMin == null -> -1
+                offsetMin == 0 -> 0
+                else -> 1
+            },
+            onSelect = { index ->
+                onOffsetChange(if (index == 0) "0" else OFFSET_BEFORE_MIN.toString())
+            }
+        )
     } else {
         val relation = offsetRelation(offsetMin)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RelationChip(
-                label = stringResource(R.string.schedule_relation_before),
-                selected = relation == MealRelation.BEFORE,
-                onClick = { onOffsetChange(OFFSET_BEFORE_MIN.toString()) },
-                modifier = Modifier.weight(1f)
-            )
-            RelationChip(
-                label = stringResource(R.string.schedule_relation_with),
-                selected = relation == MealRelation.WITH,
-                onClick = { onOffsetChange("0") },
-                modifier = Modifier.weight(1f)
-            )
-            RelationChip(
-                label = stringResource(R.string.schedule_relation_after),
-                selected = relation == MealRelation.AFTER,
-                onClick = { onOffsetChange(OFFSET_AFTER_MIN.toString()) },
-                modifier = Modifier.weight(1f)
-            )
-        }
+        SegmentedChoiceRow(
+            labels = listOf(
+                stringResource(R.string.schedule_relation_before),
+                stringResource(R.string.schedule_relation_with),
+                stringResource(R.string.schedule_relation_after)
+            ),
+            selectedIndex = when (relation) {
+                MealRelation.BEFORE -> 0
+                MealRelation.WITH -> 1
+                MealRelation.AFTER -> 2
+                null -> -1
+            },
+            onSelect = { index ->
+                onOffsetChange(
+                    when (index) {
+                        0 -> OFFSET_BEFORE_MIN.toString()
+                        1 -> "0"
+                        else -> OFFSET_AFTER_MIN.toString()
+                    }
+                )
+            }
+        )
     }
 
     if (expanded) {
@@ -936,38 +952,91 @@ private fun MealPlanRows(
     }
 }
 
-/** 关系 chip：点击只回写该行的偏移分钟，不保存任何独立状态。 */
+/**
+ * 互斥选择的分段控件：每段等分、40dp 高、单行省略，圆角沿用页面 14dp。
+ *
+ * 不画 M3 的选中勾：勾会占掉 26dp，四段等分时英文标签（Every N days）直接被挤出边界；
+ * 选中态由默认 [SegmentedButtonDefaults.colors] 的 secondaryContainer 底色表达。
+ */
 @Composable
-private fun RelationChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
+private fun SegmentedChoiceRow(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(text = label) },
+    Box(
         modifier = modifier
-    )
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(SEGMENT_HEIGHT)
+        ) {
+            labels.forEachIndexed { index, label ->
+                SegmentedButton(
+                    selected = index == selectedIndex,
+                    onClick = { onSelect(index) },
+                    shape = SegmentedButtonDefaults.itemShape(
+                        index = index,
+                        count = labels.size,
+                        baseShape = SEGMENT_SHAPE
+                    ),
+                    icon = {},
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = label,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
 }
 
+/**
+ * 星期多选：等宽 4 列网格，两行左边界对齐，高度与分段控件对齐。
+ *
+ * 本来想要 7 个一行等分，但 [FilterChip] 左右内边距固定占掉约 32dp，360dp 屏上每列只剩 ~47dp，
+ * 扣完内边距文字只剩 ~15dp（实测全部渲染成 "…"）；4 列时每列 ~79dp，中英文都放得下。
+ */
 @Composable
-private fun RecurrenceChip(
-    kind: RecurrenceKind,
-    selected: Boolean,
-    label: String,
-    viewModel: ScheduleEditViewModel,
-    modifier: Modifier = Modifier
+private fun WeekdayChips(
+    orderedDays: List<Int>,
+    form: ScheduleForm,
+    viewModel: ScheduleEditViewModel
 ) {
-    FilterChip(
-        selected = selected,
-        onClick = { viewModel.updateForm { it.copy(recurrence = kind) } },
-        label = { Text(text = label) },
-        modifier = modifier
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (rowDays in orderedDays.chunked(WEEKDAY_COLUMNS)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                for (day in rowDays) {
+                    WeekdayChip(
+                        day = day,
+                        form = form,
+                        viewModel = viewModel,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                // 末行不足 4 天时补等宽空位，保证与上一行严格对齐
+                repeat(WEEKDAY_COLUMNS - rowDays.size) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
 }
 
+/** 多选，只能用 chip。 */
 @Composable
 private fun WeekdayChip(
     day: Int,
@@ -983,8 +1052,17 @@ private fun WeekdayChip(
                 it.copy(weekdays = days)
             }
         },
-        label = { Text(text = stringResource(weekdayLabelRes(day))) },
-        modifier = modifier
+        label = {
+            Text(
+                text = stringResource(weekdayLabelRes(day)),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        shape = SEGMENT_SHAPE,
+        modifier = modifier.height(SEGMENT_HEIGHT)
     )
 }
 

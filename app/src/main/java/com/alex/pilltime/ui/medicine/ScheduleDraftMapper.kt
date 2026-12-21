@@ -67,6 +67,8 @@ fun defaultMealRows(): List<MealPlanDraft> =
  * [weekdays] 用 ISO 星期编号（周一 = 1 … 周日 = 7）。
  * 默认锚点是「跟随餐次」：饭点时刻在设置里按用药人配置，新建计划不必再选钟点。
  * 餐次与时刻都是「一行一条」，一次保存可生成多条计划。
+ *
+ * 计划的有效期只由 [startDate] 与 [endDate] 表达：[endDate] 为 null 即长期，不再单独存开关。
  */
 data class ScheduleForm(
     val anchorType: AnchorType = AnchorType.MEAL,
@@ -77,7 +79,7 @@ data class ScheduleForm(
     val weekdays: Set<Int> = emptySet(),
     val monthlyDayText: String = "1",
     val startDate: LocalDate = LocalDate.now(),
-    val longTerm: Boolean = true,
+    /** 结束日期；null 表示长期，与 [Schedule.endDate] 的语义一致。 */
     val endDate: LocalDate? = null,
     val doseText: String = "1",
     val earlyText: String = "30",
@@ -301,10 +303,8 @@ fun draftToSchedule(
         }
     }
 
-    val endDate = if (form.longTerm) null else form.endDate
-    if (endDate == null && !form.longTerm) {
-        errors += ScheduleFormError.END_DATE_INVALID
-    }
+    // null 即长期，不参与校验；有结束日期时不得早于开始日期
+    val endDate = form.endDate
     if (endDate != null && endDate.isBefore(form.startDate)) {
         errors += ScheduleFormError.END_DATE_INVALID
     }
@@ -384,7 +384,6 @@ fun scheduleToDraft(schedule: Schedule): ScheduleForm {
         weekdays = maskToWeekdays(schedule.weekdaysMask),
         monthlyDayText = (schedule.monthlyDay ?: 1).toString(),
         startDate = schedule.startDate,
-        longTerm = schedule.endDate == null,
         endDate = schedule.endDate,
         doseText = formatDoseQty(schedule.doseQtyX10, Locale.US),
         earlyText = schedule.earlyMinutes.toString(),
@@ -414,7 +413,7 @@ private fun draftToPreviewSchedule(form: ScheduleForm, medicineId: Long): Schedu
         offsetMin = if (isClock) 0 else offset,
         doseQtyX10 = parseDoseX10(form.doseText) ?: 10,
         startDate = form.startDate,
-        endDate = if (form.longTerm) null else form.endDate,
+        endDate = form.endDate,
         everyNDays = if (recurrence == RecurrenceKind.EVERY_N_DAYS) everyN else 1,
         weekdaysMask = if (recurrence == RecurrenceKind.WEEKLY) {
             toWeekdaysMask(form.weekdays) ?: 1
