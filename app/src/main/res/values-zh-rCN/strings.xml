@@ -337,6 +337,7 @@
     <string name="profile_delete_title">删除档案？</string>
     <string name="profile_delete_message">将删除“%1$s”下的全部药品、计划、记录与库存流水。</string>
     <string name="settings_profiles">用药人档案</string>
+    <string name="settings_current_profile">当前用药人</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">历史</string>
@@ -584,4 +585,11 @@
     <string name="medicine_list_sort_name">按名称</string>
     <string name="medicine_list_sort_label">排序：%1$s</string>
     <string name="medicine_list_no_match">没有匹配「%1$s」的药品</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">用药提醒（静音）</string>
+    <string name="notification_channel_reminder_silent_desc">按计划弹出提醒，不响铃也不震动</string>
+    <string name="settings_section_reminder_style">提醒方式</string>
+    <string name="settings_reminder_sound_on">有声</string>
+    <string name="settings_reminder_sound_off">静音</string>
+    <string name="settings_reminder_style_hint">静音时仍会弹出提醒，只是不响铃、不震动。</string>
 </resources>

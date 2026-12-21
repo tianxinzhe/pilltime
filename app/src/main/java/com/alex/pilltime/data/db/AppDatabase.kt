@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.first
  * 数据库版本：备份文件要在 meta.txt 里写入它，恢复时据此判断结构是否兼容。
  * 改表结构时这里与 [Database] 的版本号必须一起改。
  */
-const val APP_DATABASE_VERSION = 6
+const val APP_DATABASE_VERSION = 7
 
 @Database(
     entities = [
@@ -70,7 +70,12 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                     // 未发布前字段删减直接重建；已发布的版本号必须配增量迁移
                     // 这里少了迁移就会走下面的破坏式重建，等于清空用户全部数据
-                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(
+                        MIGRATION_3_4,
+                        MIGRATION_4_5,
+                        MIGRATION_5_6,
+                        MIGRATION_6_7
+                    )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build().also { INSTANCE = it }
             }
@@ -105,6 +110,16 @@ private val MIGRATION_4_5 = object : Migration(4, 5) {
 private val MIGRATION_5_6 = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE medicine ADD COLUMN deletedAt INTEGER")
+    }
+}
+
+/**
+ * v6 → v7：提醒方式增加「是否有声」开关。
+ * 存量用户默认有声，与改造前的行为一致；静音渠道在首次发提醒时创建。
+ */
+private val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE app_settings ADD COLUMN reminderSound INTEGER NOT NULL DEFAULT 1")
     }
 }
 

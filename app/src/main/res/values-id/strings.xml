@@ -342,6 +342,7 @@
     <string name="profile_delete_title">Hapus profil?</string>
     <string name="profile_delete_message">Semua obat, rencana, catatan, dan stok \"%1$s\" akan dihapus.</string>
     <string name="settings_profiles">Profil pengobatan</string>
+    <string name="settings_current_profile">Profil saat ini</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">Riwayat</string>
@@ -589,4 +590,11 @@
     <string name="medicine_list_sort_name">Nama</string>
     <string name="medicine_list_sort_label">Urutkan: %1$s</string>
     <string name="medicine_list_no_match">Tidak ada obat yang cocok dengan “%1$s”</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">Pengingat obat (senyap)</string>
+    <string name="notification_channel_reminder_silent_desc">Pengingat dosis terjadwal tanpa suara dan getaran</string>
+    <string name="settings_section_reminder_style">Gaya pengingat</string>
+    <string name="settings_reminder_sound_on">Dengan suara</string>
+    <string name="settings_reminder_sound_off">Senyap</string>
+    <string name="settings_reminder_style_hint">Pengingat senyap tetap muncul, hanya tanpa suara dan getaran.</string>
 </resources>

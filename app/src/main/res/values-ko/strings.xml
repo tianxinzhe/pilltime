@@ -342,6 +342,7 @@
     <string name="profile_delete_title">프로필을 삭제할까요?</string>
     <string name="profile_delete_message">\"%1$s\"의 모든 약, 계획, 기록, 재고가 삭제됩니다.</string>
     <string name="settings_profiles">복용 프로필</string>
+    <string name="settings_current_profile">현재 복용자</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">기록</string>
@@ -589,4 +590,11 @@
     <string name="medicine_list_sort_name">이름순</string>
     <string name="medicine_list_sort_label">정렬: %1$s</string>
     <string name="medicine_list_no_match">‘%1$s’과 일치하는 약이 없습니다</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">복약 알림(무음)</string>
+    <string name="notification_channel_reminder_silent_desc">소리와 진동 없이 예정된 복용을 알립니다</string>
+    <string name="settings_section_reminder_style">알림 방식</string>
+    <string name="settings_reminder_sound_on">소리 켜기</string>
+    <string name="settings_reminder_sound_off">무음</string>
+    <string name="settings_reminder_style_hint">무음으로 설정해도 알림은 표시되며, 소리와 진동만 나지 않습니다.</string>
 </resources>

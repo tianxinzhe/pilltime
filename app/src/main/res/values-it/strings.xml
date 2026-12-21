@@ -343,6 +343,7 @@
     <string name="profile_delete_title">Eliminare il profilo?</string>
     <string name="profile_delete_message">Tutti i farmaci, i piani, le registrazioni e le scorte di \"%1$s\" verranno eliminati.</string>
     <string name="settings_profiles">Profili di cura</string>
+    <string name="settings_current_profile">Profilo corrente</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">Cronologia</string>
@@ -590,4 +591,11 @@
     <string name="medicine_list_sort_name">Nome</string>
     <string name="medicine_list_sort_label">Ordina: %1$s</string>
     <string name="medicine_list_no_match">Nessun farmaco corrisponde a «%1$s»</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">Promemoria farmaci (silenzioso)</string>
+    <string name="notification_channel_reminder_silent_desc">Promemoria delle dosi programmate senza suono né vibrazione</string>
+    <string name="settings_section_reminder_style">Stile del promemoria</string>
+    <string name="settings_reminder_sound_on">Con audio</string>
+    <string name="settings_reminder_sound_off">Silenzioso</string>
+    <string name="settings_reminder_style_hint">I promemoria silenziosi compaiono comunque, ma senza suono né vibrazione.</string>
 </resources>

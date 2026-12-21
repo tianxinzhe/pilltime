@@ -22,5 +22,7 @@ data class AppSettings(
     val onboardingDone: Boolean = false,
     val activeProfileId: Long = 1,
     val lowStockDaysThreshold: Int = 7,
-    val appLanguage: String = "system"   // system / en / zh-CN / es / pt-BR ...
+    val appLanguage: String = "system",  // system / en / zh-CN / es / pt-BR ...
+    /** 提醒是否有声音：true 走有声渠道并朗读，false 走静音渠道且不朗读。 */
+    val reminderSound: Boolean = true
 )

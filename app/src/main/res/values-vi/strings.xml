@@ -342,6 +342,7 @@
     <string name="profile_delete_title">Xóa hồ sơ?</string>
     <string name="profile_delete_message">Tất cả thuốc, kế hoạch, bản ghi và tồn kho của \"%1$s\" sẽ bị xóa.</string>
     <string name="settings_profiles">Hồ sơ dùng thuốc</string>
+    <string name="settings_current_profile">Hồ sơ hiện tại</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">Lịch sử</string>
@@ -589,4 +590,11 @@
     <string name="medicine_list_sort_name">Tên</string>
     <string name="medicine_list_sort_label">Sắp xếp: %1$s</string>
     <string name="medicine_list_no_match">Không có thuốc nào khớp với “%1$s”</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">Nhắc uống thuốc (im lặng)</string>
+    <string name="notification_channel_reminder_silent_desc">Nhắc các liều đã lên lịch mà không có âm thanh hay rung</string>
+    <string name="settings_section_reminder_style">Kiểu nhắc</string>
+    <string name="settings_reminder_sound_on">Có âm thanh</string>
+    <string name="settings_reminder_sound_off">Im lặng</string>
+    <string name="settings_reminder_style_hint">Chế độ im lặng vẫn hiện nhắc, chỉ không có âm thanh và rung.</string>
 </resources>

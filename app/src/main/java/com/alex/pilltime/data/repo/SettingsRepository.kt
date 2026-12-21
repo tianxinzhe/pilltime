@@ -39,6 +39,11 @@ class SettingsRepository(
         update { it.copy(appLanguage = tag) }
     }
 
+    /** 提醒是否有声音；下次发提醒时按新值选通知渠道。 */
+    suspend fun setReminderSound(enabled: Boolean) {
+        update { it.copy(reminderSound = enabled) }
+    }
+
     /** 某个档案的设置；缺行时用默认值兜底。 */
     fun observeProfileSettings(profileId: Long): Flow<ProfileSettings> =
         profileSettingsDao.observe(profileId).map { it ?: ProfileSettings(profileId) }

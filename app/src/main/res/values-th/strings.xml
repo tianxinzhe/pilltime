@@ -342,6 +342,7 @@
     <string name="profile_delete_title">ลบโปรไฟล์หรือไม่</string>
     <string name="profile_delete_message">ยา แผน บันทึก และคลังยาทั้งหมดของ \"%1$s\" จะถูกลบ</string>
     <string name="settings_profiles">โปรไฟล์การใช้ยา</string>
+    <string name="settings_current_profile">ผู้ใช้ยาปัจจุบัน</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">ประวัติ</string>
@@ -589,4 +590,11 @@
     <string name="medicine_list_sort_name">ชื่อ</string>
     <string name="medicine_list_sort_label">เรียง: %1$s</string>
     <string name="medicine_list_no_match">ไม่พบยาที่ตรงกับ “%1$s”</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">เตือนกินยา (เงียบ)</string>
+    <string name="notification_channel_reminder_silent_desc">เตือนมื้อยาตามเวลาที่ตั้งไว้ โดยไม่มีเสียงและไม่สั่น</string>
+    <string name="settings_section_reminder_style">รูปแบบการเตือน</string>
+    <string name="settings_reminder_sound_on">มีเสียง</string>
+    <string name="settings_reminder_sound_off">เงียบ</string>
+    <string name="settings_reminder_style_hint">โหมดเงียบยังแสดงการเตือนตามปกติ แต่จะไม่มีเสียงและไม่สั่น</string>
 </resources>

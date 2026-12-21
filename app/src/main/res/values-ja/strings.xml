@@ -335,6 +335,7 @@
     <string name="profile_delete_title">プロフィールを削除しますか？</string>
     <string name="profile_delete_message">「%1$s」のすべての薬、計画、記録、在庫が削除されます。</string>
     <string name="settings_profiles">服薬者プロフィール</string>
+    <string name="settings_current_profile">現在の服薬者</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">履歴</string>
@@ -582,4 +583,11 @@
     <string name="medicine_list_sort_name">名前順</string>
     <string name="medicine_list_sort_label">並び替え：%1$s</string>
     <string name="medicine_list_no_match">「%1$s」に一致するお薬はありません</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">服薬リマインダー（消音）</string>
+    <string name="notification_channel_reminder_silent_desc">音も振動もない、予定された服薬のリマインダー</string>
+    <string name="settings_section_reminder_style">通知のしかた</string>
+    <string name="settings_reminder_sound_on">音あり</string>
+    <string name="settings_reminder_sound_off">消音</string>
+    <string name="settings_reminder_style_hint">消音でも通知は表示されます。音と振動だけが止まります。</string>
 </resources>

@@ -335,6 +335,7 @@
     <string name="profile_delete_title">刪除檔案？</string>
     <string name="profile_delete_message">將刪除「%1$s」下的全部藥品、計畫、紀錄與庫存流水。</string>
     <string name="settings_profiles">用藥人檔案</string>
+    <string name="settings_current_profile">目前用藥人</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">歷史</string>
@@ -582,4 +583,11 @@
     <string name="medicine_list_sort_name">依名稱</string>
     <string name="medicine_list_sort_label">排序：%1$s</string>
     <string name="medicine_list_no_match">沒有符合「%1$s」的藥品</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">用藥提醒（靜音）</string>
+    <string name="notification_channel_reminder_silent_desc">依排定時間跳出提醒，不響鈴也不震動</string>
+    <string name="settings_section_reminder_style">提醒方式</string>
+    <string name="settings_reminder_sound_on">有聲</string>
+    <string name="settings_reminder_sound_off">靜音</string>
+    <string name="settings_reminder_style_hint">靜音時仍會跳出提醒，只是不響鈴、不震動。</string>
 </resources>

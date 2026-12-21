@@ -175,8 +175,16 @@ class ReminderActivity : AppCompatActivity() {
                 return@launch
             }
             uiState.value = loaded
-            speakReminder(loaded)
+            // 静音时页面本身也不能出声：语音朗读同样只在有声时播报
+            if (reminderSoundEnabled()) speakReminder(loaded)
         }
+    }
+
+    /** 读不到设置时按有声处理，与通知渠道的选择保持一致。 */
+    private suspend fun reminderSoundEnabled(): Boolean = try {
+        ServiceLocator.settingsRepository.get().reminderSound
+    } catch (_: Exception) {
+        true
     }
 
     private suspend fun loadUi(reminderGroup: ReminderGroup): ReminderUiState {

@@ -374,6 +374,7 @@
     <string name="profile_delete_title">حذف الملف؟</string>
     <string name="profile_delete_message">سيتم حذف جميع أدوية \"%1$s\" وخططه وسجلاته ومخزونه.</string>
     <string name="settings_profiles">ملفات العلاج</string>
+    <string name="settings_current_profile">الملف الحالي</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">السجل</string>
@@ -621,4 +622,11 @@
     <string name="medicine_list_sort_name">الاسم</string>
     <string name="medicine_list_sort_label">الترتيب: %1$s</string>
     <string name="medicine_list_no_match">لا يوجد دواء يطابق «%1$s»</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">تذكيرات الأدوية (صامت)</string>
+    <string name="notification_channel_reminder_silent_desc">تذكيرات الجرعات المجدولة دون صوت أو اهتزاز</string>
+    <string name="settings_section_reminder_style">طريقة التذكير</string>
+    <string name="settings_reminder_sound_on">مع صوت</string>
+    <string name="settings_reminder_sound_off">صامت</string>
+    <string name="settings_reminder_style_hint">تظهر التذكيرات الصامتة كما هي، لكن دون رنين أو اهتزاز.</string>
 </resources>

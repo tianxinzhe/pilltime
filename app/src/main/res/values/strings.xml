@@ -13,6 +13,8 @@
     <!-- 通知渠道 -->
     <string name="notification_channel_reminder_name">Medication reminders</string>
     <string name="notification_channel_reminder_desc">Reminders for scheduled doses</string>
+    <string name="notification_channel_reminder_silent_name">Medication reminders (silent)</string>
+    <string name="notification_channel_reminder_silent_desc">Reminders for scheduled doses without sound or vibration</string>
     <string name="notification_channel_summary_name">Missed dose summary</string>
     <string name="notification_channel_summary_desc">Summary of unconfirmed doses</string>
 
@@ -345,6 +347,7 @@
     <string name="profile_delete_title">Delete profile?</string>
     <string name="profile_delete_message">All medicines, plans, records and stock of \"%1$s\" will be deleted.</string>
     <string name="settings_profiles">Medication profiles</string>
+    <string name="settings_current_profile">Current profile</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">History</string>
@@ -521,6 +524,10 @@
     <string name="settings_action_allow">Allow</string>
     <string name="settings_full_screen_hint">If not granted, reminders still arrive with sound.</string>
     <string name="settings_battery_hint">Some manufacturers may stop background alarms. Allow this app to run in the background in system settings.</string>
+    <string name="settings_section_reminder_style">Reminder style</string>
+    <string name="settings_reminder_sound_on">Sound on</string>
+    <string name="settings_reminder_sound_off">Silent</string>
+    <string name="settings_reminder_style_hint">Silent reminders still pop up, they just don\'t ring or vibrate.</string>
     <string name="settings_section_tools">Testing</string>
     <string name="settings_test_reminder">Test reminder in 1 minute</string>
     <string name="settings_test_reminder_toast">A test reminder will appear in 1 minute.</string>

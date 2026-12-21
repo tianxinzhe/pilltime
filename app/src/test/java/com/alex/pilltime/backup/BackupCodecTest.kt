@@ -17,6 +17,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -339,6 +340,34 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `提醒方式参与往返且默认为有声`() {
+        val muted = sample().copy(
+            appSettings = sample().appSettings?.copy(reminderSound = false)
+        )
+        val encoded = BackupCodec.encode(muted)
+        // 表头必须带上新列，否则旧解码器会把列当成不存在的字段
+        assertTrue(encoded.contains("#columns:$APP_SETTINGS_HEADER"))
+
+        assertFalse(BackupCodec.decode(encoded).appSettings!!.reminderSound)
+        assertTrue(
+            "默认值必须仍是有声，否则老用户升级后会被悄悄静音",
+            BackupCodec.decode(BackupCodec.encode(sample())).appSettings!!.reminderSound
+        )
+    }
+
+    @Test
+    fun `旧版本备份缺提醒方式列时按有声恢复`() {
+        // 升级前导出的 data.tsv：app_settings 只有 10 列，没有 reminderSound
+        val legacy = "#table:app_settings\n#columns:$LEGACY_APP_SETTINGS_HEADER\n" +
+            "1\t10\t1320\t420\tfalse\t\\N\tfalse\t1\t7\tsystem\n"
+
+        val settings = BackupCodec.decode(legacy).appSettings!!
+
+        assertEquals("system", settings.appLanguage)
+        assertTrue("旧备份恢复后应当有声", settings.reminderSound)
+    }
+
+    @Test
     fun `decode rejects trailing backslash inside a cell`() {
         val broken = BackupCodec.encode(sample())
             .replaceFirst("妈妈", "妈妈\\")
@@ -383,6 +412,16 @@ class BackupCodecTest {
         const val LEGACY_MEDICINE_HEADER =
             "id\tprofileId\tname\tform\tspecValue\tspecUnit\tdoseUnit\tsplittable\tpackSize" +
                 "\timagePath\tthumbPath\tautoDeductStock\tnote"
+
+        const val APP_SETTINGS_HEADER =
+            "id\tmergeWindowMinutes\tquietStart\tquietEnd\tallPaused\tpausedUntil" +
+                "\tonboardingDone\tactiveProfileId\tlowStockDaysThreshold\tappLanguage" +
+                "\treminderSound"
+
+        /** 旧版本的表头：没有提醒方式列，必须仍能恢复。 */
+        const val LEGACY_APP_SETTINGS_HEADER =
+            "id\tmergeWindowMinutes\tquietStart\tquietEnd\tallPaused\tpausedUntil" +
+                "\tonboardingDone\tactiveProfileId\tlowStockDaysThreshold\tappLanguage"
 
         const val DOSE_LOG_HEADER =
             "id\tscheduleId\tmedicineId\tprofileId\tplannedAt\tactedAt\tstatus\tdelayMinutes" +

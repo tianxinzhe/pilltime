@@ -79,7 +79,8 @@ object BackupCodec {
 
     private val APP_SETTINGS_COLUMNS = listOf(
         "id", "mergeWindowMinutes", "quietStart", "quietEnd", "allPaused", "pausedUntil",
-        "onboardingDone", "activeProfileId", "lowStockDaysThreshold", "appLanguage"
+        "onboardingDone", "activeProfileId", "lowStockDaysThreshold", "appLanguage",
+        "reminderSound"
     )
 
     private val PROFILE_SETTINGS_COLUMNS = listOf(
@@ -127,7 +128,8 @@ object BackupCodec {
      */
     private val LEGACY_COLUMNS: Map<String, List<List<String>>> = mapOf(
         TABLE_DOSE_LOG to listOf(DOSE_LOG_COLUMNS.dropLast(1)),
-        TABLE_MEDICINE to listOf(MEDICINE_COLUMNS.dropLast(1))
+        TABLE_MEDICINE to listOf(MEDICINE_COLUMNS.dropLast(1)),
+        TABLE_APP_SETTINGS to listOf(APP_SETTINGS_COLUMNS.dropLast(1))
     )
 
     /** 把快照写成 data.tsv 文本。 */
@@ -159,7 +161,8 @@ object BackupCodec {
                         flag(settings.onboardingDone),
                         settings.activeProfileId.toString(),
                         settings.lowStockDaysThreshold.toString(),
-                        text(settings.appLanguage)
+                        text(settings.appLanguage),
+                        flag(settings.reminderSound)
                     )
                 )
             )
@@ -339,6 +342,8 @@ object BackupCodec {
         val doseQtyIndex = headers[TABLE_DOSE_LOG]?.indexOf("doseQtyX10") ?: -1
         // 软删除列同理：旧备份没有它，按 null（未删除）恢复
         val deletedAtIndex = headers[TABLE_MEDICINE]?.indexOf("deletedAt") ?: -1
+        // 提醒方式同理：旧备份没有它，按有声（改造前的行为）恢复
+        val reminderSoundIndex = headers[TABLE_APP_SETTINGS]?.indexOf("reminderSound") ?: -1
 
         return BackupData(
             createdAt = createdAt,
@@ -361,7 +366,8 @@ object BackupCodec {
                     onboardingDone = row.bool(6),
                     activeProfileId = row.long(7),
                     lowStockDaysThreshold = row.int(8),
-                    appLanguage = row.text(9) ?: "system"
+                    appLanguage = row.text(9) ?: "system",
+                    reminderSound = row.boolOr(reminderSoundIndex, true)
                 )
             },
             profileSettings = rowsOf(rows, TABLE_PROFILE_SETTINGS).map {
@@ -578,6 +584,10 @@ object BackupCodec {
         /** 读取后期追加的列：表头里没有这一列（旧备份）或单元格为空都按 0 处理。 */
         fun intOrZero(index: Int): Int =
             if (index !in cells.indices) 0 else intOrNull(index) ?: 0
+
+        /** 读取后期追加的布尔列：表头里没有这一列（旧备份）时用调用方给的默认值。 */
+        fun boolOr(index: Int, fallback: Boolean): Boolean =
+            if (index !in cells.indices) fallback else bool(index)
 
         fun bool(index: Int): Boolean = when (text(index)) {
             "true" -> true

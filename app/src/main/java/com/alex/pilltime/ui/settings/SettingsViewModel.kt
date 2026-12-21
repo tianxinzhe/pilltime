@@ -256,6 +256,13 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
+    /** 提醒是否有声音：只写设置，不动排程，下一条提醒就按新值选渠道。 */
+    fun setReminderSound(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setReminderSound(enabled)
+        }
+    }
+
     /** 切换应用语言：写设置、重建通知渠道并应用 LocaleList。 */
     fun setLanguage(language: String) {
         viewModelScope.launch {

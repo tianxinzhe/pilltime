@@ -343,6 +343,7 @@
     <string name="profile_delete_title">¿Eliminar perfil?</string>
     <string name="profile_delete_message">Se eliminarán todos los medicamentos, pautas, registros e inventario de \"%1$s\".</string>
     <string name="settings_profiles">Perfiles de medicación</string>
+    <string name="settings_current_profile">Perfil actual</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">Historial</string>
@@ -590,4 +591,11 @@
     <string name="medicine_list_sort_name">Nombre</string>
     <string name="medicine_list_sort_label">Ordenar: %1$s</string>
     <string name="medicine_list_no_match">Ningún medicamento coincide con «%1$s»</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">Recordatorios de medicación (silencioso)</string>
+    <string name="notification_channel_reminder_silent_desc">Recordatorios de dosis programadas sin sonido ni vibración</string>
+    <string name="settings_section_reminder_style">Tipo de recordatorio</string>
+    <string name="settings_reminder_sound_on">Con sonido</string>
+    <string name="settings_reminder_sound_off">Silencio</string>
+    <string name="settings_reminder_style_hint">Los recordatorios silenciosos siguen apareciendo, solo que sin sonido ni vibración.</string>
 </resources>

@@ -17,6 +17,9 @@ import com.alex.pilltime.ui.reminder.ReminderActivity
 
 /**
  * 通知构建与渠道管理。渠道 id 固定，重复创建只更新名称/描述。
+ *
+ * Android O+ 的渠道一旦创建就不能改声音，所以「有声 / 静音」必须建成两个渠道，
+ * 发提醒时按设置选渠道；两个渠道重要性都是 HIGH，静音只是不响铃、不震动。
  */
 class NotificationHelper(private val context: Context) {
 
@@ -39,6 +42,18 @@ class NotificationHelper(private val context: Context) {
             )
         }
 
+        // 静音渠道：重要性仍为 HIGH 才能弹横幅/全屏，只是不出声不震动。
+        // 老用户库里没有这个渠道，首次发提醒时创建即可（重复创建是幂等的）。
+        val silentReminderChannel = NotificationChannel(
+            CHANNEL_REMINDER_SILENT,
+            context.getString(R.string.notification_channel_reminder_silent_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = context.getString(R.string.notification_channel_reminder_silent_desc)
+            enableVibration(false)
+            setSound(null, null)
+        }
+
         val summaryChannel = NotificationChannel(
             CHANNEL_SUMMARY,
             context.getString(R.string.notification_channel_summary_name),
@@ -49,12 +64,17 @@ class NotificationHelper(private val context: Context) {
 
         val systemManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         systemManager.createNotificationChannel(reminderChannel)
+        systemManager.createNotificationChannel(silentReminderChannel)
         systemManager.createNotificationChannel(summaryChannel)
     }
 
-    /** 提醒通知：药名 + 剂量，最多列 3 条，超出显示"还有 N 项"。 */
+    /** 提醒通知：药名 + 剂量，最多列 3 条，超出显示"还有 N 项"。单条与合并多条都走这里。 */
     suspend fun showReminder(group: ReminderGroup) {
         ensureChannel()
+
+        // 声音只由渠道决定（渠道创建后不能改），所以在这里按设置选渠道
+        val soundEnabled = reminderSoundEnabled()
+        val channelId = if (soundEnabled) CHANNEL_REMINDER else CHANNEL_REMINDER_SILENT
 
         val medicineRepository = ServiceLocator.medicineRepository
         val visibleSlots = group.slots.take(MAX_LINES)
@@ -79,14 +99,13 @@ class NotificationHelper(private val context: Context) {
         val notificationId = notificationIdFor(group.groupKey)
         val contentIntent = reminderActivityPendingIntent(group, notificationId)
 
-        val builder = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(context.getString(R.string.notification_title_reminder))
             .setContentText(lines.firstOrNull().orEmpty())
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
             .setFullScreenIntent(contentIntent, true)
@@ -105,6 +124,13 @@ class NotificationHelper(private val context: Context) {
                 context.getString(R.string.notification_action_skip),
                 actionPendingIntent(AlarmIntents.ACTION_SKIP, group, notificationId, 0x04000000)
             )
+
+        // 静音渠道本身不出声；只有有声时才显式声明声音与震动，避免部分机型静音时补一声提示音
+        if (soundEnabled) {
+            builder.setDefaults(
+                NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE
+            )
+        }
 
         notifySafely(notificationId, builder.build())
     }
@@ -136,6 +162,13 @@ class NotificationHelper(private val context: Context) {
     /** 取消某组提醒通知。 */
     fun cancel(groupKey: String) {
         manager.cancel(notificationIdFor(groupKey))
+    }
+
+    /** 读不到设置时按有声处理：宁可响一声也不要漏提醒。 */
+    private suspend fun reminderSoundEnabled(): Boolean = try {
+        ServiceLocator.settingsRepository.get().reminderSound
+    } catch (_: Exception) {
+        true
     }
 
     private fun notifySafely(id: Int, notification: android.app.Notification) {
@@ -174,6 +207,9 @@ class NotificationHelper(private val context: Context) {
 
     companion object {
         const val CHANNEL_REMINDER = "med_reminder"
+
+        /** 静音提醒渠道：重要性同为 HIGH，但不出声不震动。 */
+        const val CHANNEL_REMINDER_SILENT = "med_reminder_silent"
         const val CHANNEL_SUMMARY = "med_summary"
 
         /** 通知正文最多列出的条目数。 */

@@ -342,6 +342,7 @@
     <string name="profile_delete_title">प्रोफ़ाइल हटाएँ?</string>
     <string name="profile_delete_message">\"%1$s\" की सभी दवाइयाँ, योजनाएँ, रिकॉर्ड और स्टॉक हट जाएंगे।</string>
     <string name="settings_profiles">दवा प्रोफ़ाइल</string>
+    <string name="settings_current_profile">वर्तमान प्रोफ़ाइल</string>
 
     <!-- 历史/统计 -->
     <string name="history_title">इतिहास</string>
@@ -589,4 +590,11 @@
     <string name="medicine_list_sort_name">नाम</string>
     <string name="medicine_list_sort_label">क्रम: %1$s</string>
     <string name="medicine_list_no_match">«%1$s» से मेल खाती कोई दवा नहीं</string>
+    <!-- 提醒方式与静音渠道 -->
+    <string name="notification_channel_reminder_silent_name">दवा याद (मौन)</string>
+    <string name="notification_channel_reminder_silent_desc">तय खुराकों की याद, बिना आवाज़ और कंपन</string>
+    <string name="settings_section_reminder_style">याद का तरीका</string>
+    <string name="settings_reminder_sound_on">आवाज़ के साथ</string>
+    <string name="settings_reminder_sound_off">मौन</string>
+    <string name="settings_reminder_style_hint">मौन में भी याद दिखती है, बस आवाज़ और कंपन नहीं होते।</string>
 </resources>
