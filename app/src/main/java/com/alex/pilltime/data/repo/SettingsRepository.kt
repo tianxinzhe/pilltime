@@ -31,6 +31,14 @@ class SettingsRepository(
         update { it.copy(allPaused = pausedUntil != null, pausedUntil = pausedUntil) }
     }
 
+    /**
+     * 取消所有提醒：allPaused 为 true 且不设截止时刻（与 setPaused(null) 的“恢复”区分开）。
+     * 这种状态下 AlarmScheduler 不再排任何闹钟，也不会排“暂停到期”闹钟，只能手动恢复。
+     */
+    suspend fun setPausedIndefinitely() {
+        update { it.copy(allPaused = true, pausedUntil = null) }
+    }
+
     suspend fun setActiveProfile(id: Long) {
         update { it.copy(activeProfileId = id) }
     }

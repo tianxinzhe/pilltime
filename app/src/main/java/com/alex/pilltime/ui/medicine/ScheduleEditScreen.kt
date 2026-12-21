@@ -67,6 +67,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.model.MealType
 import com.alex.pilltime.ui.common.SectionCard
@@ -309,6 +310,8 @@ fun ScheduleEditScreen(
                         form = form,
                         errors = state.errors,
                         isNew = state.isNew,
+                        meals = state.meals,
+                        formatter = formatter,
                         viewModel = viewModel
                     )
                 }
@@ -811,12 +814,16 @@ private fun MealChipRow(
     enabled: Boolean,
     offsetMinText: String,
     canToggle: Boolean,
+    meals: MealTimes,
+    formatter: MedicineTextFormatter,
     expanded: Boolean,
     onToggle: () -> Unit,
     onExpandCustom: () -> Unit,
     onOffsetChange: (String) -> Unit
 ) {
     val offsetMin = offsetMinText.trim().toIntOrNull()
+    // 饭点 + 本行偏移就是这次的提醒时刻：勾选前后都显示，方便对照着选“餐前 30 分钟”
+    val reminderTime = meals.timeOf(meal).plusMinutes((offsetMin ?: 0).toLong())
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -829,16 +836,30 @@ private fun MealChipRow(
             onCheckedChange = null,
             enabled = canToggle
         )
-        Text(
-            text = stringResource(mealLabelRes(meal)),
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            modifier = Modifier.weight(1f)
-        )
+        // 餐次名与时刻一起占左侧：长语言（德语等）下只压缩这两者，右侧按钮不会被顶出屏外
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(mealLabelRes(meal)),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = formatter.timeText(reminderTime.hour, reminderTime.minute),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         if (enabled) {
             TextButton(
                 onClick = onExpandCustom,
@@ -917,6 +938,8 @@ private fun MealPlanRows(
     form: ScheduleForm,
     errors: Set<ScheduleFormError>,
     isNew: Boolean,
+    meals: MealTimes,
+    formatter: MedicineTextFormatter,
     viewModel: ScheduleEditViewModel
 ) {
     // 同一时间只展开一行的自定义分钟输入（类似手风琴）
@@ -934,6 +957,8 @@ private fun MealPlanRows(
             enabled = row.enabled,
             offsetMinText = row.offsetMinText,
             canToggle = isNew || row.enabled,
+            meals = meals,
+            formatter = formatter,
             expanded = customOffsetMeal == row.meal ||
                 (offsetHasError && row.offsetMinText.trim().toIntOrNull() == null),
             onToggle = { viewModel.toggleMealRow(row.meal) },

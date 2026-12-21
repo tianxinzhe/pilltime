@@ -135,6 +135,7 @@
     <string name="cd_not_due_toggle">Show or hide medicines not needed today</string>
     <string name="cd_prev_day">Previous day</string>
     <string name="cd_next_day">Next day</string>
+    <string name="cd_pick_date">Change date</string>
     <string name="common_cancel">Cancel</string>
 
     <!-- 提醒页 -->
@@ -146,6 +147,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">Reminder details are unavailable. Please go back and try again.</string>
     <string name="reminder_close">Close</string>
+    <string name="common_close">Close</string>
     <string name="tts_reminder_text">Time to take your medicine. %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -538,6 +540,7 @@
     <string name="settings_pause_1h">Pause for 1 hour</string>
     <string name="settings_pause_today">Pause until the end of today</string>
     <string name="settings_pause_resume">Resume reminders</string>
+    <string name="settings_pause_off">Turn off all reminders</string>
     <string name="settings_section_language">Language</string>
     <string name="settings_language_system">Follow system</string>
     <string name="settings_language_en">English</string>

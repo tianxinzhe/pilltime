@@ -36,6 +36,13 @@ class SettingsLogicTest {
         assertNull(pauseUntil(now, zone, PauseOption.RESUME))
     }
 
+    // 「取消所有提醒」不写截止时刻，由 isPauseActive 把 null 当成无限期暂停
+    @Test
+    fun indefinitePauseHasNoDeadline() {
+        assertNull(pauseUntil(now, zone, PauseOption.INDEFINITE))
+        assertTrue(isPauseActive(allPaused = true, pausedUntil = null, now = now))
+    }
+
     @Test
     fun pauseIsActiveOnlyWhenAllPausedAndNotExpired() {
         assertTrue(

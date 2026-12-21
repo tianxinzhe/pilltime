@@ -131,6 +131,7 @@
     <string name="cd_not_due_toggle">Hiện hoặc ẩn các thuốc không cần dùng hôm nay</string>
     <string name="cd_prev_day">Ngày trước</string>
     <string name="cd_next_day">Ngày sau</string>
+    <string name="cd_pick_date">Đổi ngày</string>
     <string name="common_cancel">Hủy</string>
 
     <!-- 提醒页 -->
@@ -142,6 +143,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">Không có thông tin nhắc nhở. Vui lòng quay lại và thử lại.</string>
     <string name="reminder_close">Đóng</string>
+    <string name="common_close">Đóng</string>
     <string name="tts_reminder_text">Đã đến giờ uống thuốc. %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -521,6 +523,7 @@
     <string name="settings_pause_1h">Tạm dừng 1 giờ</string>
     <string name="settings_pause_today">Tạm dừng đến hết hôm nay</string>
     <string name="settings_pause_resume">Tiếp tục nhắc nhở</string>
+    <string name="settings_pause_off">Tắt tất cả nhắc nhở</string>
     <string name="settings_section_language">Ngôn ngữ</string>
     <string name="settings_language_system">Theo hệ thống</string>
     <string name="settings_language_en">English</string>

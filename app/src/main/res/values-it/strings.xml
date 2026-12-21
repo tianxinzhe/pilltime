@@ -131,6 +131,7 @@
     <string name="cd_not_due_toggle">Mostra o nascondi i farmaci non necessari oggi</string>
     <string name="cd_prev_day">Giorno precedente</string>
     <string name="cd_next_day">Giorno successivo</string>
+    <string name="cd_pick_date">Cambia data</string>
     <string name="common_cancel">Annulla</string>
 
     <!-- 提醒页 -->
@@ -142,6 +143,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">Dettagli del promemoria non disponibili. Torna indietro e riprova.</string>
     <string name="reminder_close">Chiudi</string>
+    <string name="common_close">Chiudi</string>
     <string name="tts_reminder_text">È ora di prendere le medicine. %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -522,6 +524,7 @@
     <string name="settings_pause_1h">Sospendi per 1 ora</string>
     <string name="settings_pause_today">Sospendi fino a fine giornata</string>
     <string name="settings_pause_resume">Riprendi promemoria</string>
+    <string name="settings_pause_off">Disattiva tutti i promemoria</string>
     <string name="settings_section_language">Lingua</string>
     <string name="settings_language_system">Segui il sistema</string>
     <string name="settings_language_en">English</string>

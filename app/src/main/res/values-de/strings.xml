@@ -131,6 +131,7 @@
     <string name="cd_not_due_toggle">Medikamente, die heute nicht nötig sind, ein- oder ausblenden</string>
     <string name="cd_prev_day">Vorheriger Tag</string>
     <string name="cd_next_day">Nächster Tag</string>
+    <string name="cd_pick_date">Datum ändern</string>
     <string name="common_cancel">Abbrechen</string>
 
     <!-- 提醒页 -->
@@ -142,6 +143,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">Erinnerungsdetails sind nicht verfügbar. Bitte zurückgehen und erneut versuchen.</string>
     <string name="reminder_close">Schließen</string>
+    <string name="common_close">Schließen</string>
     <string name="tts_reminder_text">Zeit für deine Medikamente. %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -522,6 +524,7 @@
     <string name="settings_pause_1h">Für 1 Stunde pausieren</string>
     <string name="settings_pause_today">Bis zum Ende des heutigen Tages pausieren</string>
     <string name="settings_pause_resume">Erinnerungen fortsetzen</string>
+    <string name="settings_pause_off">Alle Erinnerungen aus</string>
     <string name="settings_section_language">Sprache</string>
     <string name="settings_language_system">Systemeinstellung folgen</string>
     <string name="settings_language_en">English</string>

@@ -20,12 +20,15 @@ const val LANGUAGE_HI = "hi"
 const val LANGUAGE_TH = "th"
 const val LANGUAGE_VI = "vi"
 
-/** 暂停全部提醒的选项。 */
-enum class PauseOption { ONE_HOUR, END_OF_TODAY, RESUME }
+/** 暂停全部提醒的选项。[INDEFINITE] 不设截止时刻，只能手动恢复。 */
+enum class PauseOption { ONE_HOUR, END_OF_TODAY, INDEFINITE, RESUME }
 
 /**
  * 计算暂停截止时刻：1 小时按固定 3600 秒；"今天结束"指本地时区次日零点。
- * [PauseOption.RESUME] 返回 null，表示立即恢复。
+ *
+ * [PauseOption.INDEFINITE] 与 [PauseOption.RESUME] 都没有截止时刻，都返回 null，
+ * **调用方必须自己按 option 区分**：前者写 `allPaused = true, pausedUntil = null`，
+ * 后者恢复（`allPaused = false`）。
  */
 fun pauseUntil(now: Instant, zone: ZoneId, option: PauseOption): Instant? = when (option) {
     PauseOption.ONE_HOUR -> now.plusSeconds(ONE_HOUR_SECONDS)
@@ -35,7 +38,7 @@ fun pauseUntil(now: Instant, zone: ZoneId, option: PauseOption): Instant? = when
         .atStartOfDay(zone)
         .toInstant()
 
-    PauseOption.RESUME -> null
+    PauseOption.INDEFINITE, PauseOption.RESUME -> null
 }
 
 /** 暂停是否生效：pausedUntil 为空表示无限期暂停。 */

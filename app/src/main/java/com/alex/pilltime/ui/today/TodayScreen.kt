@@ -28,15 +28,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -46,8 +51,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,7 +91,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.ZoneOffset
 import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
 
 /** 首页文案：日期与时刻按当前 locale 格式化，其余全部来自 strings.xml。 */
 class AndroidTodayTextProvider(private val context: Context) : TodayTextProvider {
@@ -165,6 +174,8 @@ fun TodayRoute(
         onNavigateToSchedules = onNavigateToSchedules,
         onNavigateToProfiles = onNavigateToProfiles,
         onSelectDate = viewModel::selectDate,
+        onPreviousDay = viewModel::previousDay,
+        onNextDay = viewModel::nextDay,
         onGoToToday = viewModel::goToToday,
         onNavigateToSettings = onNavigateToSettings
     )
@@ -190,10 +201,13 @@ fun TodayScreen(
     onNavigateToSchedules: () -> Unit,
     onNavigateToProfiles: () -> Unit,
     onSelectDate: (LocalDate) -> Unit,
+    onPreviousDay: () -> Unit,
+    onNextDay: () -> Unit,
     onGoToToday: () -> Unit,
     onNavigateToSettings: () -> Unit
 ) {
     var notDueExpanded by remember { mutableStateOf(true) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
     if (state.loading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -211,33 +225,52 @@ fun TodayScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 右上角固定一行：当前用药人；不在今天时左侧多一个「今天」返回。
-        // 行高固定，避免「今天」按钮出现/消失时把下面的日期条上下顶动。
+        // 右上角固定一行：前一天/后一天箭头 + 「回到今天」+ 当前用药人。
+        // 行高固定，避免按钮出现/消失时把下面的日期条上下顶动。
         item(key = "active_profile") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                // 日期条可以滑，但滑动手势对老人不直观，这里再给一对点一下就前后挪一天的箭头
+                IconButton(onClick = onPreviousDay, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = stringResource(R.string.cd_prev_day)
+                    )
+                }
+                IconButton(onClick = onNextDay, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = stringResource(R.string.cd_next_day)
+                    )
+                }
                 if (!state.isToday) {
                     TextButton(onClick = onGoToToday) {
                         Text(text = stringResource(R.string.today_back_to_today))
                     }
-                    Spacer(Modifier.width(8.dp))
                 }
+                Spacer(Modifier.weight(1f))
                 ActiveProfileChip(onClick = onNavigateToProfiles)
             }
         }
-        // 本周日期条：每格「周几 + 日号」，选中的填绿（与 Stitch 设计一致）
+        // 日期条：每格「周几 + 日号」，可以一直左右滑到任意一天；
+        // 摘要卡上的日期还能点开日历直接跳过去
         item(key = "day_strip") {
-            WeekStrip(
+            DateStrip(
                 selected = state.selectedDate,
                 onSelect = onSelectDate
             )
         }
-        item(key = "summary") { TodaySummaryCard(state = state, legend = legend) }
+        item(key = "summary") {
+            TodaySummaryCard(
+                state = state,
+                legend = legend,
+                onPickDate = { showDatePicker = true }
+            )
+        }
 
         // 权限类问题合并成一条轻量提示行，不再用两块大红底卡片占满屏幕；
         // 点一下进设置页看具体哪项没授权
@@ -325,26 +358,61 @@ fun TodayScreen(
         }
     }
 
+    if (showDatePicker) {
+        DayPickerDialog(
+            initialDate = state.selectedDate,
+            onConfirm = onSelectDate,
+            onDismiss = { showDatePicker = false }
+        )
+    }
 }
 
 /**
- * 本周日期条：每格「周几 + 日号」，选中的填绿、今天描边，点任意一天切到那一天。
- * 布局与 Stitch 设计一致（水平滚动的 48dp 宽胶囊）；高度固定，不因选中日期变化而抳动版面。
+ * 日期条可选范围的两端：2000–2100 年，足够覆盖任何真实的用药记录。
+ * 用固定端点而不是「今天 ± N」，这样半夜跨天时整条不会整体位移一格。
+ */
+private val STRIP_FIRST_DAY: LocalDate = LocalDate.of(2000, 1, 1)
+private val STRIP_LAST_DAY: LocalDate = LocalDate.of(2100, 1, 1)
+private val STRIP_DAY_COUNT: Int =
+    ChronoUnit.DAYS.between(STRIP_FIRST_DAY, STRIP_LAST_DAY).toInt() + 1
+
+/**
+ * 日期条：每格「周几 + 日号」，选中的填绿、今天描边，布局与 Stitch 设计一致（48dp 宽胶囊）。
+ *
+ * 整条可以一直左右滑，能翻到任意一天（旧实现只铺「选中日期所在那一周」的 7 格，
+ * 选中的日期始终落在同一周内，所以永远翻不出本周）。
+ * 由外部改动选中日期（日历弹窗、回到今天）时，自动把那一天滚回可视区。
+ * 高度固定，不因选中日期变化而抳动版面。
  */
 @Composable
-private fun WeekStrip(
+private fun DateStrip(
     selected: LocalDate,
     onSelect: (LocalDate) -> Unit
 ) {
     val today = LocalDate.now()
-    // 周一为一周的第一天，与中文习惯和系统日历一致
-    val weekStart = selected.minusDays((selected.dayOfWeek.value - 1).toLong())
+    val selectedIndex = ChronoUnit.DAYS
+        .between(STRIP_FIRST_DAY, selected)
+        .toInt()
+        .coerceIn(0, STRIP_DAY_COUNT - 1)
+    // 选中那一格落在第三位，左右都留出可以继续翻的余量
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = (selectedIndex - 2).coerceAtLeast(0)
+    )
+
+    // 只有选中的那格不在可视区时才滚（点可见的格子时整条不动，避免画面自己抖一下）
+    LaunchedEffect(selectedIndex) {
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == selectedIndex }) {
+            listState.animateScrollToItem((selectedIndex - 2).coerceAtLeast(0))
+        }
+    }
+
     LazyRow(
+        state = listState,
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        items(count = 7) { index ->
-            val date = weekStart.plusDays(index.toLong())
+        items(count = STRIP_DAY_COUNT) { index ->
+            val date = STRIP_FIRST_DAY.plusDays(index.toLong())
             DayChip(
                 date = date,
                 selected = date == selected,
@@ -352,6 +420,43 @@ private fun WeekStrip(
                 onClick = { onSelect(date) }
             )
         }
+    }
+}
+
+/** 日历弹窗：直接跳到任意一天，不用一周一周地滑。 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DayPickerDialog(
+    initialDate: LocalDate,
+    onConfirm: (LocalDate) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate.toEpochDay() * 86_400_000L
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        // DatePicker 的毫秒是 UTC 当天零点，按 UTC 还原才不会因时区偏一天
+                        onConfirm(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
+                    }
+                    onDismiss()
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(text = stringResource(R.string.common_ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(text = stringResource(R.string.common_cancel))
+            }
+        }
+    ) {
+        DatePicker(state = pickerState)
     }
 }
 
@@ -406,15 +511,35 @@ private fun weekdayRes(dayOfWeek: Int): Int = when (dayOfWeek) {
 /** 摘要卡：日期、当天几次、进度环，以及各状态的计数图例。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TodaySummaryCard(state: TodayUiState, legend: TodayLegend) {
+private fun TodaySummaryCard(
+    state: TodayUiState,
+    legend: TodayLegend,
+    onPickDate: () -> Unit
+) {
     val scheme = MaterialTheme.colorScheme
     SectionCard(shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = state.dateText,
-                    style = MaterialTheme.typography.headlineSmall
-                )
+                // 日期本身可点：直接开日历跳到任意一天
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onPickDate)
+                        .padding(vertical = 4.dp)
+                ) {
+                    Text(
+                        text = state.dateText,
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Filled.DateRange,
+                        contentDescription = stringResource(R.string.cd_pick_date),
+                        tint = scheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = listOf(
@@ -967,6 +1092,8 @@ private fun TodayScreenPreview() {
             state = TodayUiState(
                 loading = false,
                 dateText = "2026年12月8日",
+                // 与上面写死的日期对齐，日期条才会把 8 号高亮出来
+                selectedDate = LocalDate.of(2026, 12, 8),
                 weekdayText = "周二",
                 totalCount = 5,
                 takenCount = 1,
@@ -1005,6 +1132,8 @@ private fun TodayScreenPreview() {
             onNavigateToSchedules = {},
             onNavigateToProfiles = {},
             onSelectDate = {},
+            onPreviousDay = {},
+            onNextDay = {},
             onGoToToday = {},
             onNavigateToSettings = {}
         )
@@ -1020,6 +1149,8 @@ private fun TodayScreenDarkPreview() {
             state = TodayUiState(
                 loading = false,
                 dateText = "2026年12月8日",
+                // 与上面写死的日期对齐，日期条才会把 8 号高亮出来
+                selectedDate = LocalDate.of(2026, 12, 8),
                 weekdayText = "周二",
                 totalCount = 3,
                 takenCount = 2,
@@ -1054,6 +1185,8 @@ private fun TodayScreenDarkPreview() {
             onNavigateToSchedules = {},
             onNavigateToProfiles = {},
             onSelectDate = {},
+            onPreviousDay = {},
+            onNextDay = {},
             onGoToToday = {},
             onNavigateToSettings = {}
         )

@@ -131,6 +131,7 @@
     <string name="cd_not_due_toggle">Mostrar u ocultar los medicamentos que hoy no hacen falta</string>
     <string name="cd_prev_day">Día anterior</string>
     <string name="cd_next_day">Día siguiente</string>
+    <string name="cd_pick_date">Cambiar fecha</string>
     <string name="common_cancel">Cancelar</string>
 
     <!-- 提醒页 -->
@@ -142,6 +143,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">No se pueden mostrar los detalles del recordatorio. Vuelve atrás e inténtalo de nuevo.</string>
     <string name="reminder_close">Cerrar</string>
+    <string name="common_close">Cerrar</string>
     <string name="tts_reminder_text">Es hora de tomar tu medicación. %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -522,6 +524,7 @@
     <string name="settings_pause_1h">Pausar 1 hora</string>
     <string name="settings_pause_today">Pausar hasta el final del día</string>
     <string name="settings_pause_resume">Reanudar recordatorios</string>
+    <string name="settings_pause_off">Desactivar todos los recordatorios</string>
     <string name="settings_section_language">Idioma</string>
     <string name="settings_language_system">Seguir el sistema</string>
     <string name="settings_language_en">English</string>

@@ -130,6 +130,7 @@
     <string name="cd_not_due_toggle">आज आवश्यक न होने वाली दवाइयाँ दिखाएँ या छिपाएँ</string>
     <string name="cd_prev_day">पिछला दिन</string>
     <string name="cd_next_day">अगला दिन</string>
+    <string name="cd_pick_date">तारीख़ बदलें</string>
     <string name="common_cancel">रद्द करें</string>
 
     <!-- 提醒页 -->
@@ -141,6 +142,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">याद का विवरण उपलब्ध नहीं है। कृपया वापस जाकर फिर प्रयास करें।</string>
     <string name="reminder_close">बंद करें</string>
+    <string name="common_close">बंद करें</string>
     <string name="tts_reminder_text">दवा लेने का समय हो गया है। %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -521,6 +523,7 @@
     <string name="settings_pause_1h">1 घंटे के लिए रोकें</string>
     <string name="settings_pause_today">आज के अंत तक रोकें</string>
     <string name="settings_pause_resume">यादें फिर शुरू करें</string>
+    <string name="settings_pause_off">सभी यादें बंद करें</string>
     <string name="settings_section_language">भाषा</string>
     <string name="settings_language_system">सिस्टम के अनुसार</string>
     <string name="settings_language_en">English</string>

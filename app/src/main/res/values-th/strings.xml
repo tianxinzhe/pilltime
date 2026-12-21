@@ -131,6 +131,7 @@
     <string name="cd_not_due_toggle">แสดงหรือซ่อนยาที่ไม่ต้องใช้วันนี้</string>
     <string name="cd_prev_day">วันก่อนหน้า</string>
     <string name="cd_next_day">วันถัดไป</string>
+    <string name="cd_pick_date">เปลี่ยนวันที่</string>
     <string name="common_cancel">ยกเลิก</string>
 
     <!-- 提醒页 -->
@@ -142,6 +143,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">ไม่พบข้อมูลการแจ้งเตือน กรุณากลับและลองอีกครั้ง</string>
     <string name="reminder_close">ปิด</string>
+    <string name="common_close">ปิด</string>
     <string name="tts_reminder_text">ถึงเวลารับประทานยา %1$s</string>
     <string name="tts_item_format">%1$s %2$s</string>
     <string name="tts_item_separator">" "</string>
@@ -521,6 +523,7 @@
     <string name="settings_pause_1h">หยุด 1 ชั่วโมง</string>
     <string name="settings_pause_today">หยุดถึงสิ้นวันนี้</string>
     <string name="settings_pause_resume">กลับมาแจ้งเตือน</string>
+    <string name="settings_pause_off">ปิดการแจ้งเตือนทั้งหมด</string>
     <string name="settings_section_language">ภาษา</string>
     <string name="settings_language_system">ตามระบบ</string>
     <string name="settings_language_en">English</string>

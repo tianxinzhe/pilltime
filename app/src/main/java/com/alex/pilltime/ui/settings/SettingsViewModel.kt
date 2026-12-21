@@ -196,8 +196,15 @@ class SettingsViewModel : ViewModel() {
     /** 暂停 / 恢复全部提醒，随后重排闹钟。 */
     fun setPaused(option: PauseOption) {
         viewModelScope.launch {
-            val until = pauseUntil(Instant.now(), ZoneId.systemDefault(), option)
-            settingsRepository.setPaused(until)
+            when (option) {
+                // 无截止时刻：取消所有提醒，只能手动恢复
+                PauseOption.INDEFINITE -> settingsRepository.setPausedIndefinitely()
+                // 恢复
+                PauseOption.RESUME -> settingsRepository.setPaused(null)
+                else -> settingsRepository.setPaused(
+                    pauseUntil(Instant.now(), ZoneId.systemDefault(), option)
+                )
+            }
             alarmScheduler.rescheduleAll()
             tickFlow.value = System.nanoTime()
         }

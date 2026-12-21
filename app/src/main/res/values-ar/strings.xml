@@ -158,6 +158,7 @@
     <string name="cd_not_due_toggle">إظهار أو إخفاء الأدوية غير المطلوبة اليوم</string>
     <string name="cd_prev_day">اليوم السابق</string>
     <string name="cd_next_day">اليوم التالي</string>
+    <string name="cd_pick_date">تغيير التاريخ</string>
     <string name="common_cancel">إلغاء</string>
 
     <!-- 提醒页 -->
@@ -169,6 +170,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">تفاصيل التذكير غير متاحة. يرجى الرجوع والمحاولة مرة أخرى.</string>
     <string name="reminder_close">إغلاق</string>
+    <string name="common_close">إغلاق</string>
     <string name="tts_reminder_text">حان وقت تناول دوائك. %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -553,6 +555,7 @@
     <string name="settings_pause_1h">إيقاف لمدة ساعة</string>
     <string name="settings_pause_today">إيقاف حتى نهاية اليوم</string>
     <string name="settings_pause_resume">استئناف التذكيرات</string>
+    <string name="settings_pause_off">إيقاف جميع التذكيرات</string>
     <string name="settings_section_language">اللغة</string>
     <string name="settings_language_system">اتباع النظام</string>
     <string name="settings_language_en">English</string>

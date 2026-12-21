@@ -131,6 +131,7 @@
     <string name="cd_not_due_toggle">Tampilkan atau sembunyikan obat yang tidak perlu hari ini</string>
     <string name="cd_prev_day">Hari sebelumnya</string>
     <string name="cd_next_day">Hari berikutnya</string>
+    <string name="cd_pick_date">Ubah tanggal</string>
     <string name="common_cancel">Batal</string>
 
     <!-- 提醒页 -->
@@ -142,6 +143,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">Detail pengingat tidak tersedia. Silakan kembali dan coba lagi.</string>
     <string name="reminder_close">Tutup</string>
+    <string name="common_close">Tutup</string>
     <string name="tts_reminder_text">Waktunya minum obat. %1$s</string>
     <string name="tts_item_format">%1$s %2$s.</string>
     <string name="tts_item_separator">" "</string>
@@ -521,6 +523,7 @@
     <string name="settings_pause_1h">Jeda 1 jam</string>
     <string name="settings_pause_today">Jeda hingga akhir hari ini</string>
     <string name="settings_pause_resume">Lanjutkan pengingat</string>
+    <string name="settings_pause_off">Matikan semua pengingat</string>
     <string name="settings_section_language">Bahasa</string>
     <string name="settings_language_system">Ikuti sistem</string>
     <string name="settings_language_en">English</string>

@@ -1,5 +1,6 @@
 package com.alex.pilltime.ui.medicine
 
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -29,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,6 +47,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -63,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -71,6 +75,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.ui.common.SectionCard
@@ -188,7 +194,13 @@ fun MedicineEditScreen(
                 value = state.name,
                 onValueChange = viewModel::onNameChange,
                 label = stringResource(R.string.medicine_name_label),
-                isError = state.nameError
+                isError = state.nameError,
+                // 已填过药名时给个「×」，点一下清空，不用长按全选再删
+                trailingIcon = if (state.name.isNotEmpty()) {
+                    { ClearTrailingIcon(onClick = { viewModel.onNameChange("") }) }
+                } else {
+                    null
+                }
             )
             if (state.nameError) {
                 FieldError(text = stringResource(R.string.medicine_name_required))
@@ -279,6 +291,9 @@ fun MedicineEditScreen(
                     onValueChange = viewModel::onSpecUnitChange,
                     label = stringResource(R.string.medicine_spec_unit_label),
                     isError = state.specError,
+                    // 新建时这里只是默认单位（如 mg）：还没填规格数值前用浅色显示，
+                    // 免得看上去像已经填好的内容
+                    dimmed = state.isNew && state.specValue.isBlank(),
                     modifier = Modifier.weight(0.8f)
                 )
             }
@@ -358,7 +373,13 @@ fun MedicineEditScreen(
                 onValueChange = viewModel::onNoteChange,
                 label = stringResource(R.string.medicine_note_label),
                 singleLine = false,
-                minLines = 2
+                minLines = 2,
+                // 备注同药名：有内容时给一个清空按钮
+                trailingIcon = if (state.note.isNotEmpty()) {
+                    { ClearTrailingIcon(onClick = { viewModel.onNoteChange("") }) }
+                } else {
+                    null
+                }
             )
 
             Button(
@@ -650,15 +671,19 @@ private fun PhotoSection(
 ) {
     val photoTitle = stringResource(R.string.medicine_photo_title)
     val bitmap = remember(state.imagePath) { ImageStore.loadImage(state.imagePath) }
+    var showFullPhoto by remember { mutableStateOf(false) }
     SectionCard(contentPadding = PaddingValues(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // 72dp 缩略图：有照片显示照片，没有则显示加号；点击即选图
+            // 72dp 缩略图：有照片显示照片，没有则显示加号
             Box(
                 modifier = Modifier
                     .size(72.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(enabled = !state.boxScanRunning, onClick = onPick),
+                    .clickable(enabled = !state.boxScanRunning) {
+                        // 已经有照片时点开大图看细节，没照片时才是选图入口
+                        if (bitmap != null) showFullPhoto = true else onPick()
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 if (bitmap != null) {
@@ -756,6 +781,56 @@ private fun PhotoSection(
             }
         }
     }
+
+    // 大图：药盒上印的用法用量字很小，缩略图里根本看不清
+    if (showFullPhoto && bitmap != null) {
+        PhotoPreviewDialog(
+            bitmap = bitmap,
+            label = state.name.ifEmpty { photoTitle },
+            onDismiss = { showFullPhoto = false }
+        )
+    }
+}
+
+/**
+ * 点缩略图后的全屏看图：黑底、等比缩放、点任意处或右上角「×」关闭。
+ * 直接复用缩略图那份已解码的位图，不再从磁盘重读一次。
+ */
+@Composable
+private fun PhotoPreviewDialog(bitmap: Bitmap, label: String, onDismiss: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = stringResource(R.string.cd_medicine_photo, label),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+            )
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.common_close),
+                    tint = Color.White
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -812,7 +887,8 @@ internal fun LabeledTextField(
     readOnly: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
     supportingText: String? = null,
-    suffix: String? = null
+    suffix: String? = null,
+    dimmed: Boolean = false
 ) {
     // 辅助说明用次要色小字，与错误提示同为 bodySmall，保持版式一致
     val supporting: (@Composable () -> Unit)? = if (supportingText == null) {
@@ -841,11 +917,47 @@ internal fun LabeledTextField(
         readOnly = readOnly,
         trailingIcon = trailingIcon,
         supportingText = supporting,
-        // 单位/后缀放在输入框右侧，替代原来拼进 label 的写法
+        colors = OutlinedTextFieldDefaults.colors(
+            // 空输入框里那颗 label 就是占位提示：默认的 onSurfaceVariant(#43483F)
+            // 与正文几乎同深，看着像已经填好了；换成 outline(占位色)才像“等你输入”
+            unfocusedLabelColor = MaterialTheme.colorScheme.outline,
+            // 默认值（如新建时的 mg）同样用占位色；点进去开始输入后恢复常规文字色
+            unfocusedTextColor = if (dimmed) {
+                MaterialTheme.colorScheme.outline
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        ),
+        // 单位/后缀放在输入框右侧，替代原来拼进 label 的写法；同样用占位色，
+        // 避免空输入框里那段深色单位看起来像已经填了内容
         suffix = suffix?.let { text ->
-            { Text(text = text, style = MaterialTheme.typography.bodyLarge) }
+            {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
         }
     )
+}
+
+/**
+ * 输入框右侧的「×」：点一下清空当前内容。
+ * 只在格子里真的有内容时才由调用方挂上去，空框里不会白占一块触控区。
+ */
+@Composable
+private fun ClearTrailingIcon(onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(40.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Close,
+            contentDescription = stringResource(R.string.common_clear),
+            tint = MaterialTheme.colorScheme.outline
+        )
+    }
 }
 
 @Composable

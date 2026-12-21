@@ -124,6 +124,7 @@
     <string name="cd_not_due_toggle">展開或收合今天不用服用的藥品</string>
     <string name="cd_prev_day">前一天</string>
     <string name="cd_next_day">後一天</string>
+    <string name="cd_pick_date">選擇日期</string>
     <string name="common_cancel">取消</string>
 
     <!-- 提醒页 -->
@@ -135,6 +136,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">提醒資訊不足，請返回後重試</string>
     <string name="reminder_close">關閉</string>
+    <string name="common_close">關閉</string>
     <string name="tts_reminder_text">該吃藥了。%1$s</string>
     <string name="tts_item_format">%1$s %2$s。</string>
     <string name="tts_item_separator">" "</string>
@@ -514,6 +516,7 @@
     <string name="settings_pause_1h">暫停 1 小時</string>
     <string name="settings_pause_today">暫停到今天結束</string>
     <string name="settings_pause_resume">恢復提醒</string>
+    <string name="settings_pause_off">取消所有提醒</string>
     <string name="settings_section_language">語言</string>
     <string name="settings_language_system">跟隨系統</string>
     <string name="settings_language_en">English</string>

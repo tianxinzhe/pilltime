@@ -901,8 +901,8 @@ private fun RestoreDefaultButton(onClick: () -> Unit) {
 }
 
 /**
- * 暂停卡：同一行里两个轻量按钮（暂停 1 小时 / 暂停到今天结束），44dp 高、不描边；
- * 暂停中在最上方加一个填充「恢复提醒」。整块高度比原来的两行大描边按钮矮一截。
+ * 暂停卡：一行两个轻量按钮（暂停 1 小时 / 暂停到今天结束），再加一个整行宽的“取消所有提醒”；
+ * 44dp 高、不描边；暂停中在最上方加一个填充「恢复提醒」。
  */
 @Composable
 private fun PauseCard(paused: Boolean, onPause: (PauseOption) -> Unit) {
@@ -944,6 +944,13 @@ private fun PauseCard(paused: Boolean, onPause: (PauseOption) -> Unit) {
                     .fillMaxHeight()
             )
         }
+        Spacer(modifier = Modifier.height(8.dp))
+        // 取消所有提醒：不设截止时间，已排的闹钟全部撤掉，之后只能手动恢复
+        PauseSoftButton(
+            text = stringResource(R.string.settings_pause_off),
+            onClick = { onPause(PauseOption.INDEFINITE) },
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 

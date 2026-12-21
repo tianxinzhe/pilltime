@@ -124,6 +124,7 @@
     <string name="cd_not_due_toggle">今日不要な薬を表示または非表示</string>
     <string name="cd_prev_day">前の日</string>
     <string name="cd_next_day">次の日</string>
+    <string name="cd_pick_date">日付を変更</string>
     <string name="common_cancel">キャンセル</string>
 
     <!-- 提醒页 -->
@@ -135,6 +136,7 @@
     <string name="reminder_item_line">%1$s · %2$s</string>
     <string name="reminder_invalid_data">リマインダー情報を取得できません。戻って再度お試しください。</string>
     <string name="reminder_close">閉じる</string>
+    <string name="common_close">閉じる</string>
     <string name="tts_reminder_text">服薬の時間です。%1$s</string>
     <string name="tts_item_format">%1$s %2$s。</string>
     <string name="tts_item_separator">" "</string>
@@ -514,6 +516,7 @@
     <string name="settings_pause_1h">1時間停止</string>
     <string name="settings_pause_today">今日の終わりまで停止</string>
     <string name="settings_pause_resume">リマインダーを再開</string>
+    <string name="settings_pause_off">すべてのリマインダーをオフ</string>
     <string name="settings_section_language">言語</string>
     <string name="settings_language_system">システムに従う</string>
     <string name="settings_language_en">English</string>

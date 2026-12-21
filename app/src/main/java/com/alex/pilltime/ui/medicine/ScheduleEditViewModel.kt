@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.R
 import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.data.entity.TaperStep
+import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.displayName
 import com.alex.pilltime.domain.formatDoseQty
 import com.alex.pilltime.domain.model.MealType
@@ -29,7 +30,9 @@ data class ScheduleEditUiState(
     val taperEnabled: Boolean = false,
     val taperSteps: List<TaperStepDraft> = emptyList(),
     val errors: Set<ScheduleFormError> = emptySet(),
-    val previewText: String = ""
+    val previewText: String = "",
+    /** 当前档案的饭点：餐次行后面要把“早饭 08:00”这种实际时刻回显出来。 */
+    val meals: MealTimes = MealTimes.DEFAULT
 )
 
 /**
@@ -88,7 +91,8 @@ class ScheduleEditViewModel : ViewModel() {
                         startDate = step.startDate,
                         doseText = formatDoseQty(step.doseQtyX10, Locale.US)
                     )
-                }
+                },
+                meals = settingsRepository.activeMealTimes()
             )
             refreshPreview()
         }
