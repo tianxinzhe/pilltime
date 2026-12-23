@@ -597,8 +597,14 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">Lembretes de medicação (silencioso)</string>
     <string name="notification_channel_reminder_silent_desc">Lembretes de doses agendadas sem som nem vibração</string>
+    <string name="notification_test_sound_title">Teste do som do lembrete</string>
+    <string name="notification_test_sound_text">Se você ouviu isto, o som do lembrete está funcionando.</string>
     <string name="settings_section_reminder_style">Estilo do lembrete</string>
     <string name="settings_reminder_sound_on">Com som</string>
     <string name="settings_reminder_sound_off">Silencioso</string>
-    <string name="settings_reminder_style_hint">Os lembretes silenciosos continuam aparecendo, apenas sem som e sem vibração.</string>
+    <string name="settings_reminder_style_hint">O som é reproduzido no volume do alarme, então você ouve os lembretes mesmo no modo vibração. Os lembretes silenciosos continuam aparecendo, apenas sem som e sem vibração.</string>
+    <string name="settings_test_sound">Tocar agora o som do lembrete</string>
+    <string name="settings_action_listen">Tocar</string>
+    <string name="settings_reminder_channel_blocked">O som do lembrete está desativado nas configurações do sistema</string>
+    <string name="settings_reminder_channel_blocked_hint">Toque para reativar o som, caso contrário os lembretes aparecerão em silêncio.</string>
 </resources>

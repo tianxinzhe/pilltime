@@ -15,6 +15,8 @@
     <string name="notification_channel_reminder_desc">Reminders for scheduled doses</string>
     <string name="notification_channel_reminder_silent_name">Medication reminders (silent)</string>
     <string name="notification_channel_reminder_silent_desc">Reminders for scheduled doses without sound or vibration</string>
+    <string name="notification_test_sound_title">Reminder sound test</string>
+    <string name="notification_test_sound_text">If you hear this, reminder sound is working.</string>
     <string name="notification_channel_summary_name">Missed dose summary</string>
     <string name="notification_channel_summary_desc">Summary of unconfirmed doses</string>
 
@@ -529,7 +531,11 @@
     <string name="settings_section_reminder_style">Reminder style</string>
     <string name="settings_reminder_sound_on">Sound on</string>
     <string name="settings_reminder_sound_off">Silent</string>
-    <string name="settings_reminder_style_hint">Silent reminders still pop up, they just don\'t ring or vibrate.</string>
+    <string name="settings_reminder_style_hint">Sound plays at alarm volume, so you hear reminders even in vibrate mode. Silent reminders still pop up, they just don\'t ring or vibrate.</string>
+    <string name="settings_test_sound">Play reminder sound now</string>
+    <string name="settings_action_listen">Play</string>
+    <string name="settings_reminder_channel_blocked">Reminder sound is turned off in system settings</string>
+    <string name="settings_reminder_channel_blocked_hint">Tap to turn the sound back on, otherwise reminders will pop up silently.</string>
     <string name="settings_section_tools">Testing</string>
     <string name="settings_test_reminder">Test reminder in 1 minute</string>
     <string name="settings_test_reminder_toast">A test reminder will appear in 1 minute.</string>

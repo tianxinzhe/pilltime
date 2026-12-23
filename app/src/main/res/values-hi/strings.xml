@@ -596,8 +596,14 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">दवा याद (मौन)</string>
     <string name="notification_channel_reminder_silent_desc">तय खुराकों की याद, बिना आवाज़ और कंपन</string>
+    <string name="notification_test_sound_title">रिमाइंडर आवाज़ का परीक्षण</string>
+    <string name="notification_test_sound_text">अगर आपको यह आवाज़ सुनाई दी, तो रिमाइंडर की आवाज़ ठीक काम कर रही है।</string>
     <string name="settings_section_reminder_style">याद का तरीका</string>
     <string name="settings_reminder_sound_on">आवाज़ के साथ</string>
     <string name="settings_reminder_sound_off">मौन</string>
-    <string name="settings_reminder_style_hint">मौन में भी याद दिखती है, बस आवाज़ और कंपन नहीं होते।</string>
+    <string name="settings_reminder_style_hint">आवाज़ अलार्म वॉल्यूम पर चलती है, इसलिए कंपन मोड में भी आपको याद सुनाई देगी। मौन में भी याद दिखती है, बस आवाज़ और कंपन नहीं होते।</string>
+    <string name="settings_test_sound">अभी रिमाइंडर की आवाज़ सुनें</string>
+    <string name="settings_action_listen">सुनें</string>
+    <string name="settings_reminder_channel_blocked">सिस्टम सेटिंग में रिमाइंडर की आवाज़ बंद है</string>
+    <string name="settings_reminder_channel_blocked_hint">आवाज़ दोबारा चालू करने के लिए यहाँ टैप करें, वरना याद बिना आवाज़ के दिखेगी।</string>
 </resources>

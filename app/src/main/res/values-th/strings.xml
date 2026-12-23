@@ -596,8 +596,14 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">เตือนกินยา (เงียบ)</string>
     <string name="notification_channel_reminder_silent_desc">เตือนมื้อยาตามเวลาที่ตั้งไว้ โดยไม่มีเสียงและไม่สั่น</string>
+    <string name="notification_test_sound_title">ทดสอบเสียงเตือน</string>
+    <string name="notification_test_sound_text">ถ้าได้ยินเสียงนี้ แสดงว่าเสียงเตือนทำงานปกติ</string>
     <string name="settings_section_reminder_style">รูปแบบการเตือน</string>
     <string name="settings_reminder_sound_on">มีเสียง</string>
     <string name="settings_reminder_sound_off">เงียบ</string>
-    <string name="settings_reminder_style_hint">โหมดเงียบยังแสดงการเตือนตามปกติ แต่จะไม่มีเสียงและไม่สั่น</string>
+    <string name="settings_reminder_style_hint">เสียงจะเล่นที่ระดับเสียงนาฬิกาปลุก จึงได้ยินการเตือนแม้ตั้งโหมดสั่น โหมดเงียบยังแสดงการเตือนตามปกติ แต่จะไม่มีเสียงและไม่สั่น</string>
+    <string name="settings_test_sound">ฟังเสียงเตือนเดี๋ยวนี้</string>
+    <string name="settings_action_listen">เล่นเสียง</string>
+    <string name="settings_reminder_channel_blocked">เสียงเตือนถูกปิดในการตั้งค่าระบบ</string>
+    <string name="settings_reminder_channel_blocked_hint">แตะเพื่อเปิดเสียงกลับคืน ไม่เช่นนั้นการเตือนจะเด้งขึ้นมาแบบไม่มีเสียง</string>
 </resources>

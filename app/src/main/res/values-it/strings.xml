@@ -597,8 +597,14 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">Promemoria farmaci (silenzioso)</string>
     <string name="notification_channel_reminder_silent_desc">Promemoria delle dosi programmate senza suono né vibrazione</string>
+    <string name="notification_test_sound_title">Test dell\'audio del promemoria</string>
+    <string name="notification_test_sound_text">Se lo senti, l\'audio del promemoria funziona.</string>
     <string name="settings_section_reminder_style">Stile del promemoria</string>
     <string name="settings_reminder_sound_on">Con audio</string>
     <string name="settings_reminder_sound_off">Silenzioso</string>
-    <string name="settings_reminder_style_hint">I promemoria silenziosi compaiono comunque, ma senza suono né vibrazione.</string>
+    <string name="settings_reminder_style_hint">L\'audio viene riprodotto al volume della sveglia, quindi sentirai i promemoria anche in modalità vibrazione. I promemoria silenziosi compaiono comunque, ma senza suono né vibrazione.</string>
+    <string name="settings_test_sound">Riproduci ora l\'audio del promemoria</string>
+    <string name="settings_action_listen">Riproduci</string>
+    <string name="settings_reminder_channel_blocked">L\'audio del promemoria è disattivato nelle impostazioni di sistema</string>
+    <string name="settings_reminder_channel_blocked_hint">Tocca per riattivare l\'audio, altrimenti i promemoria compariranno in silenzio.</string>
 </resources>

@@ -591,8 +591,14 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">用药提醒（静音）</string>
     <string name="notification_channel_reminder_silent_desc">按计划弹出提醒，不响铃也不震动</string>
+    <string name="notification_test_sound_title">提醒声音测试</string>
+    <string name="notification_test_sound_text">能听到这一声，说明提醒声音正常。</string>
     <string name="settings_section_reminder_style">提醒方式</string>
     <string name="settings_reminder_sound_on">有声</string>
     <string name="settings_reminder_sound_off">静音</string>
-    <string name="settings_reminder_style_hint">静音时仍会弹出提醒，只是不响铃、不震动。</string>
+    <string name="settings_reminder_style_hint">有声提醒走闹铃音量，手机调成振动也听得到；静音时仍会弹出提醒，只是不响铃、不震动。</string>
+    <string name="settings_test_sound">立即试听提醒声音</string>
+    <string name="settings_action_listen">试听</string>
+    <string name="settings_reminder_channel_blocked">提醒声音被系统关掉了</string>
+    <string name="settings_reminder_channel_blocked_hint">点这一行去系统设置里把声音打开，否则提醒只会静默弹出。</string>
 </resources>

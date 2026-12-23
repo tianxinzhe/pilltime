@@ -597,8 +597,14 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">Medikamentenerinnerungen (lautlos)</string>
     <string name="notification_channel_reminder_silent_desc">Erinnerungen für geplante Einnahmen ohne Ton und Vibration</string>
+    <string name="notification_test_sound_title">Test des Erinnerungstons</string>
+    <string name="notification_test_sound_text">Wenn du das hörst, funktioniert der Erinnerungs-Ton.</string>
     <string name="settings_section_reminder_style">Erinnerungsart</string>
     <string name="settings_reminder_sound_on">Mit Ton</string>
     <string name="settings_reminder_sound_off">Lautlos</string>
-    <string name="settings_reminder_style_hint">Lautlose Erinnerungen erscheinen weiterhin, klingeln aber nicht und vibrieren nicht.</string>
+    <string name="settings_reminder_style_hint">Der Ton läuft über die Wecker-Lautstärke, damit du Erinnerungen auch im Vibrationsmodus hörst. Lautlose Erinnerungen erscheinen weiterhin, klingeln aber nicht und vibrieren nicht.</string>
+    <string name="settings_test_sound">Erinnerungston jetzt abspielen</string>
+    <string name="settings_action_listen">Abspielen</string>
+    <string name="settings_reminder_channel_blocked">Der Erinnerungs-Ton ist in den Systemeinstellungen ausgeschaltet</string>
+    <string name="settings_reminder_channel_blocked_hint">Tippe hier, um den Ton wieder einzuschalten, sonst erscheinen Erinnerungen stumm.</string>
 </resources>

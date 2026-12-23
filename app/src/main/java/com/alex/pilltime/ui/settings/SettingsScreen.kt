@@ -74,6 +74,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.BuildConfig
 import com.alex.pilltime.R
+import com.alex.pilltime.alarm.NotificationHelper
+import com.alex.pilltime.alarm.ReminderChannelState
 import com.alex.pilltime.ui.common.SectionCard
 import com.alex.pilltime.ui.profile.ActiveProfileChip
 import com.alex.pilltime.ui.profile.LocalActiveProfileName
@@ -186,6 +188,7 @@ fun SettingsRoute(
         onQuietEndChange = viewModel::setQuietEnd,
         onPause = viewModel::setPaused,
         onTestReminder = viewModel::sendTestReminder,
+        onTestSound = viewModel::playSoundTest,
         onReminderSoundChange = viewModel::setReminderSound,
         onRequestNotificationPermission = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -208,6 +211,15 @@ fun SettingsRoute(
                 context,
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            )
+        },
+        // 直达有声渠道的系统设置页：渠道声音只能用户自己改，App 改不回来
+        onOpenReminderChannelSettings = {
+            openSettings(
+                context,
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, NotificationHelper.CHANNEL_REMINDER_SOUND)
             )
         },
         onOpenFullScreenSettings = {
@@ -253,10 +265,12 @@ fun SettingsScreen(
     onQuietEndChange: (LocalTime) -> Unit,
     onPause: (PauseOption) -> Unit,
     onTestReminder: () -> Unit,
+    onTestSound: () -> Unit,
     onReminderSoundChange: (Boolean) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onOpenReminderChannelSettings: () -> Unit,
     onOpenFullScreenSettings: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
@@ -391,6 +405,26 @@ fun SettingsScreen(
                         soundOn = settings.reminderSound,
                         onChange = onReminderSoundChange
                     )
+                    // 选了有声却被系统掐掉声音时，必须给一条能点的出路，
+                    // 否则用户只会觉得「提醒坏了」而不知道去哪儿开
+                    if (settings.reminderSound &&
+                        state.permissions.reminderChannel != ReminderChannelState.OK
+                    ) {
+                        RowDivider()
+                        PermissionRow(
+                            name = stringResource(R.string.settings_reminder_channel_blocked),
+                            state = PermissionState.OFF,
+                            hint = stringResource(R.string.settings_reminder_channel_blocked_hint),
+                            onClick = onOpenReminderChannelSettings
+                        )
+                    }
+                    RowDivider()
+                    // 不必等一分钟：当场发一条同渠道的通知，听得到就是好的
+                    TestReminderRow(
+                        text = stringResource(R.string.settings_test_sound),
+                        actionLabel = stringResource(R.string.settings_action_listen),
+                        onTestReminder = onTestSound
+                    )
                     CardParagraph(stringResource(R.string.settings_reminder_style_hint))
                 }
             }
@@ -443,7 +477,11 @@ fun SettingsScreen(
                     )
                     RowDivider()
                     // 检查完当场试一下，"检查 → 试一下"闭环
-                    TestReminderRow(onTestReminder = onTestReminder)
+                    TestReminderRow(
+                        text = stringResource(R.string.settings_test_reminder),
+                        actionLabel = stringResource(R.string.settings_action_test),
+                        onTestReminder = onTestReminder
+                    )
                 }
             }
         }
@@ -768,9 +806,13 @@ private fun ReminderChip(
     )
 }
 
-/** 权限卡底部的一行：安排 1 分钟后的测试提醒，权限检查完当场试一下（文字按钮，不描边）。 */
+/** 卡片底部的一行：左边说明、右边文字按钮，用来当场试一下（不描边）。 */
 @Composable
-private fun TestReminderRow(onTestReminder: () -> Unit) {
+private fun TestReminderRow(
+    text: String,
+    actionLabel: String,
+    onTestReminder: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -779,14 +821,14 @@ private fun TestReminderRow(onTestReminder: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(R.string.settings_test_reminder),
+            text = text,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(8.dp))
         TextButton(onClick = onTestReminder) {
             Text(
-                text = stringResource(R.string.settings_action_test),
+                text = actionLabel,
                 style = MaterialTheme.typography.labelLarge
             )
         }
@@ -1137,7 +1179,8 @@ private fun SettingsScreenPreview() {
             exactAlarm = PermissionState.OK,
             notifications = PermissionState.OFF,
             fullScreen = PermissionState.DENIED,
-            battery = PermissionState.RECOMMENDED
+            battery = PermissionState.RECOMMENDED,
+            reminderChannel = ReminderChannelState.MUTED
         ),
         pauseActive = false
     )
@@ -1153,10 +1196,12 @@ private fun SettingsScreenPreview() {
                 onQuietEndChange = {},
                 onPause = {},
                 onTestReminder = {},
+                onTestSound = {},
                 onReminderSoundChange = {},
                 onRequestNotificationPermission = {},
                 onOpenExactAlarmSettings = {},
                 onOpenNotificationSettings = {},
+                onOpenReminderChannelSettings = {},
                 onOpenFullScreenSettings = {},
                 onOpenAppSettings = {},
                 onOpenPrivacyPolicy = {},

@@ -628,8 +628,14 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">تذكيرات الأدوية (صامت)</string>
     <string name="notification_channel_reminder_silent_desc">تذكيرات الجرعات المجدولة دون صوت أو اهتزاز</string>
+    <string name="notification_test_sound_title">اختبار صوت التذكير</string>
+    <string name="notification_test_sound_text">إذا سمعت هذا الصوت، فصوت التذكير يعمل بشكل سليم.</string>
     <string name="settings_section_reminder_style">طريقة التذكير</string>
     <string name="settings_reminder_sound_on">مع صوت</string>
     <string name="settings_reminder_sound_off">صامت</string>
-    <string name="settings_reminder_style_hint">تظهر التذكيرات الصامتة كما هي، لكن دون رنين أو اهتزاز.</string>
+    <string name="settings_reminder_style_hint">يُشغَّل الصوت بمستوى صوت المنبّه، لذا ستسمع التذكيرات حتى في وضع الاهتزاز. تظهر التذكيرات الصامتة كما هي، لكن دون رنين أو اهتزاز.</string>
+    <string name="settings_test_sound">تشغيل صوت التذكير الآن</string>
+    <string name="settings_action_listen">تشغيل</string>
+    <string name="settings_reminder_channel_blocked">صوت التذكير مُطفأ في إعدادات النظام</string>
+    <string name="settings_reminder_channel_blocked_hint">اضغط هنا لإعادة تشغيل الصوت، وإلا فستظهر التذكيرات صامتة.</string>
 </resources>

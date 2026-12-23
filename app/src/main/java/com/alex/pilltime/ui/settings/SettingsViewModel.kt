@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.alarm.NotificationHelper
+import com.alex.pilltime.alarm.ReminderChannelState
 import com.alex.pilltime.backup.BackupRepository
 import com.alex.pilltime.backup.RestoreResult
 import com.alex.pilltime.data.entity.AppSettings
@@ -36,12 +37,14 @@ import kotlinx.coroutines.launch
 /** 权限自检状态：正常 / 未授权 / 已关闭 / 建议调整。 */
 enum class PermissionState { OK, DENIED, OFF, RECOMMENDED }
 
-/** 四类提醒相关权限的当前状态。 */
+/** 提醒相关权限与通知渠道的当前状态。 */
 data class PermissionUiState(
     val exactAlarm: PermissionState = PermissionState.OK,
     val notifications: PermissionState = PermissionState.OK,
     val fullScreen: PermissionState = PermissionState.OK,
-    val battery: PermissionState = PermissionState.OK
+    val battery: PermissionState = PermissionState.OK,
+    /** 有声提醒渠道的系统状态：被静音或关掉时设置页给出可点的提示行。 */
+    val reminderChannel: ReminderChannelState = ReminderChannelState.OK
 )
 
 /** 操作反馈：一次性提示，界面消费后调 clearNotice 复位。 */
@@ -218,6 +221,17 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
+    /** 立即试听提醒声音：走与真实提醒相同的渠道，不排闹钟也不写记录。 */
+    fun playSoundTest() {
+        viewModelScope.launch {
+            try {
+                NotificationHelper(context).showSoundTest()
+            } catch (_: Exception) {
+                // 发不出去（通知权限被关等）时不额外提示，权限行已经写明原因
+            }
+        }
+    }
+
     /** 生成备份文件交给界面分享；失败只给提示，不影响其它状态。 */
     fun createBackup() {
         if (busy) return
@@ -330,7 +344,9 @@ class SettingsViewModel : ViewModel() {
             PermissionState.OK
         } else {
             PermissionState.RECOMMENDED
-        }
+        },
+        // 渠道的声音与重要性只能由用户在系统设置里改，这里只负责读出来
+        reminderChannel = NotificationHelper(context).soundChannelState()
     )
 
     private fun isIgnoringBatteryOptimizations(): Boolean {
