@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
 import com.alex.pilltime.MainActivity
@@ -112,10 +111,8 @@ object WidgetUpdater {
     private class AndroidWidgetTextProvider(private val context: Context) : WidgetTextProvider {
 
         private val locale = context.resources.configuration.locales[0]
-        private val timeFormatter = DateTimeFormatter.ofPattern(
-            if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
-            locale
-        )
+        // 全 App 统一 24 小时制，不跟系统 12/24 切换跑
+    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", locale)
 
         override fun remaining(count: Int): String =
             context.getString(R.string.widget_remaining, count)

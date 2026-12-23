@@ -1,13 +1,11 @@
 package com.alex.pilltime.ui.settings
 
-import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -74,9 +72,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.BuildConfig
 import com.alex.pilltime.R
-import com.alex.pilltime.alarm.NotificationHelper
-import com.alex.pilltime.alarm.ReminderChannelState
 import com.alex.pilltime.ui.common.SectionCard
+import com.alex.pilltime.ui.common.TimeWheelPickerDialog
 import com.alex.pilltime.ui.profile.ActiveProfileChip
 import com.alex.pilltime.ui.profile.LocalActiveProfileName
 import com.alex.pilltime.ui.theme.PillTimeTheme
@@ -188,7 +185,6 @@ fun SettingsRoute(
         onQuietEndChange = viewModel::setQuietEnd,
         onPause = viewModel::setPaused,
         onTestReminder = viewModel::sendTestReminder,
-        onTestSound = viewModel::playSoundTest,
         onReminderSoundChange = viewModel::setReminderSound,
         onRequestNotificationPermission = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -211,15 +207,6 @@ fun SettingsRoute(
                 context,
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            )
-        },
-        // 直达有声渠道的系统设置页：渠道声音只能用户自己改，App 改不回来
-        onOpenReminderChannelSettings = {
-            openSettings(
-                context,
-                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    .putExtra(Settings.EXTRA_CHANNEL_ID, NotificationHelper.CHANNEL_REMINDER_SOUND)
             )
         },
         onOpenFullScreenSettings = {
@@ -265,12 +252,10 @@ fun SettingsScreen(
     onQuietEndChange: (LocalTime) -> Unit,
     onPause: (PauseOption) -> Unit,
     onTestReminder: () -> Unit,
-    onTestSound: () -> Unit,
     onReminderSoundChange: (Boolean) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
-    onOpenReminderChannelSettings: () -> Unit,
     onOpenFullScreenSettings: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
@@ -405,26 +390,7 @@ fun SettingsScreen(
                         soundOn = settings.reminderSound,
                         onChange = onReminderSoundChange
                     )
-                    // 选了有声却被系统掐掉声音时，必须给一条能点的出路，
-                    // 否则用户只会觉得「提醒坏了」而不知道去哪儿开
-                    if (settings.reminderSound &&
-                        state.permissions.reminderChannel != ReminderChannelState.OK
-                    ) {
-                        RowDivider()
-                        PermissionRow(
-                            name = stringResource(R.string.settings_reminder_channel_blocked),
-                            state = PermissionState.OFF,
-                            hint = stringResource(R.string.settings_reminder_channel_blocked_hint),
-                            onClick = onOpenReminderChannelSettings
-                        )
-                    }
                     RowDivider()
-                    // 不必等一分钟：当场发一条同渠道的通知，听得到就是好的
-                    TestReminderRow(
-                        text = stringResource(R.string.settings_test_sound),
-                        actionLabel = stringResource(R.string.settings_action_listen),
-                        onTestReminder = onTestSound
-                    )
                     CardParagraph(stringResource(R.string.settings_reminder_style_hint))
                 }
             }
@@ -1046,6 +1012,7 @@ private fun PauseBanner(text: String) {
     }
 }
 
+/** 选饭点与静默时段：与计划编辑页同一套滚轮式选择器。 */
 @Composable
 private fun TimePickerLauncher(
     target: TimeTarget?,
@@ -1054,33 +1021,27 @@ private fun TimePickerLauncher(
     onDismiss: () -> Unit,
     onPicked: (TimeTarget, LocalTime) -> Unit
 ) {
-    val context = LocalContext.current
-    LaunchedEffect(target) {
-        val current = target ?: return@LaunchedEffect
-        val initial = when (current) {
-            is TimeTarget.Meal -> when (current.slot) {
-                MealSlot.BREAKFAST -> profileSettings.breakfast
-                MealSlot.LUNCH -> profileSettings.lunch
-                MealSlot.DINNER -> profileSettings.dinner
-                MealSlot.BEDTIME -> profileSettings.bedtime
-            }
-
-            TimeTarget.QuietStart -> settings.quietStart
-            TimeTarget.QuietEnd -> settings.quietEnd
+    val current = target ?: return
+    val initial = when (current) {
+        is TimeTarget.Meal -> when (current.slot) {
+            MealSlot.BREAKFAST -> profileSettings.breakfast
+            MealSlot.LUNCH -> profileSettings.lunch
+            MealSlot.DINNER -> profileSettings.dinner
+            MealSlot.BEDTIME -> profileSettings.bedtime
         }
-        TimePickerDialog(
-            context,
-            { _, hour, minute ->
-                onPicked(current, LocalTime.of(hour, minute))
-                onDismiss()
-            },
-            initial.hour,
-            initial.minute,
-            DateFormat.is24HourFormat(context)
-        ).apply {
-            setOnDismissListener { onDismiss() }
-        }.show()
+
+        TimeTarget.QuietStart -> settings.quietStart
+        TimeTarget.QuietEnd -> settings.quietEnd
     }
+    TimeWheelPickerDialog(
+        title = stringResource(R.string.schedule_pick_time),
+        initial = initial,
+        onConfirm = { time ->
+            onPicked(current, time)
+            onDismiss()
+        },
+        onDismiss = onDismiss
+    )
 }
 
 @Composable
@@ -1132,8 +1093,8 @@ private fun MinutesDialog(
 
 private fun formatTime(context: Context, time: LocalTime): String {
     val locale = context.resources.configuration.locales[0]
-    val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
-    return time.format(DateTimeFormatter.ofPattern(pattern, locale))
+    // 全 App 统一 24 小时制，不跟系统 12/24 切换跑
+    return time.format(DateTimeFormatter.ofPattern("HH:mm", locale))
 }
 
 private fun packageUri(context: Context): Uri = Uri.parse("package:${context.packageName}")
@@ -1179,8 +1140,7 @@ private fun SettingsScreenPreview() {
             exactAlarm = PermissionState.OK,
             notifications = PermissionState.OFF,
             fullScreen = PermissionState.DENIED,
-            battery = PermissionState.RECOMMENDED,
-            reminderChannel = ReminderChannelState.MUTED
+            battery = PermissionState.RECOMMENDED
         ),
         pauseActive = false
     )
@@ -1196,12 +1156,10 @@ private fun SettingsScreenPreview() {
                 onQuietEndChange = {},
                 onPause = {},
                 onTestReminder = {},
-                onTestSound = {},
                 onReminderSoundChange = {},
                 onRequestNotificationPermission = {},
                 onOpenExactAlarmSettings = {},
                 onOpenNotificationSettings = {},
-                onOpenReminderChannelSettings = {},
                 onOpenFullScreenSettings = {},
                 onOpenAppSettings = {},
                 onOpenPrivacyPolicy = {},

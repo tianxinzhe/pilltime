@@ -1,7 +1,6 @@
 package com.alex.pilltime.ui.medicine
 
 import android.content.Context
-import android.text.format.DateFormat
 import com.alex.pilltime.R
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
@@ -28,10 +27,7 @@ class MedicineTextFormatter(private val context: Context) {
 
     // 本类常被 ViewModel 长期持有，语言切换时不会重建，所以 formatter 必须现取
     private val timeFormatter: DateTimeFormatter
-        get() = DateTimeFormatter.ofPattern(
-            if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
-            context.appLocale()
-        )
+        get() = DateTimeFormatter.ofPattern("HH:mm", context.appLocale())
 
     private val dateFormatter: DateTimeFormatter
         get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)

@@ -596,14 +596,10 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">Pengingat obat (senyap)</string>
     <string name="notification_channel_reminder_silent_desc">Pengingat dosis terjadwal tanpa suara dan getaran</string>
-    <string name="notification_test_sound_title">Tes suara pengingat</string>
-    <string name="notification_test_sound_text">Jika kamu mendengar ini, suara pengingat berfungsi normal.</string>
     <string name="settings_section_reminder_style">Gaya pengingat</string>
     <string name="settings_reminder_sound_on">Dengan suara</string>
     <string name="settings_reminder_sound_off">Senyap</string>
     <string name="settings_reminder_style_hint">Suara diputar pada volume alarm, jadi pengingat tetap terdengar meski ponsel dalam mode getar. Pengingat senyap tetap muncul, hanya tanpa suara dan getaran.</string>
-    <string name="settings_test_sound">Putar suara pengingat sekarang</string>
-    <string name="settings_action_listen">Putar</string>
     <string name="settings_reminder_channel_blocked">Suara pengingat dimatikan di pengaturan sistem</string>
     <string name="settings_reminder_channel_blocked_hint">Ketuk untuk menyalakan kembali suaranya, jika tidak pengingat hanya muncul tanpa suara.</string>
 </resources>

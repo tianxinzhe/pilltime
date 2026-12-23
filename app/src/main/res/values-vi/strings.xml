@@ -596,14 +596,10 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">Nhắc uống thuốc (im lặng)</string>
     <string name="notification_channel_reminder_silent_desc">Nhắc các liều đã lên lịch mà không có âm thanh hay rung</string>
-    <string name="notification_test_sound_title">Kiểm tra âm thanh nhắc</string>
-    <string name="notification_test_sound_text">Nếu bạn nghe thấy tiếng này thì âm thanh nhắc đang hoạt động bình thường.</string>
     <string name="settings_section_reminder_style">Kiểu nhắc</string>
     <string name="settings_reminder_sound_on">Có âm thanh</string>
     <string name="settings_reminder_sound_off">Im lặng</string>
     <string name="settings_reminder_style_hint">Âm thanh phát theo âm lượng báo thức nên bạn vẫn nghe thấy lời nhắc khi điện thoại ở chế độ rung. Chế độ im lặng vẫn hiện nhắc, chỉ không có âm thanh và rung.</string>
-    <string name="settings_test_sound">Phát âm thanh nhắc ngay</string>
-    <string name="settings_action_listen">Phát</string>
     <string name="settings_reminder_channel_blocked">Âm thanh nhắc đã bị tắt trong cài đặt hệ thống</string>
     <string name="settings_reminder_channel_blocked_hint">Nhấn vào đây để bật lại âm thanh, nếu không lời nhắc sẽ hiện lên trong im lặng.</string>
 </resources>

@@ -2,7 +2,6 @@ package com.alex.pilltime.ui.history
 
 import android.content.Context
 import android.content.res.Configuration
-import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -77,8 +76,9 @@ class AndroidHistoryTextProvider(private val context: Context) : HistoryTextProv
     private val locale = context.resources.configuration.locales[0]
     private val dateFormatter: DateTimeFormatter =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+    // 全 App 统一 24 小时制，不跟系统 12/24 切换跑
     private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern(
-        if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
+        "HH:mm",
         locale
     )
 

@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 通知渠道的振动需要 VIBRATE，否则 enableVibration 形同虚设，提醒只弹不震。 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!--
         ML Kit 传递依赖会合并进 INTERNET / ACCESS_NETWORK_STATE，这里显式移除。

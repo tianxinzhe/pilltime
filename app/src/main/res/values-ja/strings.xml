@@ -589,14 +589,10 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">服薬リマインダー（消音）</string>
     <string name="notification_channel_reminder_silent_desc">音も振動もない、予定された服薬のリマインダー</string>
-    <string name="notification_test_sound_title">リマインダー音のテスト</string>
-    <string name="notification_test_sound_text">この音が聞こえれば、リマインダーの音は正常です。</string>
     <string name="settings_section_reminder_style">通知のしかた</string>
     <string name="settings_reminder_sound_on">音あり</string>
     <string name="settings_reminder_sound_off">消音</string>
     <string name="settings_reminder_style_hint">音はアラーム音量で再生されるので、マナーモードでも聞こえます。消音でも通知は表示されます。音と振動だけが止まります。</string>
-    <string name="settings_test_sound">今すぐリマインダー音を再生</string>
-    <string name="settings_action_listen">再生</string>
     <string name="settings_reminder_channel_blocked">システム設定でリマインダーの音がオフになっています</string>
     <string name="settings_reminder_channel_blocked_hint">タップして音をオンに戻してください。オフのままだと通知は音なしで表示されます。</string>
 </resources>

@@ -597,14 +597,10 @@
     <!-- 提醒方式与静音渠道 -->
     <string name="notification_channel_reminder_silent_name">Recordatorios de medicación (silencioso)</string>
     <string name="notification_channel_reminder_silent_desc">Recordatorios de dosis programadas sin sonido ni vibración</string>
-    <string name="notification_test_sound_title">Prueba del sonido de recordatorio</string>
-    <string name="notification_test_sound_text">Si oyes esto, el sonido del recordatorio funciona.</string>
     <string name="settings_section_reminder_style">Tipo de recordatorio</string>
     <string name="settings_reminder_sound_on">Con sonido</string>
     <string name="settings_reminder_sound_off">Silencio</string>
     <string name="settings_reminder_style_hint">El sonido se reproduce con el volumen de la alarma, así que oirás los recordatorios incluso en modo vibración. Los recordatorios silenciosos siguen apareciendo, solo que sin sonido ni vibración.</string>
-    <string name="settings_test_sound">Reproducir ahora el sonido del recordatorio</string>
-    <string name="settings_action_listen">Reproducir</string>
     <string name="settings_reminder_channel_blocked">El sonido del recordatorio está desactivado en los ajustes del sistema</string>
     <string name="settings_reminder_channel_blocked_hint">Toca para volver a activar el sonido; si no, los recordatorios aparecerán en silencio.</string>
 </resources>

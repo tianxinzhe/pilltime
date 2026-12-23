@@ -1,7 +1,6 @@
 package com.alex.pilltime.export
 
 import android.content.Context
-import android.text.format.DateFormat
 import com.alex.pilltime.R
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
@@ -22,8 +21,9 @@ class AndroidReportTextProvider(private val context: Context) :
 
     private val medicineTexts = MedicineTextFormatter(context)
 
+    // 全 App 统一 24 小时制，不跟系统 12/24 切换跑
     private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern(
-        if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
+        "HH:mm",
         context.resources.configuration.locales[0]
     )
 

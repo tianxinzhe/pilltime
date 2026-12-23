@@ -2,7 +2,6 @@ package com.alex.pilltime.ui.today
 
 import android.content.Context
 import android.graphics.BitmapFactory
-import android.text.format.DateFormat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -105,11 +104,9 @@ class AndroidTodayTextProvider(private val context: Context) : TodayTextProvider
             .withLocale(context.appLocale())
     private val weekdayFormatter: DateTimeFormatter
         get() = DateTimeFormatter.ofPattern("EEE", context.appLocale())
+    // 全 App 统一 24 小时制，不跟系统 12/24 切换跑
     private val timeFormatter: DateTimeFormatter
-        get() = DateTimeFormatter.ofPattern(
-            if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a",
-            context.appLocale()
-        )
+        get() = DateTimeFormatter.ofPattern("HH:mm", context.appLocale())
 
     override fun date(date: LocalDate): String = dateFormatter.format(date)
 

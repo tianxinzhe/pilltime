@@ -125,6 +125,38 @@ class TodayStateTest {
     }
 
     @Test
+    fun `同一时刻的记录组与正常组并成一个标题`() {
+        // 早上 8:00 三个药：两个还有计划，一个的计划已删只剩记录。
+        // 不能因为记录组自带 groupKey 就多出第二个「早晨 08:00」
+        val orphanLog = DoseLog(
+            id = 21,
+            scheduleId = 99,
+            medicineId = 3,
+            plannedAt = at(8, 0),
+            actedAt = at(8, 5),
+            status = DoseStatus.TAKEN,
+            delayMinutes = 5,
+            doseQtyX10 = 10
+        )
+
+        val state = build(
+            now = at(10, 0),
+            schedules = listOf(clockSchedule(1, 1, 8, 0), clockSchedule(2, 2, 8, 0)),
+            medicines = listOf(medicine(1, "维生素 D3"), medicine(2, "钙片"), medicine(3, "纷乐")),
+            logs = listOf(orphanLog)
+        )
+
+        assertEquals(1, state.groups.size)
+        assertEquals("08:00", state.groups[0].timeText)
+        assertEquals(TodayPeriod.MORNING, state.groups[0].period)
+        assertEquals(3, state.groups[0].slots.size)
+        assertEquals(
+            listOf("维生素 D3 (500 mg)", "钙片 (500 mg)", "纷乐 (500 mg)"),
+            state.groups[0].slots.map { it.medicineName }
+        )
+    }
+
+    @Test
     fun `有记录按记录状态展示 无记录按窗口判定`() {
         val schedules = listOf(
             clockSchedule(1, 1, 8, 0),

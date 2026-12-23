@@ -293,7 +293,7 @@ fun buildTodayUiState(
         .map { recordedGroup(it) }
         .toList()
 
-    val allGroups = (groups + recordedGroups).sortedBy { group -> group.slots.minOf { it.plannedAt } }
+    val allGroups = mergeSameTimeGroups(groups + recordedGroups)
     val allSlotUis = allGroups.flatMap { it.slots }
 
     return TodayUiState(
@@ -317,6 +317,26 @@ fun buildTodayUiState(
         hasAnyMedicine = medicines.isNotEmpty()
     )
 }
+
+/**
+ * 同一时刻只留一个标题：早上 8:00 要吃三种药时，三行都挂在同一个「早晨 08:00」下面，
+ * 而不是每个药各占一张卡。
+ *
+ * aggregateSlots 已经按间隔合并过定时 slot，这里再兜一道：记录补出来的组
+ *（groupKey 为 recorded@…，计划已被删或改了时间）自带独立 key，光靠间隔凑不到一起，
+ * 不合并就会出现两个一模一样的「早晨 08:00」。
+ */
+private fun mergeSameTimeGroups(groups: List<TodayGroupUi>): List<TodayGroupUi> =
+    groups.sortedBy { group -> group.slots.minOf { it.plannedAt } }
+        .fold(mutableListOf<TodayGroupUi>()) { merged, group ->
+            val last = merged.lastOrNull()
+            if (last != null && last.period == group.period && last.timeText == group.timeText) {
+                merged[merged.lastIndex] = last.copy(slots = last.slots + group.slots)
+            } else {
+                merged.add(group)
+            }
+            merged
+        }
 
 /** 库存为 0 提示补药；不足 1 天单独表达；无穷大表示按当前规则永远吃不完，不展示天数。 */
 private fun stockText(days: Double?, texts: TodayTextProvider): String? = when {

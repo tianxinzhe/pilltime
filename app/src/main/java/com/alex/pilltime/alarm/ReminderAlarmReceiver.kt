@@ -26,7 +26,11 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             try {
                 if (group != null) {
                     try {
-                        NotificationHelper(appContext).showReminder(group)
+                        val helper = NotificationHelper(appContext)
+                        helper.showReminder(group)
+                        // 声音与震动由 App 自己播（渠道不发声）；这里一直等它放完，
+                        // pendingResult 未结束，进程就不会被回收
+                        helper.playReminderAlertIfEnabled()
                     } catch (_: Exception) {
                         // 无通知权限等异常不应中断排程
                     }

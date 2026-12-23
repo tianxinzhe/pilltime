@@ -1,6 +1,5 @@
 package com.alex.pilltime.ui.medicine
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,9 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -63,15 +60,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.model.AnchorType
 import com.alex.pilltime.domain.model.MealType
 import com.alex.pilltime.ui.common.SectionCard
+import com.alex.pilltime.ui.common.TimeWheelPickerDialog
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.WeekFields
 import kotlin.math.abs
 
@@ -1108,8 +1105,7 @@ private fun weekdayLabelRes(day: Int): Int = when (day) {
     else -> R.string.weekday_sun
 }
 
-/** 时分选择：跟随系统 12/24 小时制，宽度自适应窄屏。 */
-@OptIn(ExperimentalMaterial3Api::class)
+/** 时分选择：滚轮式两列（与设置页的饭点选择同一个控件）。 */
 @Composable
 private fun MedicineTimePickerDialog(
     hour: Int,
@@ -1117,52 +1113,10 @@ private fun MedicineTimePickerDialog(
     onConfirm: (Int, Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
-    val is24Hour = remember { DateFormat.is24HourFormat(context) }
-    val timeState = rememberTimePickerState(
-        initialHour = hour,
-        initialMinute = minute,
-        is24Hour = is24Hour
+    TimeWheelPickerDialog(
+        title = stringResource(R.string.schedule_pick_time),
+        initial = LocalTime.of(hour, minute),
+        onConfirm = { time -> onConfirm(time.hour, time.minute) },
+        onDismiss = onDismiss
     )
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            tonalElevation = 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.schedule_pick_time),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(Modifier.height(12.dp))
-                TimePicker(state = timeState)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(text = stringResource(R.string.common_cancel))
-                    }
-                    TextButton(
-                        onClick = { onConfirm(timeState.hour, timeState.minute) },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(text = stringResource(R.string.common_ok))
-                    }
-                }
-            }
-        }
-    }
 }
