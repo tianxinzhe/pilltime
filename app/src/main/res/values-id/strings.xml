@@ -167,6 +167,8 @@
     <string name="medicine_stock_qty">Sisa %1$s</string>
     <string name="medicine_list_more_rules">Plus %1$d aturan lagi</string>
     <string name="medicine_no_rule">Belum ada rencana</string>
+    <string name="medicine_no_rule_action">Buat rencana</string>
+    <string name="medicine_rules_edit_action">Edit rencana</string>
     <string name="medicine_stock_days">Tersisa sekitar %1$d hari</string>
     <string name="stock_days_less_than_one">Kurang dari 1 hari</string>
     <string name="medicine_stock_low">Stok menipis, silakan isi ulang</string>
@@ -287,7 +289,6 @@
     <string name="schedule_time_add">Tambah waktu</string>
     <string name="schedule_time_remove">Hapus waktu ini</string>
     <string name="schedule_taper_multi_disabled">Rencana penurunan dosis hanya untuk satu waktu minum.</string>
-    <string name="schedule_edit_single_row_hint">Hanya entri ini yang bisa diubah; tambahkan waktu lain lewat rencana baru.</string>
     <plurals name="schedule_times_per_day">
         <item quantity="other">%d kali sehari</item>
     </plurals>
@@ -301,6 +302,10 @@
     <string name="schedule_delete_action">Hapus rencana</string>
     <string name="schedule_delete_title">Hapus rencana?</string>
     <string name="schedule_delete_message">Catatan dosis untuk rencana ini juga akan dihapus.</string>
+    <string name="schedule_rules_conflict_hint">Rencana yang ada untuk obat ini menggunakan aturan yang berbeda. Menyimpan akan menerapkan aturan di atas ke semuanya.</string>
+    <string name="schedule_delete_all_action">Hapus semua rencana</string>
+    <string name="schedule_delete_all_title">Hapus semua rencana untuk obat ini?</string>
+    <string name="schedule_delete_all_message">Semua pengingat untuk obat ini akan dibatalkan. Riwayat dosis tetap disimpan.</string>
     <string name="rule_prn">Sesuai kebutuhan · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

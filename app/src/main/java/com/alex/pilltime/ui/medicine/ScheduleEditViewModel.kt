@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alex.pilltime.R
 import com.alex.pilltime.ServiceLocator
+import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
 import com.alex.pilltime.domain.MealTimes
 import com.alex.pilltime.domain.displayName
@@ -32,11 +33,14 @@ data class ScheduleEditUiState(
     val errors: Set<ScheduleFormError> = emptySet(),
     val previewText: String = "",
     /** 当前档案的饭点：餐次行后面要把“早饭 08:00”这种实际时刻回显出来。 */
-    val meals: MealTimes = MealTimes.DEFAULT
+    val meals: MealTimes = MealTimes.DEFAULT,
+    /** 现有计划规则不一致：保存后会统一成当前表单，界面要提醒用户。 */
+    val rulesConflict: Boolean = false
 )
 
 /**
- * 计划编辑：锚点、节奏、剂量与提醒有效时段。
+ * 计划编辑：按药编辑，一张表单承载该药全部计划。
+ * 锚点、节奏、剂量与提醒有效时段对所有行共享；保存时整体替换该药旧计划。
  * 表单每次变化都重算"规则预览"，保存前统一校验；不静默取整剂量。
  */
 class ScheduleEditViewModel : ViewModel() {
@@ -55,44 +59,54 @@ class ScheduleEditViewModel : ViewModel() {
     val close: SharedFlow<Unit> = _close.asSharedFlow()
 
     private var loadedMedicineId: Long = -1L
-    private var loadedScheduleId: Long = -1L
 
-    fun load(medicineId: Long, scheduleId: Long, defaultStartDate: LocalDate? = null) {
-        if (loadedMedicineId == medicineId && loadedScheduleId == scheduleId) return
+    /** 加载时的旧计划：保存时按槽位复用 id，未变动槽位的历史关联不断。 */
+    private var existingSchedules: List<Schedule> = emptyList()
+
+    fun load(medicineId: Long, defaultStartDate: LocalDate? = null) {
+        if (loadedMedicineId == medicineId) return
         loadedMedicineId = medicineId
-        loadedScheduleId = scheduleId
 
         viewModelScope.launch {
             val medicine = medicineRepository.get(medicineId)
             // 新建计划的提醒窗口默认值取当前档案的设置
             val settings = settingsRepository.get()
             val profileSettings = settingsRepository.getProfileSettings(settings.activeProfileId)
-            val existing = if (scheduleId != 0L) scheduleRepository.getById(scheduleId) else null
-            val existingSteps = if (scheduleId != 0L) {
-                scheduleRepository.getTaperSteps(scheduleId)
-            } else {
-                emptyList()
-            }
-            val form = existing?.let { scheduleToDraft(it) } ?: ScheduleForm(
+            val existing = scheduleRepository.getByMedicine(medicineId)
+            existingSchedules = existing
+            val merged = existing.takeIf { it.isNotEmpty() }?.let { schedulesToDraft(it) }
+            val form = merged?.form ?: ScheduleForm(
                 startDate = defaultStartDate ?: LocalDate.now(),
                 earlyText = profileSettings.defaultEarlyMinutes.toString(),
                 lateText = profileSettings.defaultLateMinutes.toString()
             )
+            // 递减挂在单条计划上：合并后仍是单行且原计划开了递减才回显；
+            // 多行时递减没有归属，保存会丢弃，所以并入冲突提示
+            val canonical = existing.minByOrNull { it.id }
+            val taperActive = canonical != null && canonical.taperEnabled &&
+                form.slotCount == 1 && !form.isPrn
+            val existingSteps = if (taperActive) {
+                scheduleRepository.getTaperSteps(canonical.id)
+            } else {
+                emptyList()
+            }
             _uiState.value = ScheduleEditUiState(
                 loading = false,
                 medicineName = medicine?.displayName().orEmpty(),
                 doseUnit = medicine?.doseUnit.orEmpty(),
                 splittable = medicine?.splittable ?: true,
-                isNew = existing == null,
+                isNew = existing.isEmpty(),
                 form = form,
-                taperEnabled = existing?.taperEnabled ?: false,
+                taperEnabled = taperActive,
                 taperSteps = existingSteps.map { step ->
                     TaperStepDraft(
                         startDate = step.startDate,
                         doseText = formatDoseQty(step.doseQtyX10, Locale.US)
                     )
                 },
-                meals = settingsRepository.activeMealTimes()
+                meals = settingsRepository.activeMealTimes(),
+                rulesConflict = (merged?.rulesConflict ?: false) ||
+                    (canonical?.taperEnabled == true && existing.size > 1)
             )
             refreshPreview()
         }
@@ -172,7 +186,7 @@ class ScheduleEditViewModel : ViewModel() {
             form = state.form,
             medicineId = loadedMedicineId,
             splittable = state.splittable,
-            scheduleId = if (state.isNew) 0L else loadedScheduleId,
+            scheduleId = 0L,
             taperEnabled = taperActive
         )
         if (result.schedules.isEmpty() || taperResult.errors.isNotEmpty()) {
@@ -180,7 +194,9 @@ class ScheduleEditViewModel : ViewModel() {
             return
         }
         viewModelScope.launch {
-            val ids = scheduleRepository.saveAll(result.schedules)
+            // 按药整体替换：槽位没变的行复用旧 id，服药历史关联不断；其余旧行删除
+            val schedules = reuseScheduleIds(result.schedules, existingSchedules)
+            val ids = scheduleRepository.replaceForMedicine(loadedMedicineId, schedules)
             val singleId = ids.singleOrNull()
             if (taperActive && singleId != null) {
                 scheduleRepository.saveTaperSteps(
@@ -257,10 +273,11 @@ class ScheduleEditViewModel : ViewModel() {
         }
     }
 
+    /** 删除该药的全部计划；服药记录有快照兜底，历史不丢。 */
     fun delete() {
-        if (loadedScheduleId == 0L) return
+        if (existingSchedules.isEmpty()) return
         viewModelScope.launch {
-            scheduleRepository.delete(loadedScheduleId)
+            scheduleRepository.deleteForMedicine(loadedMedicineId)
             alarmScheduler.rescheduleAll()
             _close.emit(Unit)
         }

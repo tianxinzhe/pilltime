@@ -43,6 +43,26 @@ class ScheduleRepository(private val db: AppDatabase) {
         scheduleDao.deleteById(id)
     }
 
+    /** 某药的全部计划，按创建顺序；按药编辑时用来合并回显。 */
+    suspend fun getByMedicine(medicineId: Long): List<Schedule> =
+        scheduleDao.getByMedicine(medicineId)
+
+    /**
+     * 按药整体替换计划：旧行全删、新行写入，同一事务避免只成功一半。
+     * 递减步骤随旧计划级联删除，需要保留时由调用方在之后重新写入。
+     * 新行若带了旧 id（槽位未变），服药记录的历史关联不会断。
+     */
+    suspend fun replaceForMedicine(medicineId: Long, schedules: List<Schedule>): List<Long> =
+        db.withTransaction {
+            scheduleDao.deleteByMedicine(medicineId)
+            schedules.map { scheduleDao.upsert(it) }
+        }
+
+    /** 删除某药的全部计划；服药记录有快照兜底，历史不丢。 */
+    suspend fun deleteForMedicine(medicineId: Long) {
+        scheduleDao.deleteByMedicine(medicineId)
+    }
+
     suspend fun setEnabled(id: Long, enabled: Boolean) {
         val schedule = scheduleDao.getById(id) ?: return
         scheduleDao.upsert(schedule.copy(enabled = enabled))

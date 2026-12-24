@@ -166,6 +166,8 @@
     <string name="medicine_stock_qty">%1$s शेष</string>
     <string name="medicine_list_more_rules">और %1$d नियम</string>
     <string name="medicine_no_rule">अभी कोई योजना नहीं</string>
+    <string name="medicine_no_rule_action">योजना बनाएँ</string>
+    <string name="medicine_rules_edit_action">योजनाएँ बदलें</string>
     <string name="medicine_stock_days">लगभग %1$d दिन शेष</string>
     <string name="stock_days_less_than_one">1 दिन से कम</string>
     <string name="medicine_stock_low">स्टॉक कम है, कृपया भरें</string>
@@ -286,7 +288,6 @@
     <string name="schedule_time_add">समय जोड़ें</string>
     <string name="schedule_time_remove">यह समय हटाएँ</string>
     <string name="schedule_taper_multi_disabled">घटती खुराक योजना केवल एक ही समय के साथ उपलब्ध है।</string>
-    <string name="schedule_edit_single_row_hint">केवल यह प्रविष्टि बदली जा सकती है; अन्य समय नई योजना से जोड़ें।</string>
     <plurals name="schedule_times_per_day">
         <item quantity="one">दिन में %d बार</item>
         <item quantity="other">दिन में %d बार</item>
@@ -301,6 +302,10 @@
     <string name="schedule_delete_action">योजना हटाएँ</string>
     <string name="schedule_delete_title">योजना हटाएँ?</string>
     <string name="schedule_delete_message">इस योजना के खुराक रिकॉर्ड भी हट जाएंगे।</string>
+    <string name="schedule_rules_conflict_hint">इस दवा की मौजूदा योजनाएँ अलग-अलग नियम उपयोग करती हैं। सहेजने पर ऊपर दिए गए नियम सभी योजनाओं पर लागू होंगे।</string>
+    <string name="schedule_delete_all_action">सभी योजनाएँ हटाएँ</string>
+    <string name="schedule_delete_all_title">इस दवा की सभी योजनाएँ हटाएँ?</string>
+    <string name="schedule_delete_all_message">इस दवा के सभी रिमाइंडर रद्द हो जाएंगे। खुराक इतिहास बना रहेगा।</string>
     <string name="rule_prn">आवश्यकतानुसार · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

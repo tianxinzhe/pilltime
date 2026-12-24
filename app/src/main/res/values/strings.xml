@@ -171,6 +171,8 @@
     <string name="medicine_stock_qty">%1$s left</string>
     <string name="medicine_list_more_rules">Plus %1$d more rules</string>
     <string name="medicine_no_rule">No plan yet</string>
+    <string name="medicine_no_rule_action">Create a plan</string>
+    <string name="medicine_rules_edit_action">Edit plans</string>
     <string name="medicine_stock_days">About %1$d days left</string>
     <string name="stock_days_less_than_one">Less than 1 day left</string>
     <string name="medicine_stock_low">Low stock, please restock</string>
@@ -291,7 +293,6 @@
     <string name="schedule_time_add">Add time</string>
     <string name="schedule_time_remove">Remove this time</string>
     <string name="schedule_taper_multi_disabled">A taper plan is only available for a single dose time.</string>
-    <string name="schedule_edit_single_row_hint">Only this entry can be edited — add more from a new plan.</string>
     <plurals name="schedule_times_per_day">
         <item quantity="one">%d time a day</item>
         <item quantity="other">%d times a day</item>
@@ -306,6 +307,10 @@
     <string name="schedule_delete_action">Delete plan</string>
     <string name="schedule_delete_title">Delete plan?</string>
     <string name="schedule_delete_message">The plan\'s dose records will also be deleted.</string>
+    <string name="schedule_rules_conflict_hint">This medicine\'s existing plans use different rules. Saving will apply the rules above to all of them.</string>
+    <string name="schedule_delete_all_action">Delete all plans</string>
+    <string name="schedule_delete_all_title">Delete all plans for this medicine?</string>
+    <string name="schedule_delete_all_message">All reminders for this medicine will be cancelled. Dose history is kept.</string>
     <string name="rule_prn">As needed · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

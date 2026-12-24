@@ -194,6 +194,8 @@
     <string name="medicine_stock_qty">يتبقى %1$s</string>
     <string name="medicine_list_more_rules">بالإضافة إلى %1$d خطة أخرى</string>
     <string name="medicine_no_rule">لا توجد خطة بعد</string>
+    <string name="medicine_no_rule_action">إنشاء خطة</string>
+    <string name="medicine_rules_edit_action">تعديل الخطط</string>
     <string name="medicine_stock_days">يتبقى نحو %1$d يومًا</string>
     <string name="stock_days_less_than_one">أقل من يوم واحد</string>
     <string name="medicine_stock_low">المخزون منخفض، يرجى إعادة التزويد</string>
@@ -314,7 +316,6 @@
     <string name="schedule_time_add">إضافة وقت</string>
     <string name="schedule_time_remove">حذف هذا الوقت</string>
     <string name="schedule_taper_multi_disabled">لا يمكن استخدام خطة التدرج مع أكثر من وقت جرعة واحد.</string>
-    <string name="schedule_edit_single_row_hint">يمكن تعديل هذا السطر فقط؛ أضف أوقاتًا أخرى من خطة جديدة.</string>
     <plurals name="schedule_times_per_day">
         <item quantity="zero">لا مرات يوميًا</item>
         <item quantity="one">مرة واحدة يوميًا</item>
@@ -333,6 +334,10 @@
     <string name="schedule_delete_action">حذف الخطة</string>
     <string name="schedule_delete_title">حذف الخطة؟</string>
     <string name="schedule_delete_message">ستُحذف أيضًا سجلات جرعات هذه الخطة.</string>
+    <string name="schedule_rules_conflict_hint">تستخدم خطط هذا الدواء الحالية قواعد مختلفة. سيؤدي الحفظ إلى تطبيق القواعد أعلاه على جميعها.</string>
+    <string name="schedule_delete_all_action">حذف جميع الخطط</string>
+    <string name="schedule_delete_all_title">هل تريد حذف جميع خطط هذا الدواء؟</string>
+    <string name="schedule_delete_all_message">سيتم إلغاء جميع تذكيرات هذا الدواء. سيتم الاحتفاظ بسجل الجرعات.</string>
     <string name="rule_prn">عند الحاجة · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

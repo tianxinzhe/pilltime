@@ -160,6 +160,8 @@
     <string name="medicine_stock_qty">剩餘 %1$s</string>
     <string name="medicine_list_more_rules">另有 %1$d 條規則</string>
     <string name="medicine_no_rule">尚無用藥計畫</string>
+    <string name="medicine_no_rule_action">去制定計畫</string>
+    <string name="medicine_rules_edit_action">修改計畫</string>
     <string name="medicine_stock_days">約剩 %1$d 天</string>
     <string name="stock_days_less_than_one">不足 1 天</string>
     <string name="medicine_stock_low">庫存不足，請儘速補藥</string>
@@ -280,7 +282,6 @@
     <string name="schedule_time_add">新增時間</string>
     <string name="schedule_time_remove">刪除這個時間</string>
     <string name="schedule_taper_multi_disabled">有多個服藥時間時不能使用遞減方案。</string>
-    <string name="schedule_edit_single_row_hint">已有計畫只能改這一條；要加其它時間，請在新增計畫裡新增。</string>
     <plurals name="schedule_times_per_day">
         <item quantity="other">每天 %d 次</item>
     </plurals>
@@ -294,6 +295,10 @@
     <string name="schedule_delete_action">刪除計畫</string>
     <string name="schedule_delete_title">刪除計畫？</string>
     <string name="schedule_delete_message">刪除後該計畫的服藥紀錄也會一併刪除。</string>
+    <string name="schedule_rules_conflict_hint">該藥現有計畫的規則不一致，儲存後所有計畫將統一為目前表單的規則。</string>
+    <string name="schedule_delete_all_action">刪除全部計畫</string>
+    <string name="schedule_delete_all_title">刪除該藥的全部計畫？</string>
+    <string name="schedule_delete_all_message">該藥的提醒將全部取消，服藥紀錄會保留。</string>
     <string name="rule_prn">需要時使用 · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

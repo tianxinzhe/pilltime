@@ -365,4 +365,144 @@ class ScheduleDraftMapperTest {
         assertEquals(schedule.mealType, roundTrip.mealType)
         assertEquals(schedule.offsetMin, roundTrip.offsetMin)
     }
+
+    // ---- 按药合并回显（schedulesToDraft）与旧 id 复用（reuseScheduleIds） ----
+
+    /** 造一条已落库的计划：id 非 0，其余字段取默认。 */
+    private fun stored(
+        id: Long,
+        anchorType: AnchorType = AnchorType.CLOCK,
+        mealType: MealType? = null,
+        offsetMin: Int = 0,
+        clockHour: Int? = 8,
+        clockMinute: Int? = 0,
+        doseQtyX10: Int = 10,
+        everyNDays: Int = 1,
+        weekdaysMask: Int? = null,
+        isPrn: Boolean = false
+    ) = com.alex.pilltime.data.entity.Schedule(
+        id = id,
+        medicineId = 1L,
+        anchorType = anchorType,
+        clockHour = if (anchorType == AnchorType.CLOCK) clockHour else null,
+        clockMinute = if (anchorType == AnchorType.CLOCK) clockMinute else null,
+        mealType = if (anchorType == AnchorType.MEAL) mealType ?: MealType.BREAKFAST else null,
+        offsetMin = offsetMin,
+        doseQtyX10 = doseQtyX10,
+        startDate = startDate,
+        everyNDays = everyNDays,
+        weekdaysMask = weekdaysMask,
+        isPrn = isPrn
+    )
+
+    @Test
+    fun `单条计划合并回显与单条回填一致且无冲突`() {
+        val schedule = stored(id = 5L, anchorType = AnchorType.MEAL, mealType = MealType.DINNER, offsetMin = -45)
+        val merged = schedulesToDraft(listOf(schedule))
+        assertFalse(merged.rulesConflict)
+        assertEquals(scheduleToDraft(schedule), merged.form)
+    }
+
+    @Test
+    fun `同规则多时刻合并成多行且无冲突`() {
+        val merged = schedulesToDraft(
+            listOf(stored(id = 2L, clockHour = 20, clockMinute = 30), stored(id = 1L, clockHour = 8))
+        )
+        assertFalse(merged.rulesConflict)
+        // 时刻行按时间排序，不按创建顺序
+        assertEquals(listOf(TimePlanDraft(8, 0), TimePlanDraft(20, 30)), merged.form.timePlans)
+        assertEquals(2, merged.form.slotCount)
+    }
+
+    @Test
+    fun `同规则多餐次合并勾选各自偏移`() {
+        val merged = schedulesToDraft(
+            listOf(
+                stored(id = 1L, anchorType = AnchorType.MEAL, mealType = MealType.BREAKFAST, offsetMin = -30),
+                stored(id = 2L, anchorType = AnchorType.MEAL, mealType = MealType.DINNER, offsetMin = 15)
+            )
+        )
+        assertFalse(merged.rulesConflict)
+        assertEquals(AnchorType.MEAL, merged.form.anchorType)
+        assertEquals(
+            listOf(MealType.BREAKFAST to "-30", MealType.DINNER to "15"),
+            merged.form.enabledMealPlans.map { it.meal to it.offsetMinText }
+        )
+    }
+
+    @Test
+    fun `规则不一致时标记冲突 共享字段取最早一条`() {
+        val merged = schedulesToDraft(
+            listOf(
+                stored(id = 1L, clockHour = 8, doseQtyX10 = 10),
+                stored(id = 2L, clockHour = 20, doseQtyX10 = 20, weekdaysMask = 0b1010101)
+            )
+        )
+        assertTrue(merged.rulesConflict)
+        assertEquals("1", merged.form.doseText)
+        assertEquals(RecurrenceKind.DAILY, merged.form.recurrence)
+        // 两行时刻都保留，保存时统一成表单规则
+        assertEquals(2, merged.form.timePlans.size)
+    }
+
+    @Test
+    fun `同一餐次或同一时刻出现多行时标记冲突`() {
+        val sameMeal = schedulesToDraft(
+            listOf(
+                stored(id = 1L, anchorType = AnchorType.MEAL, mealType = MealType.BREAKFAST),
+                stored(id = 2L, anchorType = AnchorType.MEAL, mealType = MealType.BREAKFAST, offsetMin = 30)
+            )
+        )
+        assertTrue(sameMeal.rulesConflict)
+
+        val sameClock = schedulesToDraft(
+            listOf(stored(id = 1L, clockHour = 8), stored(id = 2L, clockHour = 8))
+        )
+        assertTrue(sameClock.rulesConflict)
+        // 相同时刻去重后只剩一行
+        assertEquals(1, sameClock.form.timePlans.size)
+    }
+
+    @Test
+    fun `餐次与时刻混存时标记冲突 两类行都保留`() {
+        val merged = schedulesToDraft(
+            listOf(
+                stored(id = 1L, anchorType = AnchorType.MEAL, mealType = MealType.BREAKFAST),
+                stored(id = 2L, anchorType = AnchorType.CLOCK, clockHour = 21)
+            )
+        )
+        assertTrue(merged.rulesConflict)
+        assertEquals(AnchorType.MEAL, merged.form.anchorType)
+        assertEquals(1, merged.form.enabledMealPlans.size)
+        assertEquals(listOf(TimePlanDraft(21, 0)), merged.form.timePlans)
+    }
+
+    @Test
+    fun `旧 id 按槽位复用 餐次看餐次时刻看时分`() {
+        val old = listOf(
+            stored(id = 11L, anchorType = AnchorType.MEAL, mealType = MealType.BREAKFAST, offsetMin = -30),
+            stored(id = 12L, clockHour = 20, clockMinute = 30),
+            stored(id = 13L, clockHour = 8)
+        )
+        val new = listOf(
+            // 早餐偏移改了但槽位未变 → 复用 11
+            stored(id = 0L, anchorType = AnchorType.MEAL, mealType = MealType.BREAKFAST, offsetMin = 0),
+            // 8 点行不变 → 复用 13；20:30 行删掉；新增 21 点 → id 保持 0
+            stored(id = 0L, clockHour = 8),
+            stored(id = 0L, clockHour = 21)
+        )
+        val reused = reuseScheduleIds(new, old)
+        assertEquals(listOf(11L, 13L, 0L), reused.map { it.id })
+        // 除 id 外其余字段不动
+        assertEquals(new.map { it.copy(id = 0L) }, reused.map { it.copy(id = 0L) })
+    }
+
+    @Test
+    fun `同一旧 id 不会被复用两次 PRN 只匹配 PRN`() {
+        val old = listOf(stored(id = 11L, clockHour = 8), stored(id = 12L, clockHour = 8, isPrn = true))
+        val new = listOf(stored(id = 0L, clockHour = 8), stored(id = 0L, clockHour = 8), stored(id = 0L, clockHour = 8, isPrn = true))
+        val reused = reuseScheduleIds(new, old)
+        // 第一条普通 8 点拿 11，第二条无旧 id 可用保持 0，PRN 拿 12
+        assertEquals(listOf(11L, 0L, 12L), reused.map { it.id })
+    }
 }

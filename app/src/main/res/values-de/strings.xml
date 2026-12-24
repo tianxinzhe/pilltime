@@ -167,6 +167,8 @@
     <string name="medicine_stock_qty">%1$s übrig</string>
     <string name="medicine_list_more_rules">Plus %1$d weitere Regeln</string>
     <string name="medicine_no_rule">Noch kein Plan</string>
+    <string name="medicine_no_rule_action">Plan erstellen</string>
+    <string name="medicine_rules_edit_action">Pläne bearbeiten</string>
     <string name="medicine_stock_days">Noch etwa %1$d Tage</string>
     <string name="stock_days_less_than_one">Weniger als 1 Tag</string>
     <string name="medicine_stock_low">Wenig Vorrat, bitte nachfüllen</string>
@@ -287,7 +289,6 @@
     <string name="schedule_time_add">Zeit hinzufügen</string>
     <string name="schedule_time_remove">Diese Zeit entfernen</string>
     <string name="schedule_taper_multi_disabled">Ein Reduktionsplan ist nur für eine einzelne Einnahmezeit möglich.</string>
-    <string name="schedule_edit_single_row_hint">Bestehende Pläne lassen sich nur einzeln ändern – weitere Zeiten über einen neuen Plan.</string>
     <plurals name="schedule_times_per_day">
         <item quantity="one">%d Mal täglich</item>
         <item quantity="other">%d Mal täglich</item>
@@ -302,6 +303,10 @@
     <string name="schedule_delete_action">Plan löschen</string>
     <string name="schedule_delete_title">Plan löschen?</string>
     <string name="schedule_delete_message">Die Dosierungsaufzeichnungen des Plans werden ebenfalls gelöscht.</string>
+    <string name="schedule_rules_conflict_hint">Die bestehenden Pläne dieses Medikaments verwenden unterschiedliche Regeln. Beim Speichern werden die obigen Regeln auf alle Pläne angewendet.</string>
+    <string name="schedule_delete_all_action">Alle Pläne löschen</string>
+    <string name="schedule_delete_all_title">Alle Pläne für dieses Medikament löschen?</string>
+    <string name="schedule_delete_all_message">Alle Erinnerungen für dieses Medikament werden abgebrochen. Die Dosierungsaufzeichnungen bleiben erhalten.</string>
     <string name="rule_prn">Bei Bedarf · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

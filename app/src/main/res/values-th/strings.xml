@@ -167,6 +167,8 @@
     <string name="medicine_stock_qty">เหลือ %1$s</string>
     <string name="medicine_list_more_rules">เพิ่มอีก %1$d กฎ</string>
     <string name="medicine_no_rule">ยังไม่มีแผน</string>
+    <string name="medicine_no_rule_action">สร้างแผน</string>
+    <string name="medicine_rules_edit_action">แก้ไขแผน</string>
     <string name="medicine_stock_days">เหลือประมาณ %1$d วัน</string>
     <string name="stock_days_less_than_one">น้อยกว่า 1 วัน</string>
     <string name="medicine_stock_low">ยาใกล้หมด กรุณาเติมยา</string>
@@ -287,7 +289,6 @@
     <string name="schedule_time_add">เพิ่มเวลา</string>
     <string name="schedule_time_remove">ลบเวลานี้</string>
     <string name="schedule_taper_multi_disabled">ใช้แผนลดขนาดยาได้เมื่อมีเวลาใช้ยาครั้งเดียวเท่านั้น</string>
-    <string name="schedule_edit_single_row_hint">แก้ไขได้ทีละรายการเท่านั้น เพิ่มเวลาใหม่ได้จากแผนใหม่</string>
     <plurals name="schedule_times_per_day">
         <item quantity="other">วันละ %d ครั้ง</item>
     </plurals>
@@ -301,6 +302,10 @@
     <string name="schedule_delete_action">ลบแผน</string>
     <string name="schedule_delete_title">ลบแผนหรือไม่</string>
     <string name="schedule_delete_message">บันทึกมื้อของแผนนี้จะถูกลบด้วย</string>
+    <string name="schedule_rules_conflict_hint">แผนที่มีอยู่ของยานี้ใช้กฎไม่เหมือนกัน การบันทึกจะใช้กฎด้านบนกับทุกแผน</string>
+    <string name="schedule_delete_all_action">ลบแผนทั้งหมด</string>
+    <string name="schedule_delete_all_title">ลบแผนทั้งหมดของยานี้หรือไม่</string>
+    <string name="schedule_delete_all_message">การแจ้งเตือนทั้งหมดของยานี้จะถูกยกเลิก ประวัติการกินยาจะยังคงอยู่</string>
     <string name="rule_prn">ใช้เมื่อจำเป็น · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

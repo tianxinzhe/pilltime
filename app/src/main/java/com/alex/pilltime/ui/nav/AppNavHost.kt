@@ -33,12 +33,11 @@ object AppRoutes {
     const val SETTINGS_LANGUAGE = "settings/language"
     const val MEDICINE_EDIT = "medicine_edit/{medicineId}"
     const val STOCK = "stock/{medicineId}"
-    const val SCHEDULE_EDIT = "schedule_edit/{medicineId}/{scheduleId}?startDate={startDate}"
+    const val SCHEDULE_EDIT = "schedule_edit/{medicineId}?startDate={startDate}"
     const val EXPORT = "export/{content}"
     const val PROFILES = "profiles"
 
     const val ARG_MEDICINE_ID = "medicineId"
-    const val ARG_SCHEDULE_ID = "scheduleId"
     const val ARG_START_DATE = "startDate"
     const val ARG_EXPORT_CONTENT = "content"
 
@@ -46,8 +45,9 @@ object AppRoutes {
 
     fun stock(medicineId: Long): String = "stock/$medicineId"
 
-    fun scheduleEdit(medicineId: Long, scheduleId: Long, startDate: LocalDate? = null): String =
-        "schedule_edit/$medicineId/$scheduleId" +
+    /** 计划编辑按药为单位：一种药一张表单，新建与编辑同一个入口。 */
+    fun scheduleEdit(medicineId: Long, startDate: LocalDate? = null): String =
+        "schedule_edit/$medicineId" +
             (startDate?.let { "?startDate=${it.toEpochDay()}" } ?: "")
 
     /** 导出内容由入口决定：records（服药记录）、stock（库存清单）或 plans（用药计划清单）。 */
@@ -106,17 +106,21 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                 onOpenStock = { medicineId ->
                     navController.navigate(AppRoutes.stock(medicineId))
                 },
+                // 药品卡「还没有用药计划」一行直达制定计划页
+                onAddRule = { medicineId ->
+                    navController.navigate(AppRoutes.scheduleEdit(medicineId))
+                },
                 onExportStock = { navController.navigate(AppRoutes.export("stock")) },
                 onNavigateToProfiles = { navController.navigate(AppRoutes.PROFILES) }
             )
         }
         composable(AppRoutes.SCHEDULES) {
             ScheduleListRoute(
-                onEditSchedule = { medicineId, scheduleId ->
-                    navController.navigate(AppRoutes.scheduleEdit(medicineId, scheduleId))
+                onEditSchedule = { medicineId ->
+                    navController.navigate(AppRoutes.scheduleEdit(medicineId))
                 },
                 onAddPlan = { medicineId, startDate ->
-                    navController.navigate(AppRoutes.scheduleEdit(medicineId, 0L, startDate))
+                    navController.navigate(AppRoutes.scheduleEdit(medicineId, startDate))
                 },
                 onNavigateToMedicines = {
                     navController.navigate(AppRoutes.MEDICINES) {
@@ -183,7 +187,6 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             route = AppRoutes.SCHEDULE_EDIT,
             arguments = listOf(
                 navArgument(AppRoutes.ARG_MEDICINE_ID) { type = NavType.LongType },
-                navArgument(AppRoutes.ARG_SCHEDULE_ID) { type = NavType.LongType },
                 navArgument(AppRoutes.ARG_START_DATE) {
                     type = NavType.LongType
                     defaultValue = 0L
@@ -191,11 +194,9 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             )
         ) { entry ->
             val medicineId = entry.arguments?.getLong(AppRoutes.ARG_MEDICINE_ID) ?: 0L
-            val scheduleId = entry.arguments?.getLong(AppRoutes.ARG_SCHEDULE_ID) ?: 0L
             val startEpochDay = entry.arguments?.getLong(AppRoutes.ARG_START_DATE) ?: 0L
             ScheduleEditRoute(
                 medicineId = medicineId,
-                scheduleId = scheduleId,
                 defaultStartDate = if (startEpochDay > 0L) {
                     LocalDate.ofEpochDay(startEpochDay)
                 } else {

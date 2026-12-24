@@ -72,19 +72,18 @@ import java.time.LocalTime
 import java.time.temporal.WeekFields
 import kotlin.math.abs
 
-/** 计划编辑入口。新建计划可带默认开始日期（来自计划页日历）。 */
+/** 计划编辑入口：按药编辑，一张表单承载该药全部计划。新建可带默认开始日期（来自计划页日历）。 */
 @Composable
 fun ScheduleEditRoute(
     medicineId: Long,
-    scheduleId: Long,
     onBack: () -> Unit,
     defaultStartDate: LocalDate? = null,
     viewModel: ScheduleEditViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(medicineId, scheduleId, defaultStartDate) {
-        viewModel.load(medicineId, scheduleId, defaultStartDate)
+    LaunchedEffect(medicineId, defaultStartDate) {
+        viewModel.load(medicineId, defaultStartDate)
     }
     LaunchedEffect(viewModel) { viewModel.close.collect { onBack() } }
 
@@ -165,6 +164,23 @@ fun ScheduleEditScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+            }
+
+            // 现有计划规则不一致时必须说清楚：保存会把所有行统一成当前表单，
+            // 否则用户不知道另一条规则的差异会被抹掉
+            if (state.rulesConflict && !state.isNew) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.schedule_rules_conflict_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                    )
+                }
             }
 
             // 每次服多少是核心字段，紧跟药名，不要让用户滑过时机与重复才找到
@@ -280,7 +296,7 @@ fun ScheduleEditScreen(
                                 )
                             }
                             // 只剩一行时不给删除按钮，避免保存出 0 条计划
-                            if (state.isNew && form.timePlans.size > 1) {
+                            if (form.timePlans.size > 1) {
                                 IconButton(onClick = { viewModel.removeTimePlan(index) }) {
                                     Icon(
                                         imageVector = Icons.Filled.Close,
@@ -292,21 +308,19 @@ fun ScheduleEditScreen(
                             }
                         }
                     }
-                    if (state.isNew) {
-                        OutlinedButton(
-                            onClick = viewModel::addTimePlan,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                        ) {
-                            Text(text = stringResource(R.string.schedule_time_add))
-                        }
+                    // 按药编辑：编辑态也能增删时刻行，保存时整体替换该药计划
+                    OutlinedButton(
+                        onClick = viewModel::addTimePlan,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.schedule_time_add))
                     }
                 } else {
                     MealPlanRows(
                         form = form,
                         errors = state.errors,
-                        isNew = state.isNew,
                         meals = state.meals,
                         formatter = formatter,
                         viewModel = viewModel
@@ -540,7 +554,7 @@ fun ScheduleEditScreen(
                         .heightIn(min = 56.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.schedule_delete_action),
+                        text = stringResource(R.string.schedule_delete_all_action),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center
@@ -606,8 +620,8 @@ fun ScheduleEditScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(text = stringResource(R.string.schedule_delete_title)) },
-            text = { Text(text = stringResource(R.string.schedule_delete_message)) },
+            title = { Text(text = stringResource(R.string.schedule_delete_all_title)) },
+            text = { Text(text = stringResource(R.string.schedule_delete_all_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -810,7 +824,6 @@ private fun MealChipRow(
     meal: MealType,
     enabled: Boolean,
     offsetMinText: String,
-    canToggle: Boolean,
     meals: MealTimes,
     formatter: MedicineTextFormatter,
     expanded: Boolean,
@@ -825,13 +838,12 @@ private fun MealChipRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(enabled = canToggle, onClick = onToggle),
+            .clickable(onClick = onToggle),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(
             checked = enabled,
-            onCheckedChange = null,
-            enabled = canToggle
+            onCheckedChange = null
         )
         // 餐次名与时刻一起占左侧：长语言（德语等）下只压缩这两者，右侧按钮不会被顶出屏外
         Row(
@@ -929,12 +941,11 @@ private fun MealChipRow(
     }
 }
 
-/** 餐次行式多选：左餐次、右餐前/随餐/餐后，可同时勾选多个餐次。 */
+/** 餐次行式多选：左餐次、右餐前/随餐/餐后，可同时勾选多个餐次；编辑态同样可增删。 */
 @Composable
 private fun MealPlanRows(
     form: ScheduleForm,
     errors: Set<ScheduleFormError>,
-    isNew: Boolean,
     meals: MealTimes,
     formatter: MedicineTextFormatter,
     viewModel: ScheduleEditViewModel
@@ -953,7 +964,6 @@ private fun MealPlanRows(
             meal = row.meal,
             enabled = row.enabled,
             offsetMinText = row.offsetMinText,
-            canToggle = isNew || row.enabled,
             meals = meals,
             formatter = formatter,
             expanded = customOffsetMeal == row.meal ||
@@ -963,13 +973,6 @@ private fun MealPlanRows(
                 customOffsetMeal = if (customOffsetMeal == row.meal) null else row.meal
             },
             onOffsetChange = { text -> viewModel.setMealOffset(row.meal, text) }
-        )
-    }
-    if (!isNew) {
-        Text(
-            text = stringResource(R.string.schedule_edit_single_row_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

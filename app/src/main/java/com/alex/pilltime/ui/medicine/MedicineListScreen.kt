@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +82,7 @@ fun MedicineListRoute(
     onAdd: () -> Unit,
     onOpenMedicine: (Long) -> Unit,
     onOpenStock: (Long) -> Unit,
+    onAddRule: (Long) -> Unit,
     onExportStock: () -> Unit,
     onNavigateToProfiles: () -> Unit,
     viewModel: MedicineListViewModel = viewModel(),
@@ -91,6 +93,7 @@ fun MedicineListRoute(
         onAdd = onAdd,
         onOpenMedicine = onOpenMedicine,
         onOpenStock = onOpenStock,
+        onAddRule = onAddRule,
         onDelete = viewModel::delete,
         onExportStock = onExportStock,
         onQueryChange = viewModel::setQuery,
@@ -105,6 +108,7 @@ fun MedicineListScreen(
     onAdd: () -> Unit,
     onOpenMedicine: (Long) -> Unit,
     onOpenStock: (Long) -> Unit,
+    onAddRule: (Long) -> Unit,
     onDelete: (Long) -> Unit,
     onExportStock: () -> Unit,
     onQueryChange: (String) -> Unit,
@@ -180,7 +184,8 @@ fun MedicineListScreen(
                             row = row,
                             onClick = { onOpenMedicine(row.id) },
                             onLongClick = { pendingDelete = row },
-                            onOpenStock = { onOpenStock(row.id) }
+                            onOpenStock = { onOpenStock(row.id) },
+                            onAddRule = { onAddRule(row.id) }
                         )
                     }
                 }
@@ -411,7 +416,8 @@ private fun MedicineRow(
     row: MedicineRowUi,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    onOpenStock: () -> Unit
+    onOpenStock: () -> Unit,
+    onAddRule: () -> Unit
 ) {
     val status = stockStatus(row)
     SectionCard(
@@ -465,7 +471,7 @@ private fun MedicineRow(
         Spacer(Modifier.height(12.dp))
         CardDivider()
         Spacer(Modifier.height(8.dp))
-        MedicineRuleDetails(row = row)
+        MedicineRuleDetails(row = row, onAddRule = onAddRule)
     }
 }
 
@@ -606,36 +612,86 @@ private fun StockChip(status: StockStatus, row: MedicineRowUi) {
 
 /**
  * 用药计划：全部启用的计划逐条列出（图标只在首行，其余行缩进对齐），
- * 每条下面可跟一行递减说明；没有计划时给一句灰字提示。
+ * 每条下面可跟一行递减说明；没有计划时给一句灰字提示，并可直接点击进入制定计划页。
+ * 有计划时整块同样可点，直达按药编辑页修改计划，首行右侧给「修改计划」入口。
  */
 @Composable
-private fun MedicineRuleDetails(row: MedicineRowUi) {
+private fun MedicineRuleDetails(row: MedicineRowUi, onAddRule: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     if (row.rules.isEmpty()) {
-        RuleRow(
-            showIcon = true,
-            text = stringResource(R.string.medicine_no_rule),
-            color = scheme.onSurfaceVariant,
-            tint = scheme.onSurfaceVariant
-        )
+        // 没有计划时整行可点：直接进制定计划页，不必先开药品编辑再绕过去
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onAddRule)
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_tab_medicine),
+                contentDescription = null,
+                tint = scheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.medicine_no_rule),
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = stringResource(R.string.medicine_no_rule_action),
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.primary
+            )
+        }
         return
     }
 
-    for ((index, rule) in row.rules.withIndex()) {
-        RuleRow(
-            showIcon = index == 0,
-            text = rule.ruleText,
-            color = scheme.onSurface,
-            tint = scheme.primary,
-            modifier = if (index == 0) Modifier else Modifier.padding(top = 6.dp)
-        )
-        rule.taperText?.let { taper ->
-            Text(
-                text = taper,
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 28.dp, top = 2.dp)
-            )
+    // 有计划时整块可点：直达按药编辑页改计划；首行右侧给「修改计划」入口
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onAddRule)
+            .padding(vertical = 4.dp)
+    ) {
+        for ((index, rule) in row.rules.withIndex()) {
+            if (index == 0) {
+                Row(verticalAlignment = Alignment.Top) {
+                    RuleRow(
+                        showIcon = true,
+                        text = rule.ruleText,
+                        color = scheme.onSurface,
+                        tint = scheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.medicine_rules_edit_action),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.primary
+                    )
+                }
+            } else {
+                RuleRow(
+                    showIcon = false,
+                    text = rule.ruleText,
+                    color = scheme.onSurface,
+                    tint = scheme.primary,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+            rule.taperText?.let { taper ->
+                Text(
+                    text = taper,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 28.dp, top = 2.dp)
+                )
+            }
         }
     }
 }
@@ -771,6 +827,7 @@ private fun MedicineListScreenPreview() {
                 onAdd = {},
                 onOpenMedicine = {},
                 onOpenStock = {},
+                onAddRule = {},
                 onDelete = {},
                 onExportStock = {},
                 onQueryChange = {},

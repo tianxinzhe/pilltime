@@ -90,7 +90,7 @@ import java.util.Locale
 /** 计划 tab 入口。 */
 @Composable
 fun ScheduleListRoute(
-    onEditSchedule: (Long, Long) -> Unit,
+    onEditSchedule: (Long) -> Unit,
     onAddPlan: (Long, LocalDate) -> Unit,
     onNavigateToMedicines: () -> Unit,
     onNavigateToProfiles: () -> Unit,
@@ -117,7 +117,7 @@ fun ScheduleListRoute(
 fun ScheduleListScreen(
     state: ScheduleListUiState,
     onToggle: (Long, Boolean) -> Unit,
-    onEdit: (Long, Long) -> Unit,
+    onEdit: (Long) -> Unit,
     onDelete: (Long) -> Unit,
     onDateSelect: (LocalDate) -> Unit,
     onMonthChange: (YearMonth) -> Unit,
@@ -605,7 +605,7 @@ private fun DropdownField(
 private fun ScheduleGroupCard(
     group: ScheduleGroupUi,
     onToggle: (Long, Boolean) -> Unit,
-    onEdit: (Long, Long) -> Unit,
+    onEdit: (Long) -> Unit,
     onDelete: (ScheduleRowUi) -> Unit
 ) {
     SectionCard(contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
@@ -649,12 +649,12 @@ private fun ScheduleGroupCard(
     }
 }
 
-/** 计划行：左侧规则整句 + 剂量/递减说明，右侧 Switch + 编辑 + 删除（各 48dp）。 */
+/** 计划行：左侧规则整句 + 剂量/递减说明，右侧 Switch + 编辑 + 删除（各 48dp）。编辑按药进入统一表单。 */
 @Composable
 private fun ScheduleRow(
     row: ScheduleRowUi,
     onToggle: (Long, Boolean) -> Unit,
-    onEdit: (Long, Long) -> Unit,
+    onEdit: (Long) -> Unit,
     onDelete: (ScheduleRowUi) -> Unit
 ) {
     val editDescription = stringResource(R.string.medicine_rule_edit)
@@ -692,7 +692,7 @@ private fun ScheduleRow(
             checked = row.enabled,
             onCheckedChange = { onToggle(row.scheduleId, it) }
         )
-        IconButton(onClick = { onEdit(row.medicineId, row.scheduleId) }) {
+        IconButton(onClick = { onEdit(row.medicineId) }) {
             Icon(
                 imageVector = Icons.Filled.Edit,
                 contentDescription = editDescription,
@@ -764,7 +764,7 @@ private fun ScheduleListScreenPreview() {
             ScheduleListScreen(
                 state = state,
                 onToggle = { _, _ -> },
-                onEdit = { _, _ -> },
+                onEdit = {},
                 onDelete = {},
                 onDateSelect = {},
                 onMonthChange = {},

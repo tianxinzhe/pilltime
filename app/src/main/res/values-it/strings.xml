@@ -167,6 +167,8 @@
     <string name="medicine_stock_qty">%1$s rimanenti</string>
     <string name="medicine_list_more_rules">Altre %1$d regole</string>
     <string name="medicine_no_rule">Nessun piano ancora</string>
+    <string name="medicine_no_rule_action">Crea piano</string>
+    <string name="medicine_rules_edit_action">Modifica piani</string>
     <string name="medicine_stock_days">Circa %1$d giorni rimanenti</string>
     <string name="stock_days_less_than_one">Meno di 1 giorno</string>
     <string name="medicine_stock_low">Scorte in esaurimento, rifornisci</string>
@@ -287,7 +289,6 @@
     <string name="schedule_time_add">Aggiungi orario</string>
     <string name="schedule_time_remove">Rimuovi questo orario</string>
     <string name="schedule_taper_multi_disabled">La riduzione è disponibile solo con un unico orario di assunzione.</string>
-    <string name="schedule_edit_single_row_hint">È possibile modificare solo questa voce; aggiungine altre con un nuovo piano.</string>
     <plurals name="schedule_times_per_day">
         <item quantity="one">%d volta al giorno</item>
         <item quantity="other">%d volte al giorno</item>
@@ -302,6 +303,10 @@
     <string name="schedule_delete_action">Elimina piano</string>
     <string name="schedule_delete_title">Eliminare il piano?</string>
     <string name="schedule_delete_message">Verranno eliminate anche le registrazioni delle dosi del piano.</string>
+    <string name="schedule_rules_conflict_hint">I piani esistenti di questo medicinale usano regole diverse. Salvando, le regole sopra verranno applicate a tutti.</string>
+    <string name="schedule_delete_all_action">Elimina tutti i piani</string>
+    <string name="schedule_delete_all_title">Eliminare tutti i piani di questo medicinale?</string>
+    <string name="schedule_delete_all_message">Tutti i promemoria per questo medicinale verranno annullati. Lo storico delle dosi viene conservato.</string>
     <string name="rule_prn">Al bisogno · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->

@@ -394,6 +394,89 @@ fun scheduleToDraft(schedule: Schedule): ScheduleForm {
     )
 }
 
+/** 按药合并回显结果：[form] 为统一表单；[rulesConflict] 表示现有计划规则不一致，保存会统一成表单规则。 */
+data class MergedScheduleDraft(
+    val form: ScheduleForm,
+    val rulesConflict: Boolean
+)
+
+/** 同一药所有行共享的字段；任一项不同即视为规则冲突。 */
+private fun Schedule.sharedRuleKey(): List<Any?> = listOf(
+    anchorType, isPrn, prnMaxPerDay, doseQtyX10, startDate, endDate,
+    everyNDays, weekdaysMask, monthlyDay, earlyMinutes, lateMinutes, enabled, taperEnabled
+)
+
+/**
+ * 把一种药的全部计划合并成一张统一表单（按药编辑）。
+ *
+ * 共享字段以最早创建的一条为准；餐次/时刻行从全部计划收集。
+ * 规则不一致、或同一餐次/同一时刻出现多行时 [MergedScheduleDraft.rulesConflict] 为 true，
+ * 界面要提示「保存后将统一为当前表单」。
+ */
+fun schedulesToDraft(schedules: List<Schedule>): MergedScheduleDraft {
+    require(schedules.isNotEmpty()) { "schedulesToDraft requires at least one schedule" }
+    val sorted = schedules.sortedBy { it.id }
+    val base = scheduleToDraft(sorted.first())
+
+    val mealPlans = defaultMealRows().map { row ->
+        val match = sorted.firstOrNull {
+            it.anchorType == AnchorType.MEAL && it.mealType == row.meal
+        }
+        if (match != null) {
+            row.copy(enabled = true, offsetMinText = match.offsetMin.toString())
+        } else {
+            row.copy(enabled = false)
+        }
+    }
+    val timePlans = sorted
+        .filter { it.anchorType == AnchorType.CLOCK }
+        .map { TimePlanDraft(it.clockHour ?: 8, it.clockMinute ?: 0) }
+        .distinctBy { it.clockHour to it.clockMinute }
+        .sortedBy { it.clockHour * 60 + it.clockMinute }
+        .ifEmpty { base.timePlans }
+
+    val conflict = sorted.map { it.sharedRuleKey() }.distinct().size > 1 ||
+        sorted.filter { it.anchorType == AnchorType.MEAL }
+            .groupingBy { it.mealType }.eachCount().any { it.value > 1 } ||
+        sorted.filter { it.anchorType == AnchorType.CLOCK }
+            .groupingBy { (it.clockHour ?: 8) to (it.clockMinute ?: 0) }
+            .eachCount().any { it.value > 1 }
+
+    return MergedScheduleDraft(
+        form = base.copy(mealPlans = mealPlans, timePlans = timePlans),
+        rulesConflict = conflict
+    )
+}
+
+/**
+ * 整体替换前按「同一槽位」复用旧计划 id：餐次行按餐次匹配、时刻行按时分匹配、PRN 匹配 PRN。
+ * 这样未变动槽位的服药记录 scheduleId 仍指向同一条计划，历史关联不断。
+ * 每个旧 id 最多用一次；匹配不上的新行保持 id=0 走自增。
+ */
+fun reuseScheduleIds(new: List<Schedule>, old: List<Schedule>): List<Schedule> {
+    val remaining = old.toMutableList()
+    return new.map { schedule ->
+        val match = remaining.firstOrNull { candidate ->
+            candidate.isPrn == schedule.isPrn && when {
+                schedule.isPrn -> true
+                schedule.anchorType == AnchorType.CLOCK ->
+                    candidate.anchorType == AnchorType.CLOCK &&
+                        candidate.clockHour == schedule.clockHour &&
+                        candidate.clockMinute == schedule.clockMinute
+                else ->
+                    candidate.anchorType == AnchorType.MEAL &&
+                        candidate.mealType == schedule.mealType
+            }
+        }
+        if (match == null) {
+            schedule
+        } else {
+            remaining.remove(match)
+            schedule.copy(id = match.id)
+        }
+    }
+}
+
 /**
  * 规则预览用：对非法输入按默认值兜底，只求能立刻拼出一句话，不做持久化。
  */

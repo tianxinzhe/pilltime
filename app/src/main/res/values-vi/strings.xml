@@ -167,6 +167,8 @@
     <string name="medicine_stock_qty">Còn %1$s</string>
     <string name="medicine_list_more_rules">Thêm %1$d quy tắc</string>
     <string name="medicine_no_rule">Chưa có kế hoạch</string>
+    <string name="medicine_no_rule_action">Tạo kế hoạch</string>
+    <string name="medicine_rules_edit_action">Sửa kế hoạch</string>
     <string name="medicine_stock_days">Còn khoảng %1$d ngày</string>
     <string name="stock_days_less_than_one">Dưới 1 ngày</string>
     <string name="medicine_stock_low">Sắp hết thuốc, vui lòng nhập thêm</string>
@@ -287,7 +289,6 @@
     <string name="schedule_time_add">Thêm thời điểm</string>
     <string name="schedule_time_remove">Xóa thời điểm này</string>
     <string name="schedule_taper_multi_disabled">Chỉ dùng được phác đồ giảm liều khi có một thời điểm uống.</string>
-    <string name="schedule_edit_single_row_hint">Chỉ sửa được mục này; thêm thời điểm khác bằng kế hoạch mới.</string>
     <plurals name="schedule_times_per_day">
         <item quantity="other">%d lần mỗi ngày</item>
     </plurals>
@@ -301,6 +302,10 @@
     <string name="schedule_delete_action">Xóa kế hoạch</string>
     <string name="schedule_delete_title">Xóa kế hoạch?</string>
     <string name="schedule_delete_message">Bản ghi liều của kế hoạch này cũng sẽ bị xóa.</string>
+    <string name="schedule_rules_conflict_hint">Các kế hoạch hiện có của thuốc này dùng quy tắc khác nhau. Khi lưu, các quy tắc ở trên sẽ áp dụng cho tất cả.</string>
+    <string name="schedule_delete_all_action">Xóa tất cả kế hoạch</string>
+    <string name="schedule_delete_all_title">Xóa tất cả kế hoạch của thuốc này?</string>
+    <string name="schedule_delete_all_message">Tất cả lời nhắc của thuốc này sẽ bị hủy. Lịch sử dùng thuốc được giữ lại.</string>
     <string name="rule_prn">Khi cần · %1$s</string>
 
     <!-- 计划页：日历与增加计划 -->
