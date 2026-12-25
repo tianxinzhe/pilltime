@@ -249,21 +249,7 @@ class ExportViewModel : ViewModel() {
                             rangeText = result.data.generatedAt.toString(),
                             count = result.data.planCount,
                             profileName = result.data.profileName
-                        ).copy(
-                            planGroups = result.data.groups.map { group ->
-                                PreviewPlanGroupUi(
-                                    name = group.name,
-                                    doseText = group.doseText,
-                                    plans = group.plans.map { plan ->
-                                        PreviewPlanLineUi(
-                                            ruleText = plan.ruleText,
-                                            taperText = plan.taperText
-                                        )
-                                    }
-                                )
-                            },
-                            planHiddenCount = result.data.disabledPlanCount
-                        )
+                        ).copy(planHiddenCount = result.data.disabledPlanCount)
                     )
                 }
             }

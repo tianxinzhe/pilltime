@@ -42,6 +42,9 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        // AdMob(play-services-ads) 用更新版 Kotlin 元数据编译，项目 Kotlin 版本较低；
+        // 跳过元数据版本校验。我们只用其 Java API（AdView/AdSize 等），跳过校验安全。
+        freeCompilerArgs += "-Xskip-metadata-version-check"
     }
 
     buildFeatures {
@@ -93,6 +96,10 @@ dependencies {
     implementation(libs.mlkit.text.korean)
     implementation(libs.mlkit.text.devanagari)
     implementation(libs.mlkit.barcode.scanning)
+
+    // AdMob 广告（提醒页底部横幅）。需要 INTERNET 权限才会出广告；
+    // 当前清单仍移除网络权限，故为骨架状态，加回权限后才会填充。
+    implementation(libs.play.services.ads)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -46,7 +46,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.ui.common.CardDivider
+import com.alex.pilltime.ui.common.AppTopBar
 import com.alex.pilltime.ui.common.SectionCard
 import com.alex.pilltime.ui.profile.ActiveProfileChip
 import com.alex.pilltime.ui.profile.LocalActiveProfileName
@@ -231,72 +232,24 @@ private fun MedicineTopAppBar(
     onAdd: () -> Unit,
     onNavigateToProfiles: () -> Unit
 ) {
-    TopAppBar(
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_tab_medicine),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        },
-        actions = {
-            // 当前用药人保留在顶栏，点进去可切换档案。
-            ActiveProfileChip(
-                onClick = onNavigateToProfiles,
-                modifier = Modifier.padding(end = 4.dp)
-            )
-            AddMedicineButton(onClick = onAdd)
-        }
+    AppTopBar(
+        title = stringResource(R.string.tab_medicines),
+        onProfile = onNavigateToProfiles,
+        actionIcon = Icons.Filled.Add,
+        actionDescription = stringResource(R.string.medicine_list_add),
+        onAction = onAdd
     )
-}
-
-/** Stitch 设计中的实心绿色圆形“添加”按钮，触控区域为 48dp。 */
-@Composable
-private fun AddMedicineButton(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(48.dp),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        shadowElevation = 1.dp
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.medicine_list_add),
-                modifier = Modifier.size(28.dp)
-            )
-        }
-    }
 }
 
 @Composable
 private fun MedicineListHeader(count: Int) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.medicine_list_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.medicine_list_count, count),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    // 标题已在顶栏显示，这里只留计数，避免「药品」重复
+    Text(
+        text = stringResource(R.string.medicine_list_count, count),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 /** 搜索、排序与导出：直接作用于下方列表，默认按名称（与原有顺序一致）。 */

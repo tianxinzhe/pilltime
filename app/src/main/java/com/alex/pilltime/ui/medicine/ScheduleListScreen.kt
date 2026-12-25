@@ -44,7 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -62,6 +62,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -74,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.ui.common.CardDivider
+import com.alex.pilltime.ui.common.AppTopBar
 import com.alex.pilltime.ui.common.SectionCard
 import com.alex.pilltime.ui.common.SectionTitle
 import com.alex.pilltime.ui.profile.ActiveProfileChip
@@ -130,23 +132,12 @@ fun ScheduleListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.tab_schedules)) },
-                actions = {
-                    // 导出用药计划清单：放在标题区，不埋在列表底部
-                    TextButton(
-                        onClick = onExportPlans,
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(text = stringResource(R.string.export_entry_button))
-                    }
-                    // 当前用药人，点进去可切换档案
-                    ActiveProfileChip(
-                        onClick = onNavigateToProfiles,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                }
+            AppTopBar(
+                title = stringResource(R.string.tab_schedules),
+                onProfile = onNavigateToProfiles,
+                actionPainter = painterResource(R.drawable.ic_export),
+                actionDescription = stringResource(R.string.export_entry_button),
+                onAction = onExportPlans
             )
         }
     ) { innerPadding ->

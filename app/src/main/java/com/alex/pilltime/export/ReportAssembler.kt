@@ -24,12 +24,13 @@ data class ReportDay(
     val rows: List<ReportRow>
 )
 
-/** 报告内的一条服药记录，文案已本地化。 */
+/** 报告内的一条服药记录，文案已本地化；[status] 供 PDF 状态上色。 */
 data class ReportRow(
     val timeText: String,
     val medicineName: String,
     val doseText: String,
-    val statusText: String
+    val statusText: String,
+    val status: HistoryStatus
 )
 
 /** 当前用药：药名 + 规则整句 + 剩余量（无库存数据时为空）。 */
@@ -140,7 +141,8 @@ fun assembleReport(
                         } else {
                             DOSE_UNKNOWN_TEXT
                         },
-                        statusText = texts.statusText(item.status)
+                        statusText = texts.statusText(item.status),
+                        status = item.status
                     )
                 }
             )

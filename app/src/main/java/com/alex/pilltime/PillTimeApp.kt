@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.alex.pilltime.alarm.NotificationHelper
 import com.alex.pilltime.ui.settings.LANGUAGE_SYSTEM
+import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -17,6 +18,8 @@ class PillTimeApp : Application() {
         restoreSelectedLanguage()
         // 提前创建通知渠道，语言变化后名称随渠道重建更新
         NotificationHelper(this).ensureChannel()
+        // 初始化 AdMob（后台线程）。无网络权限时不会出广告，但不影响其它功能。
+        ServiceLocator.launchInBackground { MobileAds.initialize(this@PillTimeApp) {} }
     }
 
     /**

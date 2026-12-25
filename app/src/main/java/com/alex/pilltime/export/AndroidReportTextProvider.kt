@@ -4,11 +4,12 @@ import android.content.Context
 import com.alex.pilltime.R
 import com.alex.pilltime.data.entity.Schedule
 import com.alex.pilltime.data.entity.TaperStep
-import com.alex.pilltime.domain.taperDisplay
+import com.alex.pilltime.domain.model.AnchorType
+import com.alex.pilltime.domain.model.MealType
 import com.alex.pilltime.ui.history.HistoryStatus
 import com.alex.pilltime.ui.medicine.MedicineTextFormatter
+import com.alex.pilltime.ui.text.AndroidRuleTextResources
 import com.alex.pilltime.ui.text.formatDoseText
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -20,6 +21,7 @@ class AndroidReportTextProvider(private val context: Context) :
     ReportTextProvider, StockReportTextProvider, PlanReportTextProvider {
 
     private val medicineTexts = MedicineTextFormatter(context)
+    private val ruleResources = AndroidRuleTextResources(context)
 
     // 全 App 统一 24 小时制，不跟系统 12/24 切换跑
     private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern(
@@ -95,21 +97,75 @@ class AndroidReportTextProvider(private val context: Context) :
     override fun stockQty(qtyX10: Int, doseUnit: String): String =
         formatDoseText(context, qtyX10, doseUnit)
 
-    // 计划清单的递减说明按导出当天取阶段，与计划页显示保持一致
-    override fun planDose(spec: String): String =
-        context.getString(R.string.export_pdf_stock_dose, spec)
+    // 计划清单分列文案：服药时间 / 服药量 / 备注（重复规则 + 阶段用药）
+    override fun planTimeLabel(schedule: Schedule): String {
+        if (schedule.isPrn) return ""
+        if (schedule.anchorType == AnchorType.CLOCK) {
+            return medicineTexts.timeText(schedule.clockHour ?: 8, schedule.clockMinute ?: 0)
+        }
+        val meal = schedule.mealType ?: MealType.BREAKFAST
+        val offset = schedule.offsetMin
+        if (meal == MealType.BEDTIME) {
+            return if (offset < 0) {
+                context.getString(R.string.plan_time_bedtime_before, -offset)
+            } else {
+                context.getString(R.string.plan_time_bedtime)
+            }
+        }
+        val mealName = context.getString(mealResId(meal))
+        return when {
+            offset < 0 -> context.getString(R.string.plan_time_meal_before, mealName, -offset)
+            offset > 0 -> context.getString(R.string.plan_time_meal_after, mealName, offset)
+            else -> context.getString(R.string.plan_time_meal_on, mealName)
+        }
+    }
 
-    override fun taperText(
+    override fun planAmountLabel(schedule: Schedule, doseUnit: String): String =
+        if (schedule.taperEnabled) {
+            context.getString(R.string.plan_amount_see_note)
+        } else {
+            formatDoseText(context, schedule.doseQtyX10, doseUnit)
+        }
+
+    override fun planNoteLabel(
         schedule: Schedule,
         steps: List<TaperStep>,
-        doseUnit: String,
-        today: LocalDate
-    ): String? {
-        val display = schedule.taperDisplay(today, steps) ?: return null
-        return context.getString(
-            R.string.medicine_taper_summary,
-            formatDoseText(context, display.currentDoseX10, doseUnit),
-            display.stageCount
-        )
+        doseUnit: String
+    ): String {
+        val recurrence = when {
+            schedule.isPrn -> context.getString(R.string.plan_note_prn)
+            schedule.weekdaysMask != null ->
+                context.getString(R.string.plan_note_weekly, ruleResources.weekdayList(schedule.weekdaysMask))
+            schedule.monthlyDay != null ->
+                context.getString(R.string.plan_note_monthly, schedule.monthlyDay)
+            schedule.everyNDays <= 1 -> context.getString(R.string.plan_note_daily)
+            schedule.everyNDays == 2 -> context.getString(R.string.plan_note_every_other)
+            else -> context.getString(R.string.plan_note_every_n, schedule.everyNDays)
+        }
+        if (!schedule.taperEnabled || steps.isEmpty()) return recurrence
+        val sorted = steps.sortedBy { it.startDate }
+        val fmt = DateTimeFormatter.ofPattern("MM-dd")
+        val ranges = sorted.mapIndexed { i, step ->
+            val from = fmt.format(step.startDate)
+            val dose = formatDoseText(context, step.doseQtyX10, doseUnit)
+            if (i < sorted.lastIndex) {
+                context.getString(
+                    R.string.plan_taper_range,
+                    from,
+                    fmt.format(sorted[i + 1].startDate.minusDays(1)),
+                    dose
+                )
+            } else {
+                context.getString(R.string.plan_taper_range_open, from, dose)
+            }
+        }.joinToString("；")
+        return "$recurrence；$ranges"
+    }
+
+    private fun mealResId(meal: MealType): Int = when (meal) {
+        MealType.BREAKFAST -> R.string.meal_breakfast
+        MealType.LUNCH -> R.string.meal_lunch
+        MealType.DINNER -> R.string.meal_dinner
+        MealType.BEDTIME -> R.string.meal_bedtime
     }
 }

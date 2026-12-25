@@ -1,17 +1,20 @@
 package com.alex.pilltime.ui.reminder
 
+import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.text.format.DateFormat
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -29,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,30 +42,33 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import com.alex.pilltime.MainActivity
 import com.alex.pilltime.R
 import com.alex.pilltime.ServiceLocator
 import com.alex.pilltime.alarm.AlarmIntents
@@ -71,9 +78,18 @@ import com.alex.pilltime.alarm.ReminderActions
 import com.alex.pilltime.alarm.ReminderGroup
 import com.alex.pilltime.domain.displayName
 import com.alex.pilltime.domain.formatDoseQty
+import com.alex.pilltime.domain.model.DoseStatus
 import com.alex.pilltime.ui.text.formatDoseText
 import com.alex.pilltime.ui.theme.PillTimeTheme
+import com.alex.pilltime.ui.theme.doseStatusStyle
 import com.alex.pilltime.util.ImageStore
+import com.alex.pilltime.widget.WidgetUpdater
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import java.time.Instant
 import java.util.Date
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -82,7 +98,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 提醒页：全屏沉浸、大字号，展示时间、药盒照片、药名与剂量，并提供服药操作。
+ * 提醒页：全屏沉浸，展示时间、药盒照片、药名与剂量。字号与今日页一致（不再用超大字）。
+ * 与今日页一致，按**每个药**单独处理：每药一行状态 chip（已服/跳过/记不清/未服药），
+ * 行内即可改这一个药的状态；底部另留「已全部服用 / 稍后提醒 / 关闭」三个整组快捷操作，
+ * 顶部「查看今日」可直接进入应用的今日页。
  * 进入时自动 TTS 播报一次；所有操作写库幂等，库存不足只提示不拦截。
  */
 class ReminderActivity : AppCompatActivity() {
@@ -93,7 +112,7 @@ class ReminderActivity : AppCompatActivity() {
     private var notificationId: Int = -1
     private var loadJob: Job? = null
 
-    /** 防重复提交：点击后立即置位，协程结束才复位。 */
+    /** 防重复提交：写库期间置位，协程结束才复位。 */
     private var actionInFlight = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,10 +128,11 @@ class ReminderActivity : AppCompatActivity() {
                 ) {
                     ReminderScreen(
                         state = uiState.value,
-                        onTaken = ::onTaken,
+                        onTakenAll = ::onTakenAll,
                         onSnooze = ::onSnooze,
-                        onSkip = ::onSkip,
-                        onUncertain = ::onUncertain,
+                        onDismiss = ::onDismiss,
+                        onOpenToday = ::openToday,
+                        onItemStatus = ::onItemStatus,
                         onClose = ::finish
                     )
                 }
@@ -188,16 +208,13 @@ class ReminderActivity : AppCompatActivity() {
     }
 
     private suspend fun loadUi(reminderGroup: ReminderGroup): ReminderUiState {
-        val medicines = reminderGroup.slots.map { slot ->
-            ServiceLocator.medicineRepository.get(slot.medicineId)
-        }
-
         val lines = ReminderContent.lines(
-            slots = reminderGroup.slots.mapIndexed { index, slot ->
+            slots = reminderGroup.slots.map { slot ->
+                val medicine = ServiceLocator.medicineRepository.get(slot.medicineId)
                 ReminderSlotText(
-                    medicineName = medicines[index]?.displayName(),
+                    medicineName = medicine?.displayName(),
                     doseQtyX10 = slot.doseQtyX10,
-                    doseUnit = medicines[index]?.doseUnit.orEmpty()
+                    doseUnit = medicine?.doseUnit.orEmpty()
                 )
             },
             unknownName = getString(R.string.reminder_unknown_medicine),
@@ -210,9 +227,31 @@ class ReminderActivity : AppCompatActivity() {
             }
         )
 
-        // 库存为 0 只提示，不阻止确认
-        val lowStock = medicines.any { medicine ->
-            medicine != null && ServiceLocator.stockRepository.currentStock(medicine.id) <= 0
+        val items = reminderGroup.slots.mapIndexed { index, slot ->
+            val medicine = ServiceLocator.medicineRepository.get(slot.medicineId)
+            // 测试提醒 scheduleId 为 0，取不到计划：只展示，不给可写的状态选项
+            val schedule = if (slot.scheduleId > 0L) {
+                ServiceLocator.scheduleRepository.getById(slot.scheduleId)
+            } else {
+                null
+            }
+            val status = if (schedule != null) {
+                ServiceLocator.doseRepository.getActive(slot.scheduleId, slot.plannedAt)?.status
+                    ?: DoseStatus.DUE
+            } else {
+                DoseStatus.DUE
+            }
+            val lowStock = medicine != null &&
+                ServiceLocator.stockRepository.currentStock(medicine.id) <= 0
+            ReminderItemUi(
+                line = lines[index],
+                scheduleId = slot.scheduleId,
+                plannedAt = slot.plannedAt,
+                imagePath = medicine?.imagePath,
+                status = status,
+                actionable = schedule != null,
+                lowStock = lowStock
+            )
         }
 
         val timeFormat = DateFormat.getTimeFormat(this)
@@ -221,10 +260,7 @@ class ReminderActivity : AppCompatActivity() {
             timeText = ReminderContent.timeText(reminderGroup.triggerAt) { instant ->
                 timeFormat.format(Date.from(instant))
             },
-            items = lines.mapIndexed { index, line ->
-                ReminderItemUi(line = line, imagePath = medicines[index]?.imagePath)
-            },
-            lowStock = lowStock
+            items = items
         )
     }
 
@@ -239,14 +275,49 @@ class ReminderActivity : AppCompatActivity() {
         speaker?.speak(text, resources.configuration.locales[0])
     }
 
-    private fun onTaken() = runRecordAction { current -> ReminderActions.markTaken(current) }
+    /**
+     * 改单个药的状态：[status] 为 null 表示清除记录（未服药）。
+     * 只写这一个 slot，行内即时刷新，不关闭页面——用户还要处理别的药。
+     */
+    private fun onItemStatus(item: ReminderItemUi, status: DoseStatus?) {
+        if (actionInFlight || !item.actionable) return
+        actionInFlight = true
+        lifecycleScope.launch {
+            try {
+                val schedule = ServiceLocator.scheduleRepository.getById(item.scheduleId)
+                if (schedule != null) {
+                    if (status == null) {
+                        ServiceLocator.doseRepository.clearLog(schedule, item.plannedAt)
+                    } else {
+                        ServiceLocator.doseRepository.setStatus(schedule, item.plannedAt, status)
+                    }
+                    WidgetUpdater.refreshAll(applicationContext)
+                    val refreshed = ServiceLocator.doseRepository
+                        .getActive(item.scheduleId, item.plannedAt)?.status ?: DoseStatus.DUE
+                    uiState.value = uiState.value.copy(
+                        items = uiState.value.items.map {
+                            if (it.scheduleId == item.scheduleId && it.plannedAt == item.plannedAt) {
+                                it.copy(status = refreshed)
+                            } else {
+                                it
+                            }
+                        }
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // 写库失败保持原状态，允许重试
+            } finally {
+                actionInFlight = false
+            }
+        }
+    }
 
-    private fun onSkip() = runRecordAction { current -> ReminderActions.markSkipped(current) }
+    /** 已全部服用：整组写 TAKEN → 取消通知 → 重排下一组 → 关闭。 */
+    private fun onTakenAll() = runRecordAction { current -> ReminderActions.markTaken(current) }
 
-    private fun onUncertain() =
-        runRecordAction { current -> ReminderActions.markUncertain(current) }
-
-    /** 已服用/跳过/记不清：写库 → 取消通知 → 重排下一组提醒 → 关闭页面。 */
+    /** 整组写库后关闭页面（仅「已全部服用」走这里）。 */
     private fun runRecordAction(action: suspend (ReminderGroup) -> Unit) {
         val current = group ?: return
         if (actionInFlight) return
@@ -262,7 +333,6 @@ class ReminderActivity : AppCompatActivity() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                // 写库失败时恢复按钮，允许重试
                 actionInFlight = false
                 uiState.value = uiState.value.copy(submitting = false)
             }
@@ -280,6 +350,34 @@ class ReminderActivity : AppCompatActivity() {
         finish()
     }
 
+    /** 关闭：取消当前通知并重排下一组提醒；未处理的药仍由判定闹钟到点记漏服。 */
+    private fun onDismiss() {
+        if (actionInFlight) return
+        actionInFlight = true
+        lifecycleScope.launch {
+            try {
+                cancelNotification()
+                AlarmScheduler(applicationContext).rescheduleAll()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // 重排失败也要让用户能关掉页面
+            } finally {
+                finish()
+            }
+        }
+    }
+
+    /** 查看今日：清栈启动 MainActivity（起始页即今日），并关掉提醒页。 */
+    private fun openToday() {
+        cancelNotification()
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        finish()
+    }
+
     private fun cancelNotification() {
         val id = notificationId
         if (id >= 0) {
@@ -292,24 +390,40 @@ class ReminderActivity : AppCompatActivity() {
     }
 }
 
-private data class ReminderItemUi(val line: ReminderLine, val imagePath: String?)
+private data class ReminderItemUi(
+    val line: ReminderLine,
+    val scheduleId: Long,
+    val plannedAt: Instant,
+    val imagePath: String?,
+    val status: DoseStatus,
+    /** 计划仍存在才给可写的状态选项；测试提醒/已删计划只展示。 */
+    val actionable: Boolean,
+    val lowStock: Boolean
+)
 
 private data class ReminderUiState(
     val loading: Boolean = true,
     val invalid: Boolean = false,
     val submitting: Boolean = false,
     val timeText: String = "",
-    val items: List<ReminderItemUi> = emptyList(),
-    val lowStock: Boolean = false
-)
+    val items: List<ReminderItemUi> = emptyList()
+) {
+    /** 还有可确认的待服用项时，「已全部服用」才有意义。 */
+    val anyDue: Boolean
+        get() = items.any {
+            it.actionable && (it.status == DoseStatus.DUE || it.status == DoseStatus.MISSED)
+        }
+    val anyLowStock: Boolean get() = items.any { it.lowStock }
+}
 
 @Composable
 private fun ReminderScreen(
     state: ReminderUiState,
-    onTaken: () -> Unit,
+    onTakenAll: () -> Unit,
     onSnooze: () -> Unit,
-    onSkip: () -> Unit,
-    onUncertain: () -> Unit,
+    onDismiss: () -> Unit,
+    onOpenToday: () -> Unit,
+    onItemStatus: (ReminderItemUi, DoseStatus?) -> Unit,
     onClose: () -> Unit
 ) {
     when {
@@ -317,10 +431,11 @@ private fun ReminderScreen(
         state.invalid -> InvalidContent(onClose = onClose)
         else -> ReminderContentColumn(
             state = state,
-            onTaken = onTaken,
+            onTakenAll = onTakenAll,
             onSnooze = onSnooze,
-            onSkip = onSkip,
-            onUncertain = onUncertain
+            onDismiss = onDismiss,
+            onOpenToday = onOpenToday,
+            onItemStatus = onItemStatus
         )
     }
 }
@@ -344,7 +459,7 @@ private fun InvalidContent(onClose: () -> Unit) {
     ) {
         Text(
             text = stringResource(R.string.reminder_invalid_data),
-            fontSize = 24.sp,
+            style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
@@ -354,7 +469,7 @@ private fun InvalidContent(onClose: () -> Unit) {
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
         ) {
-            Text(text = stringResource(R.string.reminder_close), fontSize = 22.sp)
+            Text(text = stringResource(R.string.reminder_close), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -362,61 +477,76 @@ private fun InvalidContent(onClose: () -> Unit) {
 @Composable
 private fun ReminderContentColumn(
     state: ReminderUiState,
-    onTaken: () -> Unit,
+    onTakenAll: () -> Unit,
     onSnooze: () -> Unit,
-    onSkip: () -> Unit,
-    onUncertain: () -> Unit
+    onDismiss: () -> Unit,
+    onOpenToday: () -> Unit,
+    onItemStatus: (ReminderItemUi, DoseStatus?) -> Unit
 ) {
-    val compact = state.items.size > 1
     val context = LocalContext.current
-    // 每个药品一个无障碍标签：药名 → 剂量，避免药盒图描述打断顺序
-    val accessibilityTexts = remember(state.items) {
-        ReminderContent.listTexts(state.items.map { it.line }) { name, dose ->
-            context.getString(R.string.reminder_item_line, name, dose)
-        }
+    val keyguard = remember(context) {
+        context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
     }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = state.timeText,
-            fontSize = 40.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(24.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp)
+        ) {
+        // 时刻卡片：大号时刻 + 「共 N 种药品」副标题，比裸文字更醒目
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = state.timeText,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.medicine_list_count, state.items.size),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
 
-        for ((index, item) in state.items.withIndex()) {
-            ReminderItemRow(
-                item = item,
-                compact = compact,
-                accessibilityText = accessibilityTexts.getOrElse(index) { item.line.medicineName }
-            )
+        for (item in state.items) {
+            ReminderItemCard(item = item, onItemStatus = onItemStatus)
             Spacer(Modifier.height(12.dp))
         }
 
-        if (state.lowStock) {
-            Spacer(Modifier.height(8.dp))
+        if (state.anyLowStock) {
             LowStockNotice()
+            Spacer(Modifier.height(12.dp))
         }
 
-        Spacer(Modifier.height(24.dp))
         Button(
-            onClick = onTaken,
-            enabled = !state.submitting,
+            onClick = onTakenAll,
+            enabled = !state.submitting && state.anyDue,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                .heightIn(min = 56.dp)
         ) {
             if (state.submitting) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(20.dp),
                     strokeWidth = 3.dp,
                     color = LocalContentColor.current
                 )
@@ -424,63 +554,257 @@ private fun ReminderContentColumn(
             }
             Text(
                 text = stringResource(R.string.reminder_screen_all_taken),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center
             )
         }
 
-        Spacer(Modifier.height(16.dp))
-        SecondaryAction(
-            text = stringResource(R.string.notification_action_snooze),
-            enabled = !state.submitting,
-            onClick = onSnooze
-        )
         Spacer(Modifier.height(12.dp))
-        SecondaryAction(
-            text = stringResource(R.string.notification_action_skip),
-            enabled = !state.submitting,
-            onClick = onSkip
-        )
-        Spacer(Modifier.height(12.dp))
-        SecondaryAction(
-            text = stringResource(R.string.today_action_uncertain),
-            enabled = !state.submitting,
-            onClick = onUncertain
+        // 次操作并排：稍后提醒（描边）+ 关闭（文字），不再各占一整行
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = onSnooze,
+                enabled = !state.submitting,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.notification_action_snooze),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
+            OutlinedButton(
+                onClick = onDismiss,
+                enabled = !state.submitting,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.reminder_close),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        // 去今日页：底部说明用途的文字链接，比右上角裸文字更自然
+        TextButton(
+            onClick = onOpenToday,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = stringResource(R.string.reminder_manage_in_today),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Spacer(Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        }
+        // 底部广告横幅：仅设备解锁时展示（锁屏不展示广告，符合 AdMob 政策）；
+        // 无填充时高度收为 0，不留空白。当前无网络权限不会出广告（骨架）。
+        if (!keyguard.isKeyguardLocked) {
+            ReminderAdBanner(modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** 提醒页底部横幅广告位 ID：Google 测试 ID，上线前替换为正式 ID。 */
+private const val BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
+
+/**
+ * 底部自适应横幅。用 [AndroidView] 包 [AdView]；自适应尺寸按可用宽度计算。
+ * 加载成功才占高，失败/无填充时高度收为 0，不留空白。
+ */
+@Composable
+private fun ReminderAdBanner(modifier: Modifier = Modifier) {
+    var loaded by remember { mutableStateOf(false) }
+    val widthDp = (LocalConfiguration.current.screenWidthDp - 32).coerceAtLeast(1)
+    AndroidView(
+        modifier = if (loaded) {
+            modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        } else {
+            modifier.height(0.dp)
+        },
+        factory = { ctx ->
+            AdView(ctx).apply {
+                adUnitId = BANNER_AD_UNIT_ID
+                setAdSize(
+                    AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, widthDp)
+                )
+                adListener = object : AdListener() {
+                    override fun onAdLoaded() {
+                        loaded = true
+                    }
+
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        loaded = false
+                    }
+                }
+                loadAd(AdRequest.Builder().build())
+            }
+        }
+    )
+}
+
+/** 一个药一张卡：照片 + 药名 + 剂量 + 当前状态 chip，下面一排只作用于这一个药的状态选项。字号同今日页。 */
+@Composable
+private fun ReminderItemCard(
+    item: ReminderItemUi,
+    onItemStatus: (ReminderItemUi, DoseStatus?) -> Unit
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MedicinePhoto(
+                    imagePath = item.imagePath,
+                    medicineName = item.line.medicineName,
+                    description = stringResource(
+                        R.string.cd_medicine_photo, item.line.medicineName
+                    ),
+                    size = 48.dp
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.line.medicineName,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = item.line.doseText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                StatusChip(status = item.status)
+            }
+            // 计划已删/测试提醒只展示，不摆一排点了没反应的按钮
+            if (item.actionable) {
+                Spacer(Modifier.height(10.dp))
+                StatusSelector(item = item, onItemStatus = onItemStatus)
+            }
+        }
+    }
+}
+
+/** 当前状态 chip：配色与字号复用今日页（[doseStatusStyle] + labelMedium）。 */
+@Composable
+private fun StatusChip(status: DoseStatus) {
+    val style = doseStatusStyle(status)
+    Surface(
+        color = style.container,
+        contentColor = style.content,
+        shape = RoundedCornerShape(10.dp),
+        border = style.border?.let { BorderStroke(1.dp, it) }
+    ) {
+        Text(
+            text = statusText(status),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }
 }
 
 @Composable
-private fun ReminderItemRow(item: ReminderItemUi, compact: Boolean, accessibilityText: String) {
-    val photoDescription = stringResource(R.string.cd_medicine_photo, item.line.medicineName)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = accessibilityText }
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun statusText(status: DoseStatus): String = stringResource(
+    when (status) {
+        DoseStatus.TAKEN -> R.string.today_status_taken
+        DoseStatus.SKIPPED -> R.string.today_status_skipped
+        DoseStatus.UNCERTAIN -> R.string.today_status_uncertain
+        DoseStatus.MISSED -> R.string.today_status_missed
+        DoseStatus.PENDING -> R.string.today_status_pending
+        DoseStatus.DUE -> R.string.today_status_due
+    }
+)
+
+/** 四个可行状态一字排开，当前状态高亮；窄屏或长语言下自动换行。只改这一个药。 */
+@Composable
+private fun StatusSelector(
+    item: ReminderItemUi,
+    onItemStatus: (ReminderItemUi, DoseStatus?) -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        MedicinePhoto(
-            imagePath = item.imagePath,
-            medicineName = item.line.medicineName,
-            description = photoDescription,
-            size = if (compact) 72.dp else 120.dp
+        StatusOption(
+            label = stringResource(R.string.notification_action_taken),
+            selected = item.status == DoseStatus.TAKEN,
+            selectedContainer = scheme.primary,
+            selectedContent = scheme.onPrimary,
+            onClick = { onItemStatus(item, DoseStatus.TAKEN) }
         )
-        Spacer(Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = item.line.medicineName,
-                fontSize = if (compact) 28.sp else 32.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = item.line.doseText,
-                fontSize = 24.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        StatusOption(
+            label = stringResource(R.string.notification_action_skip),
+            selected = item.status == DoseStatus.SKIPPED,
+            selectedContainer = scheme.outline,
+            selectedContent = scheme.surface,
+            onClick = { onItemStatus(item, DoseStatus.SKIPPED) }
+        )
+        StatusOption(
+            label = stringResource(R.string.today_action_uncertain),
+            selected = item.status == DoseStatus.UNCERTAIN,
+            selectedContainer = scheme.tertiary,
+            selectedContent = scheme.onTertiary,
+            onClick = { onItemStatus(item, DoseStatus.UNCERTAIN) }
+        )
+        StatusOption(
+            label = stringResource(R.string.today_status_not_taken),
+            // 没有记录（待服用/未确认）就是「未服药」
+            selected = item.status == DoseStatus.DUE ||
+                item.status == DoseStatus.MISSED ||
+                item.status == DoseStatus.PENDING,
+            selectedContainer = scheme.surfaceContainerHighest,
+            selectedContent = scheme.onSurfaceVariant,
+            onClick = { onItemStatus(item, null) }
+        )
+    }
+}
+
+/** 单个状态选项：选中填色，未选中描边；字号同今日页 labelMedium，触控区括到 34dp。 */
+@Composable
+private fun StatusOption(
+    label: String,
+    selected: Boolean,
+    selectedContainer: Color,
+    selectedContent: Color,
+    onClick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        color = if (selected) selectedContainer else scheme.surfaceContainerLowest,
+        contentColor = if (selected) selectedContent else scheme.onSurfaceVariant,
+        border = if (selected) null else BorderStroke(1.dp, scheme.outlineVariant),
+        modifier = Modifier.heightIn(min = 34.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+        )
     }
 }
 
@@ -510,20 +834,19 @@ private fun MedicinePhoto(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(size)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(12.dp))
         )
     } else {
         Box(
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
-                .clearAndSetSemantics { contentDescription = description },
+                .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = medicineName.take(1),
-                fontSize = 36.sp,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
@@ -546,33 +869,16 @@ private fun LowStockNotice() {
             Icon(
                 imageVector = Icons.Filled.Warning,
                 contentDescription = null,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
             Spacer(Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.today_stock_empty),
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
-/** 次要操作：触碰区不小于 48dp，文字允许换行。 */
-@Composable
-private fun SecondaryAction(text: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Text(
-            text = text,
-            fontSize = 20.sp,
-            textAlign = TextAlign.Center
-        )
-    }
-}
+

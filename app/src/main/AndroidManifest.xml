@@ -30,6 +30,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PillTime">
 
+        <!-- AdMob 应用 ID：当前为 Google 测试 ID，上线前务必替换为正式 ID。
+             广告需要 INTERNET 权限；上方仍移除网络权限，故横幅暂不出广告（骨架）。 -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

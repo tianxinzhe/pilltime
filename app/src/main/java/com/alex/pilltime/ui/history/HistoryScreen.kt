@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.ui.common.CardDivider
+import com.alex.pilltime.ui.common.AppTopBar
 import com.alex.pilltime.ui.common.SectionCard
 import com.alex.pilltime.ui.profile.ActiveProfileChip
 import com.alex.pilltime.ui.profile.LocalActiveProfileName
@@ -182,41 +183,16 @@ fun HistoryScreen(
     }
 }
 
-/** 顶栏行：主题色图标 + 页面标题，右侧当前用药人胶囊与导出按钮。 */
+/** 顶栏：复用共用 AppTopBar，左标题、右导出图标 + 用药人胶囊。 */
 @Composable
 private fun HistoryTitleRow(onExport: () -> Unit, onNavigateToProfiles: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_tab_history),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(28.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = stringResource(R.string.history_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        // 当前用药人放在导出按钮左侧，点进去可切换档案
-        ActiveProfileChip(
-            onClick = onNavigateToProfiles,
-            modifier = Modifier.padding(end = 4.dp)
-        )
-        TextButton(
-            onClick = onExport,
-            contentPadding = PaddingValues(horizontal = 8.dp),
-            modifier = Modifier.heightIn(min = 48.dp)
-        ) {
-            Text(text = stringResource(R.string.export_entry_button))
-        }
-    }
+    AppTopBar(
+        title = stringResource(R.string.history_title),
+        onProfile = onNavigateToProfiles,
+        actionPainter = painterResource(R.drawable.ic_export),
+        actionDescription = stringResource(R.string.export_entry_button),
+        onAction = onExport
+    )
 }
 
 private val RANGE_OPTIONS = listOf(7, 30, 90)

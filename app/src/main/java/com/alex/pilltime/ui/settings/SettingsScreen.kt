@@ -72,6 +72,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.BuildConfig
 import com.alex.pilltime.R
+import com.alex.pilltime.ui.common.AppTopBar
 import com.alex.pilltime.ui.common.SectionCard
 import com.alex.pilltime.ui.common.TimeWheelPickerDialog
 import com.alex.pilltime.ui.profile.ActiveProfileChip
@@ -333,19 +334,10 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "title") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                // 当前用药人，点进去可切换档案
-                ActiveProfileChip(onClick = onNavigateToProfiles)
-            }
+            AppTopBar(
+                title = stringResource(R.string.settings_title),
+                onProfile = onNavigateToProfiles
+            )
         }
 
         // 用药人档案：放在最上面，切换用药人是高频动作

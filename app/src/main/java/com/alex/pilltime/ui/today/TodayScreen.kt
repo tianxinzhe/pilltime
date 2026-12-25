@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alex.pilltime.R
 import com.alex.pilltime.domain.model.DoseStatus
+import com.alex.pilltime.ui.common.AppTopBar
 import com.alex.pilltime.ui.common.SectionCard
 import com.alex.pilltime.ui.common.SectionTitle
 import com.alex.pilltime.ui.profile.ActiveProfileChip
@@ -224,7 +225,14 @@ fun TodayScreen(
     ) {
         // 右上角固定一行：前一天/后一天箭头 + 「回到今天」+ 当前用药人。
         // 行高固定，避免按钮出现/消失时把下面的日期条上下顶动。
-        item(key = "active_profile") {
+        item(key = "top_bar") {
+            AppTopBar(
+                title = stringResource(R.string.tab_today),
+                onProfile = onNavigateToProfiles
+            )
+        }
+        // 日期导航：前一天/后一天箭头 + 「回到今天」（胶囊已移到顶栏）
+        item(key = "day_nav") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -249,8 +257,6 @@ fun TodayScreen(
                         Text(text = stringResource(R.string.today_back_to_today))
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                ActiveProfileChip(onClick = onNavigateToProfiles)
             }
         }
         // 日期条：每格「周几 + 日号」，可以一直左右滑到任意一天；
